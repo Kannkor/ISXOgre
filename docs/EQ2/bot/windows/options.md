@@ -12,12 +12,14 @@
 >
 > - **ISXOgre Account** - your ISXOgre login. Once saved it is locked; **Edit** unlocks it and **Save** saves it. Saving it while logged out tries to log in again; logged in, the new login is used at the next load.
 > - **Ogre** - the size of every window (UI scale); whether windows slide down, hide or stay where they are when the InnerSpace console covers them (the default - a window's right-click menu can give it its own); navmesh downloads (all zones, only the zones you go to, or none); and the **Session watch**: the uplink announces a session that freezes, recovers or disappears, and fires an event for uplink scripts (off by default).
+> - **EQ2** - settings for EverQuest 2 only. **Background drawing**: an EverQuest 2 window that is not in front draws only once per interval (1 second unless you pick another), with an FPS limit while it is in the background. The two settings under the box apply only while it is ticked. Off by default. Save turns it on or off at once in every EverQuest 2 session on this PC.
 > - **Theme** - pick a colour scheme, or change any colour. Changes show at once.
 >
 > **Good to know**
 >
 > - Nothing is kept until you press **Save**, which saves every tab. Closing undoes unsaved theme colours.
-> - The UI scale, the InnerSpace console choice and the Session watch take effect when you press Save.
+> - The UI scale, the InnerSpace console choice, the Session watch and background drawing take effect when you press Save.
+> - `ogre bgrender on` or `off` changes background drawing in one session only, until it loads again.
 > - `ogre config` while this window is open does nothing - what you typed stays.
 > - A window you scaled yourself (right-click its title bar, then More) ignores the UI scale until you pick Scale: use default.
 
@@ -35,7 +37,7 @@ Ogre Options holds the settings that belong to Ogre itself rather than to one ch
 
 | Control | What it does | Default |
 |---|---|---|
-| **ISXOgre Account / Ogre / Theme** | Switches the page. Save saves every tab at once, not just the one you are looking at. | ISXOgre Account |
+| **ISXOgre Account / Ogre / EQ2 / Theme** | Switches the page. Save saves every tab at once, not just the one you are looking at. | ISXOgre Account |
 
 
 
@@ -62,6 +64,17 @@ Ogre Options holds the settings that belong to Ogre itself rather than to one ch
 | **When the InnerSpace console covers a window** | What happens to an Ogre window that the InnerSpace console covers when you open it. Slide it below the console, then put it back: it moves down out of the way and returns when the console closes. Hide it until the console closes. Leave it where it is: nothing moves.<br>*Like the UI scale, it takes effect when you press Save. This is the default for every window: a window can have its own, from its title bar's right-click menu, under More, When Console is open (Slide below, Hide or Leave in place; Use default goes back to this one).* | Slide it below the console, then put it back |
 | **Navmesh downloads** | Navmeshes are the zone maps the bot uses to walk and fly. **All zones, in the background**: every zone's mesh downloads while you play, the zone you are in first. **Only the zones I go to**: a zone's mesh downloads when you enter it or a route heads there. **Off**: nothing downloads, and nav tells you when a zone has no mesh.<br>*Takes effect as soon as you press Save. It is the same setting as `ogre patch mesh all\|ondemand\|off`.* | All zones, in the background |
 | **Announce sessions that freeze, recover or disappear** | Every session tells the uplink it is alive every 5 seconds. With this on, the uplink announces a session that goes silent (30 seconds, 90 while loading), comes back, or closes for any reason, and fires OgreEvent_SessionFrozen, OgreEvent_SessionRecovered and OgreEvent_SessionGone for scripts running in the uplink.<br>*Saved for the whole PC; Save also tells the uplink at once. `ogre sessions on\|off` turns it on or off until the uplink restarts.* | off |
+
+
+
+## EQ2 tab
+
+
+| Control | What it does | Default |
+|---|---|---|
+| **Draw the game less while it is in the background (saves CPU and GPU)** | While an EverQuest 2 window is not the one in front, it draws only once per the interval below instead of every frame. Ogre still draws every frame while it reads a game list that needs it (the Overseer, loot, zone reuse, research). Save applies it at once to every EverQuest 2 session on this PC.<br>*The two settings under it are indented to show it is their gate: they apply only while it is ticked, and they are dimmed while it is not (they can still be set ahead). `ogre bgrender on\|off` changes only the session you type it in, until that session loads again. Each session also reads the saved setting when it loads.* | off |
+| **Draw in the background every** | How often a background EverQuest 2 window draws: 0.25, 0.5, 1, 2 or 5 seconds, or Never (the window stays still). | 1 second |
+| **FPS limit in the background** | How many frames a second the game runs while it is in the background, drawn or not: 30, 60, 100, or No limit. Ogre's bot runs once a frame, so a lower limit saves more CPU but makes the bot react more slowly. | 100 FPS |
 
 
 
@@ -137,13 +150,13 @@ Each row is one colour used across all windows. Click the square to open Hue / S
 
 ## What the window shows
 
-- Every option here is for the whole PC, not one character. They live in OgreSave\Common\OgreOptions.json (UI scale), OgreSave\Common\OgreConsole.json (the console setting), OgreSave\Common\UIState.json (the theme) and OgreSave\patcher.json (navmesh downloads). The login is kept separately in OgreSavePrivate\Common\ISXOgre.json.
+- Every option here is for the whole PC, not one character. They live in OgreSave\Common\OgreOptions.json (UI scale), OgreSave\Common\OgreConsole.json (the console setting), OgreSave\Common\UIState.json (the theme), OgreSave\EQ2\OgreOptions.json (the EQ2 tab) and OgreSave\patcher.json (navmesh downloads). The login is kept separately in OgreSavePrivate\Common\ISXOgre.json.
 - The text to the right of Close is the result of your last Save.
 
 ## Good to know
 
 - Nothing is kept until you press Save. Closing the window throws away unsaved changes, including theme colours you were trying out.
-- Save saves all three tabs at once.
+- Save saves every tab at once.
 - A window you scaled yourself ignores the UI scale here. Right-click its title bar and pick More, then Scale: use default, to make it follow again.
 - The InnerSpace console setting is about the InnerSpace console (the one you type `ogre` commands in), not OgreConsole.
 - A new password is only used right away if you were not logged in. Otherwise it takes effect the next time the bot loads.

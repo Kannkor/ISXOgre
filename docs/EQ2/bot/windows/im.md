@@ -140,9 +140,10 @@ This builds the depot line a plain `ogre im depot` (and Run depot, and the -depo
 
 | Control | What it does | Default |
 |---|---|---|
-| **Nearest** | Use whichever size of each depot is in reach. Ticking it unticks Small and Large. | on |
-| **Small** | Use the regular-size depots. Can be on together with Large (it visits both). Unticks Nearest. | off |
-| **Large** | Use the large depots. Can be on together with Small. Unticks Nearest. | off |
+| **Nearest** | Use the nearest depot of each kind in reach, whatever its size - one depot per kind. Ticking it unticks Every, Small and Large. | on |
+| **Every** | Use every depot of each kind in reach, whatever its size, nearest first - each takes what fits. Ticking it unticks Nearest, Small and Large. The Task Runner's harvest deposit uses it. | off |
+| **Small** | Use the regular-size depots. Can be on together with Large (it visits both). Unticks Nearest and Every. | off |
+| **Large** | Use the large depots. Can be on together with Small. Unticks Nearest and Every. | off |
 | **everything, all tiers** | Ticks every depot with All (including Ammo). Unticking it unticks every depot.<br>*This includes the Ammo Depot, so a depot run would put your arrows back in the depot.* | off |
 | **Depot name (Harvesting Supply Depot, Scroll Depot, ... Ammo Depot)** | Includes that depot. Ticking a depot with no tier beside it turns on its All.<br>*Ammo is off by default because `ogre quiver` pulls ammo out of that depot.* | every depot on with All except Ammo Depot (off) |
 | **All (beside a depot)** | Uses that depot's own Deposit All button: everything the depot accepts. Ticking it clears that depot's single tiers. | on for every depot except Ammo |

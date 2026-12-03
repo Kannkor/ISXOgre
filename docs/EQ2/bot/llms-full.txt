@@ -435,6 +435,17 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.03.001 {#r2026-12-03-001}
+
+*Thursday, December 3, 2026 at 1:01 PM EST*
+
+- **New** · Windows: **Ogre Options has an EQ2 tab to draw the game less in the background.** Ogre Options (`ogre config`) has a new EQ2 tab. Tick "Draw the game less while it is in the background" and an EverQuest 2 window that is not in front draws only once per interval you pick, with an FPS limit you pick, to save CPU and GPU. Save turns it on or off at once in every EverQuest 2 session on this PC, and each session starts with it the next time it loads.
+- **Changed** · Windows: **Profile Parts has its own OgreBot tab, and a click on a row lets you change it.** Profile Parts moved from the Admin tab to its own tab, next to Profiles. Clicking a row in "Profile Parts in use" now fills in its Tab and File, and the button says Update: pick another file and press it to move that tab there.
+- **Fixed** · Bot: **Closing the Overseer window stops an Overseer run without reporting a failure.** Closing the Overseer window while OgreBot was running the daily Overseer run made it report a quest that did not start and a failed read, then carry on without the window. Closing the window now stops the run, with one line saying so.
+- **Fixed** · Bot: **Stopping an Overseer run closes the Overseer window it opened.** Stopping the daily Overseer run (`ogre end overseer`, or Stop on the Overseer tab) ended the run but left the Overseer window open. A stopped run now closes the window it had open, as a finished run already did.
+- **Fixed** · Bot: **The Pack Pony harvest deposit uses every harvest depot in reach, with the new -everydepot.** After a Pack Pony task, harvests went into the nearest harvest depot only, so a second depot beside it was never opened and what did not fit stayed in your bags. It now uses every harvest depot within reach, nearest first, through a new depot choice, `-everydepot` (Every on the IM window's Depot tab), which you can use in your own `ogre im` lines too. `-nearestdepot` still uses only the nearest depot.
+- **Fixed** · Windows: **Zone Reset's Force reset works with one click and goes to the For Who characters.** The Force reset button in the Zone Reset window needed a second click that nothing on screen mentioned, so one click seemed to do nothing; one click now does it. It goes to the characters picked in the Master Control Panel's For Who window, like "Reset queue via ...", and the button names them. Each character it reaches spends a reset charge, and confirms only if the game's message names exactly the selected zone.
+
 ## 2026.12.02.001 {#r2026-12-02-001}
 
 *Wednesday, December 2, 2026 at 11:40 PM EST*
@@ -4036,7 +4047,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogre
 
 # Admin
 
-Admin is for sharing profiles and for Profile Parts. The left side saves a shareable copy of your current profile, and imports profiles other people give you. The right side, Profile Parts, lets several characters share one tab's settings: you point a tab (for example the Cast Stack) at a shared file, and every character pointed at that file reads and saves that tab there. The Clear Item Effect Cache button makes the bot look at your usable items again.
+Admin is for sharing profiles. It saves a shareable copy of your current profile, and imports profiles other people give you. The Clear Item Effect Cache button makes the bot look at your usable items again. Profile Parts, which used to be here, has its own tab.
 
 ## Administration
 
@@ -4055,34 +4066,12 @@ Admin is for sharing profiles and for Profile Parts. The left side saves a share
 | **Profiles you can import** | The .json files in Scripts\OgreSave\EQ2\OgreBot\Profiles\Import. Click a name to select it (it is highlighted), then press Import Profile. Click it again to clear the selection. | empty until you press Refresh List |
 | **Clear Item Effect Cache** | Forgets everything the bot learned about what your usable items do, then examines the items on your Cast Stack again right away. Use it when an item's effect changed or was read wrong.<br>*The cache is shared by every character on this PC.* |  |
 
-## Profile Parts
-
-| Option | What it does | Default |
-|---|---|---|
-| **Enable Profile Parts** | Master switch. On: each tab listed below loads from, and saves to, its shared file. Off: every tab uses your own profile, and the list is kept for later.<br>*Takes effect at once by reloading your profile. Save your other changes first.* | off |
-| **New file name** | Name for a new, empty shared file, without .json. | empty |
-| **Create** | Creates the empty shared file Profiles\Shared\<name>.json so it appears in the File list.<br>*Refuses if a file with that name already exists; pick it from the File list instead.* |  |
-| **Tab:** | Which part of your profile to share: the list shows your profile's saved sections, one per tab. | empty |
-| **File:** | Which shared file that tab should use: the files in Profiles\Shared. | empty |
-| **Add AND load tab immediately** | Points the chosen tab at the chosen file and reloads your profile, so that tab now shows and saves the shared settings. Choosing a tab that is already listed moves it to the new file.<br>*Needs Enable Profile Parts ticked to have any effect.* |  |
-| **Profile Parts in use** | Each shared tab and the file it uses ('from <file>.json'). A struck-through row ('would use') is switched off and uses your own profile. | empty |
-
-## Profile Parts
-
-| Control | What it does |
-|---|---|
-| **Double-click a row** | Switches that mapping off (the tab goes back to your own profile) or back on. The mapping is kept either way.<br>*Reloads your profile at once.* |
-| **x (stop sharing this tab)** | Removes the mapping. The tab goes back to your own profile's settings, which were never changed while it was shared.<br>*Reloads your profile at once. The shared file itself is not deleted.* |
-
 ## Good to know
 
 - Save Custom Profile never overwrites. If a file with that name already exists in Profiles\Samples, it refuses; pick another name.
 - The shared copy leaves out your Aliases and Relay Groups, because those name your own characters and sessions. Everything else is included as it is right now, including tabs that come from Profile Parts.
 - To import, drop the .json file into Scripts\OgreSave\EQ2\OgreBot\Profiles\Import, press Refresh List, click the file's name in the list, then press Import Profile.
 - Imported profiles are added next to yours and never replace one. If the name is taken, _1, _2 and so on is added. They are not loaded; pick one from the Profiles menu.
-- Profile Parts files live in Scripts\OgreSave\EQ2\OgreBot\Profiles\Shared. Any character pointed at the same file shares that tab: a change saved by one changes it for all of them.
-- Every Profile Parts change (Enable, Add, the X, a double-click) takes effect immediately by reloading your profile from its saved files. Unsaved changes on other tabs are lost, so press Save first.
-- In the Profile Parts list, double-click a row to switch that mapping off or back on (a struck-through row loads and saves your own profile instead). Hover a row to see this.
 - Clear Item Effect Cache clears one file shared by every character on this PC (Scripts\OgreSave\EQ2\OgreBot\ItemEffectDB.json).
 
 
@@ -4284,6 +4273,39 @@ OgreConsole is the window where Ogre shows messages from all your characters. Th
 - Currently the only thing that pops the console open by itself is an incoming tell passed on from another of your sessions. 'Never auto open' stops that too.
 - Whatever is in the IRC boxes, the two passwords included, is also saved in this character's profile on Save, and so in a Save Custom Profile copy. The log never shows the passwords.
 - In a raid, the -RaidAuth command (Auth raid - put it on an MCP button) authorizes everyone in your raid to each other on their IRC links, and nobody outside it; -RaidUnauth (Unauth raid) takes back only the names added that way. Clicking it on every character of a PC still asks once.
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogrebot/profile-parts.md
+
+# Profile Parts
+
+Profile Parts lets several characters share one tab's settings: you point a tab (for example the Cast Stack) at a shared file, and every character pointed at that file reads and saves that tab there. Click a row in the list to change which file that tab uses.
+
+| Option | What it does | Default |
+|---|---|---|
+| **Enable Profile Parts** | Master switch. On: each tab listed below loads from, and saves to, its shared file. Off: every tab uses your own profile, and the list is kept for later.<br>*Takes effect at once by reloading your profile. Save your other changes first.* | off |
+| **New file name** | Name for a new, empty shared file, without .json. | empty |
+| **Create** | Creates the empty shared file Profiles\Shared\<name>.json so it appears in the File list.<br>*Refuses if a file with that name already exists; pick it from the File list instead.* |  |
+| **Tab:** | Which part of your profile to share: the list shows your profile's saved sections, one per tab. | empty |
+| **File:** | Which shared file that tab should use: the files in Profiles\Shared. | empty |
+| **Add AND load tab immediately** | Points the chosen tab at the chosen file and reloads your profile, so that tab now shows and saves the shared settings. When the chosen tab is already listed, the button says Update and moves it to the chosen file.<br>*Needs Enable Profile Parts ticked to have any effect.* |  |
+| **Profile Parts in use** | Each shared tab and the file it uses ('from <file>.json'). Click a row to put its tab and file in the Tab and File boxes above, to change its file and press Update. Double-click a row to switch it off or on: a struck-through row ('would use') is switched off and uses your own profile. The x stops sharing that tab. | empty |
+
+## Profile Parts
+
+| Control | What it does |
+|---|---|
+| **Click a row** | Puts that row's tab and file in the Tab and File boxes and highlights the row. The button then says Update AND load tab immediately: pick another File and press it to move that tab to the other file. |
+| **Double-click a row** | Switches that mapping off (the tab goes back to your own profile) or back on. The mapping is kept either way.<br>*Reloads your profile at once.* |
+| **x (stop sharing this tab)** | Removes the mapping. The tab goes back to your own profile's settings, which were never changed while it was shared.<br>*Reloads your profile at once. The shared file itself is not deleted.* |
+
+## Good to know
+
+- Profile Parts files live in Scripts\OgreSave\EQ2\OgreBot\Profiles\Shared. Any character pointed at the same file shares that tab: a change saved by one changes it for all of them.
+- Every Profile Parts change (Enable, Add, the X, a double-click) takes effect immediately by reloading your profile from its saved files. Unsaved changes on other tabs are lost, so press Save first.
+- In the list, click a row to edit it above; double-click a row to switch that mapping off or back on (a struck-through row loads and saves your own profile instead). Hover a row to see this.
 
 
 ---
@@ -5453,12 +5475,14 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 >
 > - **ISXOgre Account** - your ISXOgre login. Once saved it is locked; **Edit** unlocks it and **Save** saves it. Saving it while logged out tries to log in again; logged in, the new login is used at the next load.
 > - **Ogre** - the size of every window (UI scale); whether windows slide down, hide or stay where they are when the InnerSpace console covers them (the default - a window's right-click menu can give it its own); navmesh downloads (all zones, only the zones you go to, or none); and the **Session watch**: the uplink announces a session that freezes, recovers or disappears, and fires an event for uplink scripts (off by default).
+> - **EQ2** - settings for EverQuest 2 only. **Background drawing**: an EverQuest 2 window that is not in front draws only once per interval (1 second unless you pick another), with an FPS limit while it is in the background. The two settings under the box apply only while it is ticked. Off by default. Save turns it on or off at once in every EverQuest 2 session on this PC.
 > - **Theme** - pick a colour scheme, or change any colour. Changes show at once.
 >
 > **Good to know**
 >
 > - Nothing is kept until you press **Save**, which saves every tab. Closing undoes unsaved theme colours.
-> - The UI scale, the InnerSpace console choice and the Session watch take effect when you press Save.
+> - The UI scale, the InnerSpace console choice, the Session watch and background drawing take effect when you press Save.
+> - `ogre bgrender on` or `off` changes background drawing in one session only, until it loads again.
 > - `ogre config` while this window is open does nothing - what you typed stays.
 > - A window you scaled yourself (right-click its title bar, then More) ignores the UI scale until you pick Scale: use default.
 
@@ -5472,7 +5496,7 @@ Ogre Options holds the settings that belong to Ogre itself rather than to one ch
 
 | Control | What it does | Default |
 |---|---|---|
-| **ISXOgre Account / Ogre / Theme** | Switches the page. Save saves every tab at once, not just the one you are looking at. | ISXOgre Account |
+| **ISXOgre Account / Ogre / EQ2 / Theme** | Switches the page. Save saves every tab at once, not just the one you are looking at. | ISXOgre Account |
 
 
 
@@ -5495,6 +5519,17 @@ Ogre Options holds the settings that belong to Ogre itself rather than to one ch
 | **When the InnerSpace console covers a window** | What happens to an Ogre window that the InnerSpace console covers when you open it. Slide it below the console, then put it back: it moves down out of the way and returns when the console closes. Hide it until the console closes. Leave it where it is: nothing moves.<br>*Like the UI scale, it takes effect when you press Save. This is the default for every window: a window can have its own, from its title bar's right-click menu, under More, When Console is open (Slide below, Hide or Leave in place; Use default goes back to this one).* | Slide it below the console, then put it back |
 | **Navmesh downloads** | Navmeshes are the zone maps the bot uses to walk and fly. **All zones, in the background**: every zone's mesh downloads while you play, the zone you are in first. **Only the zones I go to**: a zone's mesh downloads when you enter it or a route heads there. **Off**: nothing downloads, and nav tells you when a zone has no mesh.<br>*Takes effect as soon as you press Save. It is the same setting as `ogre patch mesh all\|ondemand\|off`.* | All zones, in the background |
 | **Announce sessions that freeze, recover or disappear** | Every session tells the uplink it is alive every 5 seconds. With this on, the uplink announces a session that goes silent (30 seconds, 90 while loading), comes back, or closes for any reason, and fires OgreEvent_SessionFrozen, OgreEvent_SessionRecovered and OgreEvent_SessionGone for scripts running in the uplink.<br>*Saved for the whole PC; Save also tells the uplink at once. `ogre sessions on\|off` turns it on or off until the uplink restarts.* | off |
+
+
+
+## EQ2 tab
+
+
+| Control | What it does | Default |
+|---|---|---|
+| **Draw the game less while it is in the background (saves CPU and GPU)** | While an EverQuest 2 window is not the one in front, it draws only once per the interval below instead of every frame. Ogre still draws every frame while it reads a game list that needs it (the Overseer, loot, zone reuse, research). Save applies it at once to every EverQuest 2 session on this PC.<br>*The two settings under it are indented to show it is their gate: they apply only while it is ticked, and they are dimmed while it is not (they can still be set ahead). `ogre bgrender on\|off` changes only the session you type it in, until that session loads again. Each session also reads the saved setting when it loads.* | off |
+| **Draw in the background every** | How often a background EverQuest 2 window draws: 0.25, 0.5, 1, 2 or 5 seconds, or Never (the window stays still). | 1 second |
+| **FPS limit in the background** | How many frames a second the game runs while it is in the background, drawn or not: 30, 60, 100, or No limit. Ogre's bot runs once a frame, so a lower limit saves more CPU but makes the bot react more slowly. | 100 FPS |
 
 
 
@@ -5562,13 +5597,13 @@ Each row is one colour used across all windows. Click the square to open Hue / S
 
 ## What the window shows
 
-- Every option here is for the whole PC, not one character. They live in OgreSave\Common\OgreOptions.json (UI scale), OgreSave\Common\OgreConsole.json (the console setting), OgreSave\Common\UIState.json (the theme) and OgreSave\patcher.json (navmesh downloads). The login is kept separately in OgreSavePrivate\Common\ISXOgre.json.
+- Every option here is for the whole PC, not one character. They live in OgreSave\Common\OgreOptions.json (UI scale), OgreSave\Common\OgreConsole.json (the console setting), OgreSave\Common\UIState.json (the theme), OgreSave\EQ2\OgreOptions.json (the EQ2 tab) and OgreSave\patcher.json (navmesh downloads). The login is kept separately in OgreSavePrivate\Common\ISXOgre.json.
 - The text to the right of Close is the result of your last Save.
 
 ## Good to know
 
 - Nothing is kept until you press Save. Closing the window throws away unsaved changes, including theme colours you were trying out.
-- Save saves all three tabs at once.
+- Save saves every tab at once.
 - A window you scaled yourself ignores the UI scale here. Right-click its title bar and pick More, then Scale: use default, to make it follow again.
 - The InnerSpace console setting is about the InnerSpace console (the one you type `ogre` commands in), not OgreConsole.
 - A new password is only used right away if you were not logged in. Otherwise it takes effect the next time the bot loads.
@@ -5906,12 +5941,12 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **Show** - tick Solo, Heroic, Raid or Other to choose which zones the list shows. **Sort** - by Status (resettable first), Type (solo, heroic, raid) or Name. These only change the view: the **Add** buttons still look at every zone.
 > - **Reset queue for me** - reset every queued zone on this character.
 > - **Reset queue via ... for ...** - send the reset to the characters in the Master Control Panel's For Who window.
-> - **Force reset** - click a queued zone to select it, then press it twice: the first press only arms it, a second press within 5 seconds does the reset.
+> - **Force reset via ... for ...** - click a queued zone to select it, then press it to send the force reset to the characters in the Master Control Panel's For Who window. The button names who it goes to.
 >
 > **Good to know**
 >
 > - Green can be reset, orange is locked (time left in brackets), yellow has no data.
-> - **Force reset spends a limited reset charge** and cannot be undone. It only confirms if the game's message names that zone.
+> - **Force reset spends a limited reset charge on every character it reaches** and cannot be undone. Each one only confirms if the game's message names that zone.
 
 **Open it:** Type `ogre zone` (also `ogre reset` or `ogre zonereset`). If the window is already open, this does nothing. `ogre end zone` (or the window's X) stops a read or a reset this window started and closes the window.
 
@@ -8584,9 +8619,10 @@ This builds the depot line a plain `ogre im depot` (and Run depot, and the -depo
 
 | Control | What it does | Default |
 |---|---|---|
-| **Nearest** | Use whichever size of each depot is in reach. Ticking it unticks Small and Large. | on |
-| **Small** | Use the regular-size depots. Can be on together with Large (it visits both). Unticks Nearest. | off |
-| **Large** | Use the large depots. Can be on together with Small. Unticks Nearest. | off |
+| **Nearest** | Use the nearest depot of each kind in reach, whatever its size - one depot per kind. Ticking it unticks Every, Small and Large. | on |
+| **Every** | Use every depot of each kind in reach, whatever its size, nearest first - each takes what fits. Ticking it unticks Nearest, Small and Large. The Task Runner's harvest deposit uses it. | off |
+| **Small** | Use the regular-size depots. Can be on together with Large (it visits both). Unticks Nearest and Every. | off |
+| **Large** | Use the large depots. Can be on together with Small. Unticks Nearest and Every. | off |
 | **everything, all tiers** | Ticks every depot with All (including Ammo). Unticking it unticks every depot.<br>*This includes the Ammo Depot, so a depot run would put your arrows back in the depot.* | off |
 | **Depot name (Harvesting Supply Depot, Scroll Depot, ... Ammo Depot)** | Includes that depot. Ticking a depot with no tier beside it turns on its All.<br>*Ammo is off by default because `ogre quiver` pulls ammo out of that depot.* | every depot on with All except Ammo Depot (off) |
 | **All (beside a depot)** | Uses that depot's own Deposit All button: everything the depot accepts. Ticking it clears that depot's single tiers. | on for every depot except Ammo |
@@ -8723,7 +8759,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **Chore buttons** on a row turn a chore on or off for that character. The **Everyone in** row does it for the whole list.
 > - **When run** - **Keep looping** (stays running and picks chores up as they come due - leave it overnight) or **One pass** (does what is due now, then stops).
 > - **Stagger start** - each session waits before its first login (is2 30 seconds, is3 60 seconds, and so on). Leave it on when one command starts lists on every session, or the server turns some logins away.
-> - **Chore options** - one row per chore. **Guild hall first** travels to the guild hall unless the character is already in one or in a house. **Harvest depot after** puts all harvests into the nearest harvest depot afterwards. **Destroy list after depot** then destroys the items on your IM destroy list - the excess the depot would not take. It only runs with Harvest depot after on, and only when the depot finished. **Bushels** (Plant): the harvest gives a bushel - leave it packed, take the latest reward (a new expansion is picked up on its own), or a chosen reward number. A bushel is lore, so the plant is never harvested while one is still in the bags - with "leave it packed" that character skips the plant until you unpack it. (Pack Pony always loads OgreBot first - it reads its answers from your profile.)
+> - **Chore options** - one row per chore. **Guild hall first** travels to the guild hall unless the character is already in one or in a house. **Harvest depot after** puts all harvests into every harvest depot in reach afterwards, nearest first. **Destroy list after depot** then destroys the items on your IM destroy list - the excess the depot would not take. It only runs with Harvest depot after on, and only when the depot finished. **Bushels** (Plant): the harvest gives a bushel - leave it packed, take the latest reward (a new expansion is picked up on its own), or a chosen reward number. A bushel is lore, so the plant is never harvested while one is still in the bags - with "leave it packed" that character skips the plant until you unpack it. (Pack Pony always loads OgreBot first - it reads its answers from your profile.)
 > - **Save** writes your changes (what you set by hand in your own TaskRunner files is kept). **Discard** throws them away and reads the files again.
 >
 > **Good to know**
@@ -8784,7 +8820,7 @@ One row for the whole run, then one row per chore. These are for every list, and
 |---|---|---|
 | **Stagger start (30s per session)** | Each session waits before its first login: is1 at once, is2 after 30 seconds, is3 after 60, and so on. Leave it on when one command starts lists on every session, or the server turns some logins away.<br>*`nostagger` or `stagger` after `ogre taskrunner run <list>` overrides this for that run.* | on |
 | **Guild hall first** | The chore only runs in a guild hall or a house. A character that logged out anywhere else travels to the guild hall first. | on for Pack Pony, off for the others |
-| **Harvest depot after** | Afterwards, puts all harvests into the nearest harvest depot. Needs a depot near where the chore runs. | on for Pack Pony, off for the others |
+| **Harvest depot after** | Afterwards, puts all harvests into every harvest depot in reach, nearest first (each takes what fits). Needs a depot near where the chore runs. | on for Pack Pony, off for the others |
 | **Destroy list after depot** | After the harvest depot, destroys the items on your IM destroy list: the excess the depot would not take. It only runs with Harvest depot after on, and only when the depot finished. | off |
 | **Bushels: <choice>** | Only on the Plant row. The harvest gives a bushel: leave it packed, take the latest reward (a new expansion is picked up on its own), or take a chosen reward number.<br>*A bushel is lore, so the plant is never harvested while one is still in the bags. With Do not unpack that character skips the plant until you unpack it.* | latest reward |
 
