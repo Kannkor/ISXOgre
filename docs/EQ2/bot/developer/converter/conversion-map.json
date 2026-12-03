@@ -236,6 +236,7 @@
   "OgreBotAPI.CampSpot:NudgeBy": "[fw,dx=0,dy=0,dz=0]",
   "OgreBotAPI.CampSpot:Release": "[fw]",
   "OgreBotAPI.CampSpot:ResetAll": "[fw]",
+  "OgreBotAPI.CampSpot:Resume": "[fw]",
   "OgreBotAPI.CampSpot:SetActive": "[fw,n]",
   "OgreBotAPI.CampSpot:SetFormation": "[fw,kind=circle,dist=7,x,y,z,useRelative=FALSE,middle=\"\",circleSpots=0]",
   "OgreBotAPI.CampSpot:SetHere": "[fw,howClose=2,howFar=200]",
@@ -587,6 +588,7 @@
   "OgreBotAPI.Movement:ForceFollow": "[fw]",
   "OgreBotAPI.Movement:GetToConcentration": "[fw,concentration=4]",
   "OgreBotAPI.Movement:GetToGH": "[fw]",
+  "OgreBotAPI.Movement:GroupRun": "[fw, on=TRUE]",
   "OgreBotAPI.Movement:JoustIn": "[fw]",
   "OgreBotAPI.Movement:JoustOff": "[fw]",
   "OgreBotAPI.Movement:JoustOn": "[fw]",
@@ -1031,6 +1033,7 @@
   "-CS_ClearAll",
   "-CS_ClearCampSpot",
   "-CS_ClearRelative",
+  "-CS_Resume",
   "-CS_Set_ChangeCampSpot",
   "-CS_Set_ChangeCampSpotBy",
   "-CS_Set_ChangeRelativeCampSpotBy",
@@ -1105,6 +1108,7 @@
   "-GetToConcentration",
   "-GetToGH",
   "-GroupCure",
+  "-GroupRun",
   "-Hail",
   "-HailNPC",
   "-Heartstone_RekindleBond",
@@ -3576,6 +3580,12 @@
     false
    ]
   ],
+  "-cs_resume": [
+   [
+    "forwho",
+    false
+   ]
+  ],
   "-cs_set_changecampspot": [
    [
     "forwho",
@@ -4317,6 +4327,16 @@
   "-groupcure": [
    [
     "forwho",
+    false
+   ]
+  ],
+  "-grouprun": [
+   [
+    "forwho",
+    false
+   ],
+   [
+    "bool",
     false
    ]
   ],
@@ -25911,11 +25931,11 @@
     "value": "all",
     "when": "always"
    },
-   "howToFix": "Write `OgreBotAPI.Movement:Block` instead of `Obj_CampSpot:Disable`; the arguments changed: The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot, follow, new nav trips and queued moves - and stops the move under way; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
+   "howToFix": "Write `OgreBotAPI.Movement:Block` instead of `Obj_CampSpot:Disable`; the arguments changed: The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot and follow stay still, new nav trips are refused, and a trip under way (a nav trip, a move command, a queued move) waits and goes on when the block lifts; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
    "id": "Obj_CampSpot.Disable",
    "newForm": "OgreBotAPI.Movement:Block",
    "newSignature": "[fw,reason]",
-   "note": "The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot, follow, new nav trips and queued moves - and stops the move under way; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
+   "note": "The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot and follow stay still, new nav trips are refused, and a trip under way (a nav trip, a move command, a queued move) waits and goes on when the block lifts; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
    "oldCall": "Obj_CampSpot:Disable",
    "oldKinds": [
     "m"
@@ -27105,11 +27125,11 @@
     "value": "all",
     "when": "always"
    },
-   "howToFix": "Write `OgreBotAPI.Movement:Block` instead of `Obj_Movement:Disable`; the arguments changed: The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot, follow, new nav trips and queued moves - and stops the move under way; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
+   "howToFix": "Write `OgreBotAPI.Movement:Block` instead of `Obj_Movement:Disable`; the arguments changed: The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot and follow stay still, new nav trips are refused, and a trip under way (a nav trip, a move command, a queued move) waits and goes on when the block lifts; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
    "id": "Obj_Movement.Disable",
    "newForm": "OgreBotAPI.Movement:Block",
    "newSignature": "[fw,reason]",
-   "note": "The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot, follow, new nav trips and queued moves - and stops the move under way; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
+   "note": "The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot and follow stay still, new nav trips are refused, and a trip under way (a nav trip, a move command, a queued move) waits and goes on when the block lifts; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
    "oldCall": "Obj_Movement:Disable",
    "oldKinds": [
     "m"
@@ -27446,11 +27466,11 @@
     "value": "all",
     "when": "always"
    },
-   "howToFix": "Write `OgreBotAPI.Movement:Block` instead of `Ogre_CampSpot:Disable`; the arguments changed: The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot, follow, new nav trips and queued moves - and stops the move under way; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
+   "howToFix": "Write `OgreBotAPI.Movement:Block` instead of `Ogre_CampSpot:Disable`; the arguments changed: The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot and follow stay still, new nav trips are refused, and a trip under way (a nav trip, a move command, a queued move) waits and goes on when the block lifts; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
    "id": "Ogre_CampSpot.Disable",
    "newForm": "OgreBotAPI.Movement:Block",
    "newSignature": "[fw,reason]",
-   "note": "The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot, follow, new nav trips and queued moves - and stops the move under way; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
+   "note": "The for-who is now argument 0 - the Classic call had none (it acted on the session running it). Put `all` first: a script's own call only runs on the session running it, so that keeps it. **Renamed on purpose: Classic's `Disable` ADDS a block and `Enable` REMOVES one.** Next to `CampSpot:Enable` / `:Disable` (which arm and disarm the LEASH) that polarity reads backwards, and it already cost this port a wrong mapping. The verbs now say what they do. `[fw, reason]` - the reason name is REQUIRED; an unnamed block could never be released. **A block holds everything** - the camp spot and follow stay still, new nav trips are refused, and a trip under way (a nav trip, a move command, a queued move) waits and goes on when the block lifts; release it by name with `:Unblock`. Classic's follow ignored blocks, and its camp spot `:Disable` held only the camp spot, so a converted block is stricter: a toon that should keep following through the hold needs no block.",
    "oldCall": "Ogre_CampSpot:Disable",
    "oldKinds": [
     "m"

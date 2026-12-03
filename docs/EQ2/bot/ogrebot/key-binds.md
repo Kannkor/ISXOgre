@@ -30,6 +30,8 @@ Key Binds tells the bot which keys your game uses for moving, jumping, flying an
 | **Fly/Swim down** | The key the bot holds to sink while flying or swimming, both when it moves you and for its Fly Down command. It is also used to land a flying mount. | End |
 | **Jump** | The key the bot presses for its Jump command and for jumps along a travel path. | Space |
 | **Crouch** | The key the bot presses for its Crouch command. | Z |
+| **Strafe left** | Your key for stepping left without turning. Nothing presses it yet; it is kept so a later sideways step uses your key. | q |
+| **Strafe right** | Your key for stepping right without turning. Nothing presses it yet; it is kept so a later sideways step uses your key. | e |
 
 
 

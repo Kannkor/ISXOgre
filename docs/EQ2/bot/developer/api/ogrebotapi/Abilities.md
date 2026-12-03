@@ -766,13 +766,13 @@ OgreBotAPI.Abilities:FindAndCast["all","IsInterrupt","=","TRUE","-NPCRequired"]
 
 `OgreBotAPI.Abilities:Load[fw, toon=me, level=myLevel]`
 
-Loads a character's ability export and keeps, for each ability line, the highest rank at or below the level, then prints a loaded or failed line to the console. Outside the world you must give both toon and level.
+Loads the ability export of the character in the world here, the one made for its server and its current class, and keeps, for each ability line, the highest rank at or below the level, then prints a loaded or failed line to the console. A character that is not in the world here loads nothing: an export belongs to one server, one name and one class.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `toon` | text | `me` | character whose export to load; left out = your own name (must be given outside the world) |
-| `level` | number | `myLevel` | highest ability level to keep; left out = your own level (must be given outside the world) |
+| `toon` | text | `me` | character whose export to load; left out = your own name. It must be the character in the world here |
+| `level` | number | `myLevel` | highest ability level to keep; left out = your own level |
 
 ```text
 OgreBotAPI.Abilities:Load[${Me.Name}]

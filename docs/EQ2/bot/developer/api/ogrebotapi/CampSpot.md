@@ -1,8 +1,8 @@
-# OgreBotAPI.CampSpot
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../../index.md).
 </div>
+
+# OgreBotAPI.CampSpot
 
 ## Members
 
@@ -529,6 +529,20 @@ Puts all 8 slots back to new: no spot, no zone, radii 1 and 125, 3D off; clears 
 
 ```text
 OgreBotAPI.CampSpot:ResetAll[igw:${Me.Name}]
+```
+
+### `Resume`
+
+`OgreBotAPI.CampSpot:Resume[fw]`
+
+Turns back on the camp spot a nav trip interrupted (after a trip it stays off), the same spot with its settings, so you do not need to know where it was. Given while a trip is still moving you, it takes effect when the trip ends; a cleared camp spot is not brought back.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CampSpot:Resume[igw:${Me.Name}]
 ```
 
 ### `SetActive`

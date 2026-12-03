@@ -845,6 +845,23 @@ Runs: `OgreBotAPI.Cures:RequestGroup`
 oc !c -GroupCure igw:${Me.Name}
 ```
 
+## `-GroupRun`
+
+`-GroupRun <who> <on>`
+
+The Instance Controller's zone run holds these characters (Auto Follow waits) - TRUE at its start, FALSE at its end
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `on` | bool | `TRUE` | TRUE: the run holds the character. FALSE: it lets go. |
+
+Runs: `OgreBotAPI.Movement:GroupRun`
+
+```text
+oc !ci -GroupRun igw:${Me.Name} TRUE
+```
+
 ## `-Hail`
 
 `-Hail <who> <mobnameid>`

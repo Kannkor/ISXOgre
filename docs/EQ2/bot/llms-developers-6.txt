@@ -1346,7 +1346,7 @@ echo ${OgreBotAPI.Movement.UseWithoutOgreBot}
 
 `OgreBotAPI.Movement:AutoRun[fw]`
 
-Presses your autorun key once (Num Lock unless you have bound another), which toggles autorun in the game.
+Presses your autorun key once (Num Lock unless you have bound another), which toggles autorun in the game. It ends a nav trip or move that is under way first.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -1362,7 +1362,7 @@ OgreBotAPI.Movement:AutoRun[${Me.Name}]
 
 `OgreBotAPI.Movement:Block[fw, reason]`
 
-Adds a named movement block and stops the move in progress. While any block is held the camp spot, follow, new nav trips and queued moves all stay still, but a direct Movement:ToLoc, Come2Me or Move2Area still moves; a blank reason prints a line and adds nothing.
+Adds a named movement block: the character holds still until every block is released, and a blank reason prints a line and adds nothing. The camp spot and follow stay still and new nav trips are refused, while a trip under way (a nav trip, Movement:ToLoc, Come2Me, Move2Area, a queued move) waits and goes on when the last block lifts.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -1395,7 +1395,7 @@ OgreBotAPI.Movement:CallGH[${Me.Name}]
 
 `OgreBotAPI.Movement:ClearBlocks[fw]`
 
-Releases every movement block at once, including blocks the bot's own movers hold, which ends a nav trip under way. It does not release the camp spot holds from Come2Me, Move2Area or JoustIn.
+Releases every movement block at once, including the loot walk's own, so anything a block was pausing goes on. It does not release the camp spot holds from Come2Me, Move2Area or JoustIn, and it no longer ends a nav trip (stop that with Movement:Stop or `ogre nav stop`).
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -1562,7 +1562,7 @@ OgreBotAPI.Movement:FaceUnlock[${Me.Name}]
 
 `OgreBotAPI.Movement:FlyDown[fw]`
 
-Holds your fly down key (End unless you have bound another) and keeps holding it until Movement:FlyStop. Use Movement:LandFlyingMount to descend and stop on landing.
+Holds your fly down key (End unless you have bound another) until Movement:FlyStop, ending a nav trip or move that is under way; a movement block pauses it, and it lets go after 30 seconds without moving. Use Movement:LandFlyingMount to descend and stop on landing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -1578,7 +1578,7 @@ OgreBotAPI.Movement:FlyDown[${Me.Name}]
 
 `OgreBotAPI.Movement:FlyStop[fw]`
 
-Lets go of both the fly up and fly down keys, whichever one was held.
+Ends Movement:FlyUp or Movement:FlyDown and lets go of both fly keys, unless a nav flight is holding one.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -1594,7 +1594,7 @@ OgreBotAPI.Movement:FlyStop[${Me.Name}]
 
 `OgreBotAPI.Movement:FlyUp[fw]`
 
-Holds your fly up key (Home unless you have bound another) and keeps holding it until Movement:FlyStop. It only climbs when you are on a flying mount or swimming.
+Holds your fly up key (Home unless you have bound another) until Movement:FlyStop, ending a nav trip or move that is under way; a movement block pauses it, and it lets go after 30 seconds without climbing. It only climbs when you are on a flying mount or swimming.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -1663,7 +1663,7 @@ OgreBotAPI.Movement:FollowDistanceUp[${Me.Name}]
 
 `OgreBotAPI.Movement:ForceFollow[fw]`
 
-Starts the game's /follow on the character named in the OgreBot panel's auto follow setting. It does nothing unless auto follow is ticked and that character is in your group and alive.
+Starts the game's /follow on the character named in the OgreBot panel's auto follow setting, ending a nav trip or move that is under way. It does nothing unless auto follow is ticked and that character is in your group and alive, and nothing while a movement block holds the character still.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -1707,6 +1707,21 @@ OgreBotAPI.Movement:GetToGH[${Me.Name}]
 ```
 
 *Was (OldBot):* `OgreBotAPI:GetToGH`, `call OgreBotAPI.HouseWindowToGH`
+
+### `GroupRun`
+
+`OgreBotAPI.Movement:GroupRun[fw, on=TRUE]`
+
+Marks this character as held by the Instance Controller's zone run, so Auto Follow waits between the run's walks; the IC sends it at the run's start and with each leg, and FALSE at its end. It also lets go by itself when this character changes zone or OgreBot closes.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `on` | bool | `TRUE` | TRUE: the run holds this character. FALSE: it lets go. |
+
+```text
+OgreBotAPI.Movement:GroupRun[igw:${Me.Name},TRUE]
+```
 
 ### `JoustIn`
 

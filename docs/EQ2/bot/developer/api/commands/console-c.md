@@ -1,8 +1,8 @@
-# Console commands: C
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../../index.md).
 </div>
+
+# Console commands: C
 
 ## `-CallGH`
 
@@ -1099,6 +1099,22 @@ Runs: `OgreBotAPI.CampSpot:ClearRelative`
 
 ```text
 oc !c -CS_ClearRelative igw:${Me.Name}
+```
+
+## `-CS_Resume`
+
+`-CS_Resume <who>`
+
+Turns the camp spot a nav trip interrupted back on
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+
+Runs: `OgreBotAPI.CampSpot:Resume`
+
+```text
+oc !c -CS_Resume igw:${Me.Name}
 ```
 
 ## `-CS_Set_ChangeCampSpot`

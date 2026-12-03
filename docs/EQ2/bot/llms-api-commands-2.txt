@@ -1,10 +1,10 @@
 # OgreBot for EverQuest II - API reference: Commands (part 2 of 3)
 
 Plain text for AI assistants, generated from the same tables as the API reference pages (https://kannkor.github.io/ISXOgre/EQ2/bot/developer/api/).
-This file is ONE PIECE: Commands (part 2 of 3) - ISXOgreEQ2 console commands (-AbilityEmbargo to -LoadProfile).
+This file is ONE PIECE: Commands (part 2 of 3) - ISXOgreEQ2 console commands (-AbilityEmbargo to -LoadBot).
 How to read an entry, and every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-api.txt
 
-== ISXOgreEQ2 console commands (-AbilityEmbargo to -LoadProfile) ==
+== ISXOgreEQ2 console commands (-AbilityEmbargo to -LoadBot) ==
 
 Sent as `oc !c <command> <who> ...` to the sessions on this PC, this one included; the for-who in <who> picks which act. `oc !ci` does the same without showing the line.
 
@@ -932,6 +932,13 @@ oc !c -CS_ClearRelative <who>
   runs: OgreBotAPI.CampSpot:ClearRelative
   example: oc !c -CS_ClearRelative igw:${Me.Name}
 
+oc !c -CS_Resume <who>
+  kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
+  what: Turns the camp spot a nav trip interrupted back on
+  arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
+  runs: OgreBotAPI.CampSpot:Resume
+  example: oc !c -CS_Resume igw:${Me.Name}
+
 oc !c -CS_Set_ChangeCampSpot <who> <x> <y> <z>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
   what: Changes the base campspot.
@@ -1428,6 +1435,14 @@ oc !c -GroupCure <who>
   runs: OgreBotAPI.Cures:RequestGroup
   example: oc !c -GroupCure igw:${Me.Name}
 
+oc !c -GroupRun <who> <on>
+  kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
+  what: The Instance Controller's zone run holds these characters (Auto Follow waits) - TRUE at its start, FALSE at its end
+  arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
+  arg on (bool, default: TRUE): TRUE: the run holds the character. FALSE: it lets go.
+  runs: OgreBotAPI.Movement:GroupRun
+  example: oc !ci -GroupRun igw:${Me.Name} TRUE
+
 oc !c -Hail <who> <mobnameid>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
   also: -HailNPC
@@ -1623,13 +1638,4 @@ oc !c -LoadBot <who>
   arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
   runs: OgreBotAPI.Bot:Load
   example: oc !c -LoadBot igw:${Me.Name}
-
-oc !c -LoadProfile <who> <profilename>
-  kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
-  also: -ProfileForWho, -Profile
-  what: Loads a profile using the name you provide.
-  arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
-  arg profilename (string): Profile Name
-  runs: OgreBotAPI.Options:LoadProfile
-  example: oc !c -LoadProfile igw:${Me.Name} Raid
 

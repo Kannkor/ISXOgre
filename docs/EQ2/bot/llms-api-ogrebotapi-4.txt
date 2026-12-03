@@ -809,14 +809,14 @@ ${OgreBotAPI.Movement.UseWithoutOgreBot}
 
 OgreBotAPI.Movement:AutoRun[fw]
   kind: method of OgreBotAPI.Movement
-  what: Presses your autorun key once (Num Lock unless you have bound another), which toggles autorun in the game.
+  what: Presses your autorun key once (Num Lock unless you have bound another), which toggles autorun in the game. It ends a nav trip or move that is under way first.
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Movement:AutoRun[${Me.Name}]
   oldbot: OgreBotAPI:AutoRun
 
 OgreBotAPI.Movement:Block[fw, reason]
   kind: method of OgreBotAPI.Movement
-  what: Adds a named movement block and stops the move in progress. While any block is held the camp spot, follow, new nav trips and queued moves all stay still, but a direct Movement:ToLoc, Come2Me or Move2Area still moves; a blank reason prints a line and adds nothing.
+  what: Adds a named movement block: the character holds still until every block is released, and a blank reason prints a line and adds nothing. The camp spot and follow stay still and new nav trips are refused, while a trip under way (a nav trip, Movement:ToLoc, Come2Me, Move2Area, a queued move) waits and goes on when the last block lifts.
   arg fw (for-who): for-who: this runs only when this character is one it names
   arg reason (string): A name for this block, so Movement:Unblock can release exactly this one. Case-sensitive.
   example: OgreBotAPI.Movement:Block[${Me.Name},MyScript]
@@ -831,7 +831,7 @@ OgreBotAPI.Movement:CallGH[fw]
 
 OgreBotAPI.Movement:ClearBlocks[fw]
   kind: method of OgreBotAPI.Movement
-  what: Releases every movement block at once, including blocks the bot's own movers hold, which ends a nav trip under way. It does not release the camp spot holds from Come2Me, Move2Area or JoustIn.
+  what: Releases every movement block at once, including the loot walk's own, so anything a block was pausing goes on. It does not release the camp spot holds from Come2Me, Move2Area or JoustIn, and it no longer ends a nav trip (stop that with Movement:Stop or `ogre nav stop`).
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Movement:ClearBlocks[${Me.Name}]
   oldbot: Obj_CampSpot:Clear, Obj_Movement:Clear, Ogre_CampSpot:Clear
@@ -911,21 +911,21 @@ OgreBotAPI.Movement:FaceUnlock[fw]
 
 OgreBotAPI.Movement:FlyDown[fw]
   kind: method of OgreBotAPI.Movement
-  what: Holds your fly down key (End unless you have bound another) and keeps holding it until Movement:FlyStop. Use Movement:LandFlyingMount to descend and stop on landing.
+  what: Holds your fly down key (End unless you have bound another) until Movement:FlyStop, ending a nav trip or move that is under way; a movement block pauses it, and it lets go after 30 seconds without moving. Use Movement:LandFlyingMount to descend and stop on landing.
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Movement:FlyDown[${Me.Name}]
   oldbot: OgreBotAPI:FlyDown, Obj_OgreIH:FlyDown, call Obj_LICH.FlySwimDown
 
 OgreBotAPI.Movement:FlyStop[fw]
   kind: method of OgreBotAPI.Movement
-  what: Lets go of both the fly up and fly down keys, whichever one was held.
+  what: Ends Movement:FlyUp or Movement:FlyDown and lets go of both fly keys, unless a nav flight is holding one.
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Movement:FlyStop[${Me.Name}]
   oldbot: OgreBotAPI:FlyStop, Obj_OgreIH:FlyStop
 
 OgreBotAPI.Movement:FlyUp[fw]
   kind: method of OgreBotAPI.Movement
-  what: Holds your fly up key (Home unless you have bound another) and keeps holding it until Movement:FlyStop. It only climbs when you are on a flying mount or swimming.
+  what: Holds your fly up key (Home unless you have bound another) until Movement:FlyStop, ending a nav trip or move that is under way; a movement block pauses it, and it lets go after 30 seconds without climbing. It only climbs when you are on a flying mount or swimming.
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Movement:FlyUp[${Me.Name}]
   oldbot: OgreBotAPI:FlyUp, Obj_OgreIH:FlyUp, call Obj_LICH.FlySwimUp
@@ -958,7 +958,7 @@ OgreBotAPI.Movement:FollowDistanceUp[fw]
 
 OgreBotAPI.Movement:ForceFollow[fw]
   kind: method of OgreBotAPI.Movement
-  what: Starts the game's /follow on the character named in the OgreBot panel's auto follow setting. It does nothing unless auto follow is ticked and that character is in your group and alive.
+  what: Starts the game's /follow on the character named in the OgreBot panel's auto follow setting, ending a nav trip or move that is under way. It does nothing unless auto follow is ticked and that character is in your group and alive, and nothing while a movement block holds the character still.
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Movement:ForceFollow[${Me.Name}]
   oldbot: OgreBotAPI:ForceFollow
@@ -977,6 +977,13 @@ OgreBotAPI.Movement:GetToGH[fw]
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Movement:GetToGH[${Me.Name}]
   oldbot: OgreBotAPI:GetToGH, call OgreBotAPI.HouseWindowToGH
+
+OgreBotAPI.Movement:GroupRun[fw, on=TRUE]
+  kind: method of OgreBotAPI.Movement
+  what: Marks this character as held by the Instance Controller's zone run, so Auto Follow waits between the run's walks; the IC sends it at the run's start and with each leg, and FALSE at its end. It also lets go by itself when this character changes zone or OgreBot closes.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg on (bool, default: TRUE): TRUE: the run holds this character. FALSE: it lets go.
+  example: OgreBotAPI.Movement:GroupRun[igw:${Me.Name},TRUE]
 
 OgreBotAPI.Movement:JoustIn[fw]
   kind: method of OgreBotAPI.Movement
