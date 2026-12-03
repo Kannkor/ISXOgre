@@ -1,10 +1,40 @@
-# OgreBotAPI.CastStack
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../../index.md).
 </div>
 
+# OgreBotAPI.CastStack
+
 ## Members
+
+### `Entry`
+
+`${OgreBotAPI.CastStack.Entry[row]}`
+
+One row of the loaded profile's Cast Stack, as an object you can read every option of and switch on or off. Each read is the row as it is now, unsaved changes included.
+
+All of it: [OgreBotAPI.CastStack.Entry](CastStack.Entry.md)
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `row` | number or text |  | The row: its number as the Cast Stack shows it (1 is the top row, and separator lines count), or its name when exactly one row has that name (case-insensitive). An item row's name is Item:&lt;item name>. |
+
+**Returns:** ogreeq2caststackentry: the row (its text is the row number); NULL when there is no such row, or the name is on no row or on more than one.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].Row}
+```
+
+### `EntryCount`
+
+`${OgreBotAPI.CastStack.EntryCount}`
+
+How many rows the loaded profile's Cast Stack has, separator lines included, so you can loop Entry[1] to Entry[EntryCount]. 0 when no profile is loaded.
+
+**Returns:** int: the number of rows; 0 when none or no profile is loaded.
+
+```text
+echo ${OgreBotAPI.CastStack.EntryCount}
+```
 
 ### `TagAllowRemaining`
 

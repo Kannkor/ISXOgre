@@ -30,6 +30,7 @@ Every member, method, command and event a script or a user can reach, one row ea
 - [OgreBotAPI.Bot](ogrebotapi/Bot.md)
 - [OgreBotAPI.CampSpot](ogrebotapi/CampSpot.md)
 - [OgreBotAPI.CastStack](ogrebotapi/CastStack.md)
+- [OgreBotAPI.CastStack.Entry](ogrebotapi/CastStack.Entry.md)
 - [OgreBotAPI.Client](ogrebotapi/Client.md)
 - [OgreBotAPI.Combat](ogrebotapi/Combat.md)
 - [OgreBotAPI.Comms](ogrebotapi/Comms.md)

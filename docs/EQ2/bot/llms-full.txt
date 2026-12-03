@@ -435,6 +435,15 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.03.002 {#r2026-12-03-002}
+
+*Thursday, December 3, 2026 at 6:29 PM EST*
+
+- **New** · Bot: **PreCastTag is listed on the Tags tab and in the Cast Stack's tag choices.** The Full Tag List on OgreBot's Tags tab now always lists PreCastTag, marked Ogre, because Ogre arms it itself: the Instance Controller allows it while the group buffs up before a named. It cannot be removed or renamed, and it needs no Tags List entry. The Cast Stack's Embargo and Allow tag choices list it too, so you can give it to an ability without defining it first.
+- **New** · Bot: **Scripts can read any Cast Stack row and switch one row on or off.** `${OgreBotAPI.CastStack.Entry[row]}` gives one row of the Cast Stack, by its number or its name, and `${OgreBotAPI.CastStack.EntryCount}` is how many rows there are. A row has Name, IsItem, ItemName, IsEnabled (on now), IsSavedAsEnabled (on in the saved profile), AbilityID, and Option[key], which reads any option SetEntryOption can set. `:Enable[fw]` and `:Disable[fw]` switch that one row, where SetEntry switches every row with the name.
+- **Fixed** · Bot: **After a persona change, the bot summons your familiar again.** Changing persona drops your familiar, and the bot did not bring it back: it only forced the familiar after zoning into an instance. With Try to keep Familiar up ticked, it now summons the familiar after a persona change too, in any zone. The mount is summoned after a persona change as before, unless Do not summon mount is ticked.
+- **Fixed** · Bot: **Ticking Enable OgreMCP opens OgreMCP right away.** Ticking Enable OgreMCP on OgreBot's Settings tab did nothing until the next profile load, so you had to open OgreMCP by typing the command. Ticking it now opens OgreMCP at once, and unticking it closes OgreMCP. It still opens each time the profile loads.
+
 ## 2026.12.03.001 {#r2026-12-03-001}
 
 *Thursday, December 3, 2026 at 1:01 PM EST*
@@ -2446,7 +2455,7 @@ Settings covers the bot's everyday conveniences outside combat. 'Pop up windows'
 | Option | What it does | Default |
 |---|---|---|
 | **Use On Screen Assistant (OSA)** | Opens the On Screen Assistant window when the profile loads, and whenever you tick the box. Unticking it closes the window. | off |
-| **Enable OgreMCP** | Opens the OgreMCP panel each time the profile loads. | off |
+| **Enable OgreMCP** | Opens the OgreMCP panel as soon as you tick it, and again each time the profile loads. Unticking it closes OgreMCP. | off |
 | **Do not check Research on load** | By default the bot checks ability research when the profile loads and when a 'Research of ...' finished message appears, claiming finished research and starting the next ability from your Ability Research list. Tick this to stop those automatic checks. | off (so research IS checked) |
 | **Do not check Mount Training** | Unticked, the first time each session a character enters Plane of Knowledge, the Blinding, Wracklands, Aurelian Coast, Sanctus Seru, Fordel Midst, Svarni Expanse, the Plateaus or Hooluk, the bot starts mount training if it is not already running. Tick this to stop that. The mount training command works either way.<br>*It opens your Persona window on the Mounts page, presses Start Training and answers the confirm, the same steps as the mount training command. Once per character per session; while the bot is paused it waits for the next zone-in.* | off |
 | **Spew Research Window** | Each time a profile loads, and the moment you tick it, the bot opens your research window and sends the completed research to the fleet: the same report as the -SpewResearchWindow command.<br>*Unticking it sends nothing. OgreBot Classic called it Spew BoZ Completed Research; the window holds more than Ballads of Zimara now, so the report covers all of it.* | off |
@@ -2462,8 +2471,8 @@ Settings covers the bot's everyday conveniences outside combat. 'Pop up windows'
 | **Auto Share Missions** | Shortly after zoning in, if you are the group leader, the bot shares your quests and missions for this zone with the group. A group leader also shares a mission the bot has just accepted. This works even while the bot is paused. | off |
 | **Display Hot Zones** | Each time a profile loads, and the moment you tick it, the bot opens the Zone Reuse window on its Hot Zones tab and prints the newest expansion's hot zone and when it changes - one line, each zone named once (the -DisplayHotZoneInfo command). It waits up to 5 seconds for the game to fill its list, and says so if it never does. If the game's list has just expired it says so rather than print the old zones. It closes the window again if it opened it.<br>*OgreBot Classic called it Display Mission Info and printed a rotation it worked out from a built-in list; this reads the game's own Hot Zones window instead, so it is always what the game says. Unticking it prints nothing.* | off |
 | **Disable DBC Claim** | Unticked, when the game says you can claim your monthly 500 DBC (All-Access), the bot claims it for you two seconds later and tells the fleet. Tick this to claim it yourself.<br>*The game offers it as you zone in once a month. The claim is /allaccess claim; the fleet sees "<name> claimed their 500SC for the month." One claim per offer, even if the line shows twice.* | off |
-| **Try to keep Familiar up** | After every zone-in to an instance (not overland, not a guild hall) the bot summons your familiar. If it was already up that dismisses it, and the 'Your Familiar has been dismissed' message makes the bot summon it again - so it is up either way. Any other time that message appears, it is summoned again too, with a message on the console and in OgreConsole. While OgreBot is paused it waits, and summons once you resume. Adventure level 100 and up (read once when OgreBot loads). | off |
-| **Do not summon mount** | Unticked, the bot summons your equipped mount when OgreBot loads and after every zone-in (overland and evacs too) if you are not on it - not in combat, not dead, not on a griffon, and not while OgreBot is paused (it waits for you to resume). It waits for the cast bar, so it never cuts into a cast. When it summons, it says so on the console and in every character's OgreConsole - a mount should never just drop. Tick this to stop it.<br>*Adventure level 100 and up, read once when OgreBot loads. In combat at the zone-in, that zone-in is skipped. A summon that cannot get the cast bar within 10 minutes is dropped. The summon key is a toggle, so it is never sent twice within 10 seconds - a second check cannot dismount you. If the mount still is not up afterwards, the console says so once per OgreBot load. Each decision goes to the log file.* | off |
+| **Try to keep Familiar up** | After every zone-in to an instance (not overland, not a guild hall), and after a persona change in any zone (the game drops the familiar with the class), the bot summons your familiar. If it was already up that dismisses it, and the 'Your Familiar has been dismissed' message makes the bot summon it again - so it is up either way. Any other time that message appears, it is summoned again too, with a message on the console and in OgreConsole. While OgreBot is paused it waits, and summons once you resume. Adventure level 100 and up (read once when OgreBot loads). | off |
+| **Do not summon mount** | Unticked, the bot summons your equipped mount when OgreBot loads and after every zone-in (overland and evacs too) and persona change if you are not on it - not in combat, not dead, not on a griffon, and not while OgreBot is paused (it waits for you to resume). It waits for the cast bar, so it never cuts into a cast. When it summons, it says so on the console and in every character's OgreConsole - a mount should never just drop. Tick this to stop it.<br>*Adventure level 100 and up, read once when OgreBot loads. In combat at the zone-in, that zone-in is skipped. A summon that cannot get the cast bar within 10 minutes is dropped. The summon key is a toggle, so it is never sent twice within 10 seconds - a second check cannot dismount you. If the mount still is not up afterwards, the console says so once per OgreBot load. Each decision goes to the log file.* | off |
 | **Do not check mercenary buff** | Unticked, when OgreBot loads and after every zone-in a character with a mercenary hired is checked for the buff you keep after summoning and dismissing one (for example Mercenary Battalion: Season 8). If it is missing you get a message on the console and in every character's OgreConsole; the bot never summons the mercenary itself. Tick this to stop the check.<br>*A name matches part of the buff's name, in any case: the shipped 'Mercenary Battalion' matches every season. To add one, put it in OgreSave/EQ2/ZoneSummons/custom/MercenaryBuffs.json as {"mercenaryBuffs": ["Name"]}; it adds to the shipped list. Both are read when OgreBot loads, so reload OgreBot after an edit; a file that does not read is reported on the console. Adventure level 100 and up, read once when OgreBot loads, and it waits while OgreBot is paused.* | off |
 
 
@@ -3962,7 +3971,7 @@ Tags let one bot's cast switch other abilities off or on for a while, across all
 
 | Option | What it does | Default |
 |---|---|---|
-| **Full Tag List** | Your tag names, sorted A-Z. Click a name to pick it for the Tags List on the right. Double-click a name to rename it, and click X to delete it.<br>*A name here does nothing until it is also added to the Tags List. Renaming it here does not rename it in the Tags List.* | empty |
+| **Full Tag List** | Your tag names, sorted A-Z, with the tags Ogre arms itself (marked Ogre). Click a name to pick it for the Tags List on the right. Double-click a name to rename it, and click X to delete it. An Ogre tag cannot be renamed or deleted.<br>*A name of your own does nothing until it is also added to the Tags List. Renaming it here does not rename it in the Tags List. An Ogre tag needs no Tags List entry: the code that uses it arms it with its own duration. PreCastTag is allowed by the Instance Controller while the group buffs up before a named (13 seconds by default), so give it to an ability as its Allow tag (Listen Only) to cast it then. The Embargo and Allow tag dropdowns on the Cast Stack list the Ogre tags too.* | PreCastTag (built in) |
 | **Tags List** | The tags that are actually defined, with their duration and options. Click a row to edit it and click X to delete it.<br>*Only tags in this list can turn on.* | empty |
 
 
@@ -5477,11 +5486,12 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **Ogre** - the size of every window (UI scale); whether windows slide down, hide or stay where they are when the InnerSpace console covers them (the default - a window's right-click menu can give it its own); navmesh downloads (all zones, only the zones you go to, or none); and the **Session watch**: the uplink announces a session that freezes, recovers or disappears, and fires an event for uplink scripts (off by default).
 > - **EQ2** - settings for EverQuest 2 only. **Background drawing**: an EverQuest 2 window that is not in front draws only once per interval (1 second unless you pick another), with an FPS limit while it is in the background. The two settings under the box apply only while it is ticked. Off by default. Save turns it on or off at once in every EverQuest 2 session on this PC.
 > - **Theme** - pick a colour scheme, or change any colour. Changes show at once.
+> - **Debug** - extra logging and tests for tracking down a problem, usually when Ogre's developers ask: perf log, repaint log, draw log, key trace, and two keyboard tests (no keyboard hook, B9 detector key codes). All off by default. Save applies them to every game on this PC within about 5 seconds, and they stay on after a restart until you untick them. Each game's log says which are on when it loads. **Key trace** and **B9 detector key codes** write what you type to the log.
 >
 > **Good to know**
 >
 > - Nothing is kept until you press **Save**, which saves every tab. Closing undoes unsaved theme colours.
-> - The UI scale, the InnerSpace console choice, the Session watch and background drawing take effect when you press Save.
+> - The UI scale, the InnerSpace console choice, the Session watch and background drawing take effect when you press Save; the Debug boxes within about 5 seconds.
 > - `ogre bgrender on` or `off` changes background drawing in one session only, until it loads again.
 > - `ogre config` while this window is open does nothing - what you typed stays.
 > - A window you scaled yourself (right-click its title bar, then More) ignores the UI scale until you pick Scale: use default.
@@ -5496,7 +5506,7 @@ Ogre Options holds the settings that belong to Ogre itself rather than to one ch
 
 | Control | What it does | Default |
 |---|---|---|
-| **ISXOgre Account / Ogre / EQ2 / Theme** | Switches the page. Save saves every tab at once, not just the one you are looking at. | ISXOgre Account |
+| **ISXOgre Account / Ogre / EQ2 / Theme / Debug** | Switches the page. Save saves every tab at once, not just the one you are looking at. | ISXOgre Account |
 
 
 
@@ -5585,6 +5595,20 @@ Each row is one colour used across all windows. Click the square to open Hue / S
 
 
 
+## Debug tab
+
+
+| Control | What it does | Default |
+|---|---|---|
+| **Perf log** | Every 5 seconds, a line in the log with how often each game's Ogre windows were drawn and shown. | off |
+| **Repaint log** | A line for every frame of Ogre's windows that was drawn: what changed, how much was repainted and why. About 5 lines a second per game, more while anything moves. | off |
+| **Draw log** | Every 300 frames, a line saying Ogre's windows were drawn into the game's picture. | off |
+| **Key trace** | A line for every key pressed or released, written by every game on this PC.<br>*Privacy: while a character is in the world, it writes every key typed on the PC to the log, in any program - chat, tells and passwords included. The box's hint says so.* | off |
+| **No keyboard hook (B9 test)** | Ogre installs no system-wide keyboard hook in any game - a test for a keyboard-sharing program (such as Mouse without Borders) that stops sending the keyboard to another PC while an EverQuest 2 window is in front. Typing in Ogre's windows still works through the game.<br>*Read before the keyboard thread starts, so it also holds for a game started while it is on. A change unhooks or installs the hook at once.* | off |
+| **B9 detector key codes** | When Ogre sees keys reach the game that its keyboard hook missed, it always writes how many. With this on, it also writes one line per key, with the key's code.<br>*Privacy: those codes are what was typed into the game (only while a character is in the world). Off, no key is noted at all.* | off |
+
+
+
 ## Save and Close
 
 | Control | What it does |
@@ -5597,7 +5621,7 @@ Each row is one colour used across all windows. Click the square to open Hue / S
 
 ## What the window shows
 
-- Every option here is for the whole PC, not one character. They live in OgreSave\Common\OgreOptions.json (UI scale), OgreSave\Common\OgreConsole.json (the console setting), OgreSave\Common\UIState.json (the theme), OgreSave\EQ2\OgreOptions.json (the EQ2 tab) and OgreSave\patcher.json (navmesh downloads). The login is kept separately in OgreSavePrivate\Common\ISXOgre.json.
+- Every option here is for the whole PC, not one character. They live in OgreSave\Common\OgreOptions.json (UI scale, the Ogre windows choice and the Debug tab), OgreSave\Common\OgreConsole.json (the console setting), OgreSave\Common\UIState.json (the theme), OgreSave\EQ2\OgreOptions.json (the EQ2 tab) and OgreSave\patcher.json (navmesh downloads). The login is kept separately in OgreSavePrivate\Common\ISXOgre.json.
 - The text to the right of Close is the result of your last Save.
 
 ## Good to know
@@ -5607,6 +5631,7 @@ Each row is one colour used across all windows. Click the square to open Hue / S
 - A window you scaled yourself ignores the UI scale here. Right-click its title bar and pick More, then Scale: use default, to make it follow again.
 - The InnerSpace console setting is about the InnerSpace console (the one you type `ogre` commands in), not OgreConsole.
 - A new password is only used right away if you were not logged in. Otherwise it takes effect the next time the bot loads.
+- A Debug box stays on after a restart until you untick it. Each game's log names the boxes that are on when it loads, and the console says so too when any is.
 
 ## Ogre tab
 
@@ -12921,6 +12946,7 @@ Every member, method, command and event a script or a user can reach, one row ea
 - [OgreBotAPI.Bot](ogrebotapi/Bot.md)
 - [OgreBotAPI.CampSpot](ogrebotapi/CampSpot.md)
 - [OgreBotAPI.CastStack](ogrebotapi/CastStack.md)
+- [OgreBotAPI.CastStack.Entry](ogrebotapi/CastStack.Entry.md)
 - [OgreBotAPI.Client](ogrebotapi/Client.md)
 - [OgreBotAPI.Combat](ogrebotapi/Combat.md)
 - [OgreBotAPI.Comms](ogrebotapi/Comms.md)
@@ -16896,6 +16922,36 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/deve
 
 ## Members
 
+### `Entry`
+
+`${OgreBotAPI.CastStack.Entry[row]}`
+
+One row of the loaded profile's Cast Stack, as an object you can read every option of and switch on or off. Each read is the row as it is now, unsaved changes included.
+
+All of it: [OgreBotAPI.CastStack.Entry](CastStack.Entry.md)
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `row` | number or text |  | The row: its number as the Cast Stack shows it (1 is the top row, and separator lines count), or its name when exactly one row has that name (case-insensitive). An item row's name is Item:&lt;item name>. |
+
+**Returns:** ogreeq2caststackentry: the row (its text is the row number); NULL when there is no such row, or the name is on no row or on more than one.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].Row}
+```
+
+### `EntryCount`
+
+`${OgreBotAPI.CastStack.EntryCount}`
+
+How many rows the loaded profile's Cast Stack has, separator lines included, so you can loop Entry[1] to Entry[EntryCount]. 0 when no profile is loaded.
+
+**Returns:** int: the number of rows; 0 when none or no profile is loaded.
+
+```text
+echo ${OgreBotAPI.CastStack.EntryCount}
+```
+
 ### `TagAllowRemaining`
 
 `${OgreBotAPI.CastStack.TagAllowRemaining[tag]}`
@@ -17267,6 +17323,150 @@ Runs one evaluation of the cast stack straight away and casts nothing, even whil
 
 ```text
 OgreBotAPI.CastStack:Tick[${Me.Name}]
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/CastStack.Entry.md
+
+# OgreBotAPI.CastStack.Entry
+
+One row of the Cast Stack (${OgreBotAPI.CastStack.Entry[row]}): every option it has, whether it is on now and in the saved profile, and Enable / Disable for that row alone.
+
+## Members
+
+### `AbilityID`
+
+`${OgreBotAPI.CastStack.Entry[row].AbilityID}`
+
+The id of the ability an ability row casts, as the Cast Stack found it for this character (its best rank).
+
+**Returns:** int64: the ability id; 0 when this character does not have the ability; NULL for an item row, a separator line or the end of the stack.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].AbilityID}
+```
+
+### `IsEnabled`
+
+`${OgreBotAPI.CastStack.Entry[row].IsEnabled}`
+
+Whether the row is switched on now, unsaved changes included: what the rotation runs and the OgreBot window shows.
+
+**Returns:** bool: TRUE when switched on, FALSE when switched off.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].IsEnabled}
+```
+
+### `IsItem`
+
+`${OgreBotAPI.CastStack.Entry[row].IsItem}`
+
+Whether the row uses an item rather than casting an ability.
+
+**Returns:** bool: TRUE for an item row.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[3].IsItem}
+```
+
+### `IsSavedAsEnabled`
+
+`${OgreBotAPI.CastStack.Entry[row].IsSavedAsEnabled}`
+
+Whether the row is switched on in the saved profile: as it was when the profile was loaded or last saved, before any unsaved change. Use it to put a row back the way the profile has it.
+
+**Returns:** bool: TRUE when the saved profile has it switched on, FALSE when switched off; NULL for a row added since the last Save.
+
+```text
+if ${OgreBotAPI.CastStack.Entry[Assault].IsSavedAsEnabled}
+    OgreBotAPI.CastStack.Entry[Assault]:Enable[${Me.Name}]
+```
+
+### `ItemName`
+
+`${OgreBotAPI.CastStack.Entry[row].ItemName}`
+
+The item an item row uses.
+
+**Returns:** string: the item's name; NULL for a row that is not an item row.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[3].ItemName}
+```
+
+### `Name`
+
+`${OgreBotAPI.CastStack.Entry[row].Name}`
+
+The row's name: the ability, Item:&lt;item name> for an item row, or a separator line's label.
+
+**Returns:** string: the name; "" for the end of the stack and for a separator line with no label.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[1].Name}
+```
+
+### `Option`
+
+`${OgreBotAPI.CastStack.Entry[row].Option[key]}`
+
+One option of the row: any key SetEntryOption takes, so every setting the Cast Stack window has. An unknown key prints why on the console.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `key` | string |  | The option (case-insensitive): Type, Target, Named, NamedOrEpic, RD, Tag, ETag, ATag, EType, AType, ID, DT, MAX, IE, IAE, RIE, Conc, UseSolo, UseGroup, UseRaid, disabled, RW&lt;, HP&lt;, HP>, MP&lt;, MP>, N_HP&lt;, N_HP>, Aggro&lt;, Aggro>, Fervor&lt;, Fervor>, D&lt;, D>, Sav, Sav&lt;, % and #. |
+
+**Returns:** string: the option's value. A yes/no option is TRUE or FALSE; a number option is its number; Type, Target, the tags and the tag modes are their text. NULL when the row does not have it (a number option that is off, a blank text) or for an unknown key.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].Option[HP<]}
+```
+
+### `Row`
+
+`${OgreBotAPI.CastStack.Entry[row].Row}`
+
+The row's number, as the Cast Stack shows it (1 is the top row).
+
+**Returns:** int: the row number.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].Row}
+```
+
+## Methods
+
+### `Disable`
+
+`OgreBotAPI.CastStack.Entry[row]:Disable[fw,silent]`
+
+Switches this one row off (SetEntry switches every row with the name), and prints a line to OgreConsole if it changed unless silent is TRUE. It takes effect at once in the rotation and the OgreBot window, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `silent` | bool | `FALSE` | TRUE skips the OgreConsole line. |
+
+```text
+OgreBotAPI.CastStack.Entry[Assault]:Disable[igw:${Me.Name},TRUE]
+```
+
+### `Enable`
+
+`OgreBotAPI.CastStack.Entry[row]:Enable[fw,silent]`
+
+Switches this one row on (SetEntry switches every row with the name), and prints a line to OgreConsole if it changed unless silent is TRUE. It takes effect at once in the rotation and the OgreBot window, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `silent` | bool | `FALSE` | TRUE skips the OgreConsole line. |
+
+```text
+OgreBotAPI.CastStack.Entry[4]:Enable[${Me.Name}]
 ```
 
 

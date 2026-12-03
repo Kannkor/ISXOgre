@@ -1852,6 +1852,20 @@ OgreBotAPI.CampSpot:SetUse3D[fw, on=TRUE]
 
 == OgreBotAPI.CastStack ==
 
+${OgreBotAPI.CastStack.Entry[row]}
+  kind: member of OgreBotAPI.CastStack
+  what: One row of the loaded profile's Cast Stack, as an object you can read every option of and switch on or off. Each read is the row as it is now, unsaved changes included.
+  arg row (number or text): The row: its number as the Cast Stack shows it (1 is the top row, and separator lines count), or its name when exactly one row has that name (case-insensitive). An item row's name is Item:<item name>.
+  returns: ogreeq2caststackentry: the row (its text is the row number); NULL when there is no such row, or the name is on no row or on more than one.
+  returns object: OgreBotAPI.CastStack.Entry (its members and methods are listed under it)
+  example: echo ${OgreBotAPI.CastStack.Entry[Assault].Row}
+
+${OgreBotAPI.CastStack.EntryCount}
+  kind: member of OgreBotAPI.CastStack
+  what: How many rows the loaded profile's Cast Stack has, separator lines included, so you can loop Entry[1] to Entry[EntryCount]. 0 when no profile is loaded.
+  returns: int: the number of rows; 0 when none or no profile is loaded.
+  example: echo ${OgreBotAPI.CastStack.EntryCount}
+
 ${OgreBotAPI.CastStack.TagAllowRemaining[tag]}
   kind: member of OgreBotAPI.CastStack
   what: Seconds left on an allow tag's clock on this session, as a decimal number; 0 when the tag is not held or has run out, and a tag tied to a maintained buff reads the time left on its limit. Tag names are case-insensitive, and reading changes nothing.
@@ -2027,6 +2041,75 @@ OgreBotAPI.CastStack:Tick[fw]
   what: Runs one evaluation of the cast stack straight away and casts nothing, even while the bot is paused. It prints only when the Debug tab's cast stack eval or casting boxes are ticked, and it changes and saves nothing.
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.CastStack:Tick[${Me.Name}]
+
+
+== OgreBotAPI.CastStack.Entry ==
+
+One row of the Cast Stack (${OgreBotAPI.CastStack.Entry[row]}): every option it has, whether it is on now and in the saved profile, and Enable / Disable for that row alone.
+
+${OgreBotAPI.CastStack.Entry[row].AbilityID}
+  kind: member of OgreBotAPI.CastStack.Entry
+  what: The id of the ability an ability row casts, as the Cast Stack found it for this character (its best rank).
+  returns: int64: the ability id; 0 when this character does not have the ability; NULL for an item row, a separator line or the end of the stack.
+  example: echo ${OgreBotAPI.CastStack.Entry[Assault].AbilityID}
+
+${OgreBotAPI.CastStack.Entry[row].IsEnabled}
+  kind: member of OgreBotAPI.CastStack.Entry
+  what: Whether the row is switched on now, unsaved changes included: what the rotation runs and the OgreBot window shows.
+  returns: bool: TRUE when switched on, FALSE when switched off.
+  example: echo ${OgreBotAPI.CastStack.Entry[Assault].IsEnabled}
+
+${OgreBotAPI.CastStack.Entry[row].IsItem}
+  kind: member of OgreBotAPI.CastStack.Entry
+  what: Whether the row uses an item rather than casting an ability.
+  returns: bool: TRUE for an item row.
+  example: echo ${OgreBotAPI.CastStack.Entry[3].IsItem}
+
+${OgreBotAPI.CastStack.Entry[row].IsSavedAsEnabled}
+  kind: member of OgreBotAPI.CastStack.Entry
+  what: Whether the row is switched on in the saved profile: as it was when the profile was loaded or last saved, before any unsaved change. Use it to put a row back the way the profile has it.
+  returns: bool: TRUE when the saved profile has it switched on, FALSE when switched off; NULL for a row added since the last Save.
+  example: if ${OgreBotAPI.CastStack.Entry[Assault].IsSavedAsEnabled}
+               OgreBotAPI.CastStack.Entry[Assault]:Enable[${Me.Name}]
+
+${OgreBotAPI.CastStack.Entry[row].ItemName}
+  kind: member of OgreBotAPI.CastStack.Entry
+  what: The item an item row uses.
+  returns: string: the item's name; NULL for a row that is not an item row.
+  example: echo ${OgreBotAPI.CastStack.Entry[3].ItemName}
+
+${OgreBotAPI.CastStack.Entry[row].Name}
+  kind: member of OgreBotAPI.CastStack.Entry
+  what: The row's name: the ability, Item:<item name> for an item row, or a separator line's label.
+  returns: string: the name; "" for the end of the stack and for a separator line with no label.
+  example: echo ${OgreBotAPI.CastStack.Entry[1].Name}
+
+${OgreBotAPI.CastStack.Entry[row].Option[key]}
+  kind: member of OgreBotAPI.CastStack.Entry
+  what: One option of the row: any key SetEntryOption takes, so every setting the Cast Stack window has. An unknown key prints why on the console.
+  arg key (string): The option (case-insensitive): Type, Target, Named, NamedOrEpic, RD, Tag, ETag, ATag, EType, AType, ID, DT, MAX, IE, IAE, RIE, Conc, UseSolo, UseGroup, UseRaid, disabled, RW<, HP<, HP>, MP<, MP>, N_HP<, N_HP>, Aggro<, Aggro>, Fervor<, Fervor>, D<, D>, Sav, Sav<, % and #.
+  returns: string: the option's value. A yes/no option is TRUE or FALSE; a number option is its number; Type, Target, the tags and the tag modes are their text. NULL when the row does not have it (a number option that is off, a blank text) or for an unknown key.
+  example: echo ${OgreBotAPI.CastStack.Entry[Assault].Option[HP<]}
+
+${OgreBotAPI.CastStack.Entry[row].Row}
+  kind: member of OgreBotAPI.CastStack.Entry
+  what: The row's number, as the Cast Stack shows it (1 is the top row).
+  returns: int: the row number.
+  example: echo ${OgreBotAPI.CastStack.Entry[Assault].Row}
+
+OgreBotAPI.CastStack.Entry[row]:Disable[fw,silent]
+  kind: method of OgreBotAPI.CastStack.Entry
+  what: Switches this one row off (SetEntry switches every row with the name), and prints a line to OgreConsole if it changed unless silent is TRUE. It takes effect at once in the rotation and the OgreBot window, and is kept in the profile only when you Save.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg silent (bool, default: FALSE): TRUE skips the OgreConsole line.
+  example: OgreBotAPI.CastStack.Entry[Assault]:Disable[igw:${Me.Name},TRUE]
+
+OgreBotAPI.CastStack.Entry[row]:Enable[fw,silent]
+  kind: method of OgreBotAPI.CastStack.Entry
+  what: Switches this one row on (SetEntry switches every row with the name), and prints a line to OgreConsole if it changed unless silent is TRUE. It takes effect at once in the rotation and the OgreBot window, and is kept in the profile only when you Save.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg silent (bool, default: FALSE): TRUE skips the OgreConsole line.
+  example: OgreBotAPI.CastStack.Entry[4]:Enable[${Me.Name}]
 
 
 == OgreBotAPI.Client ==

@@ -822,6 +822,36 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/deve
 
 ## Members
 
+### `Entry`
+
+`${OgreBotAPI.CastStack.Entry[row]}`
+
+One row of the loaded profile's Cast Stack, as an object you can read every option of and switch on or off. Each read is the row as it is now, unsaved changes included.
+
+All of it: [OgreBotAPI.CastStack.Entry](CastStack.Entry.md)
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `row` | number or text |  | The row: its number as the Cast Stack shows it (1 is the top row, and separator lines count), or its name when exactly one row has that name (case-insensitive). An item row's name is Item:&lt;item name>. |
+
+**Returns:** ogreeq2caststackentry: the row (its text is the row number); NULL when there is no such row, or the name is on no row or on more than one.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].Row}
+```
+
+### `EntryCount`
+
+`${OgreBotAPI.CastStack.EntryCount}`
+
+How many rows the loaded profile's Cast Stack has, separator lines included, so you can loop Entry[1] to Entry[EntryCount]. 0 when no profile is loaded.
+
+**Returns:** int: the number of rows; 0 when none or no profile is loaded.
+
+```text
+echo ${OgreBotAPI.CastStack.EntryCount}
+```
+
 ### `TagAllowRemaining`
 
 `${OgreBotAPI.CastStack.TagAllowRemaining[tag]}`
@@ -1193,6 +1223,150 @@ Runs one evaluation of the cast stack straight away and casts nothing, even whil
 
 ```text
 OgreBotAPI.CastStack:Tick[${Me.Name}]
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/CastStack.Entry.md
+
+# OgreBotAPI.CastStack.Entry
+
+One row of the Cast Stack (${OgreBotAPI.CastStack.Entry[row]}): every option it has, whether it is on now and in the saved profile, and Enable / Disable for that row alone.
+
+## Members
+
+### `AbilityID`
+
+`${OgreBotAPI.CastStack.Entry[row].AbilityID}`
+
+The id of the ability an ability row casts, as the Cast Stack found it for this character (its best rank).
+
+**Returns:** int64: the ability id; 0 when this character does not have the ability; NULL for an item row, a separator line or the end of the stack.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].AbilityID}
+```
+
+### `IsEnabled`
+
+`${OgreBotAPI.CastStack.Entry[row].IsEnabled}`
+
+Whether the row is switched on now, unsaved changes included: what the rotation runs and the OgreBot window shows.
+
+**Returns:** bool: TRUE when switched on, FALSE when switched off.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].IsEnabled}
+```
+
+### `IsItem`
+
+`${OgreBotAPI.CastStack.Entry[row].IsItem}`
+
+Whether the row uses an item rather than casting an ability.
+
+**Returns:** bool: TRUE for an item row.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[3].IsItem}
+```
+
+### `IsSavedAsEnabled`
+
+`${OgreBotAPI.CastStack.Entry[row].IsSavedAsEnabled}`
+
+Whether the row is switched on in the saved profile: as it was when the profile was loaded or last saved, before any unsaved change. Use it to put a row back the way the profile has it.
+
+**Returns:** bool: TRUE when the saved profile has it switched on, FALSE when switched off; NULL for a row added since the last Save.
+
+```text
+if ${OgreBotAPI.CastStack.Entry[Assault].IsSavedAsEnabled}
+    OgreBotAPI.CastStack.Entry[Assault]:Enable[${Me.Name}]
+```
+
+### `ItemName`
+
+`${OgreBotAPI.CastStack.Entry[row].ItemName}`
+
+The item an item row uses.
+
+**Returns:** string: the item's name; NULL for a row that is not an item row.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[3].ItemName}
+```
+
+### `Name`
+
+`${OgreBotAPI.CastStack.Entry[row].Name}`
+
+The row's name: the ability, Item:&lt;item name> for an item row, or a separator line's label.
+
+**Returns:** string: the name; "" for the end of the stack and for a separator line with no label.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[1].Name}
+```
+
+### `Option`
+
+`${OgreBotAPI.CastStack.Entry[row].Option[key]}`
+
+One option of the row: any key SetEntryOption takes, so every setting the Cast Stack window has. An unknown key prints why on the console.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `key` | string |  | The option (case-insensitive): Type, Target, Named, NamedOrEpic, RD, Tag, ETag, ATag, EType, AType, ID, DT, MAX, IE, IAE, RIE, Conc, UseSolo, UseGroup, UseRaid, disabled, RW&lt;, HP&lt;, HP>, MP&lt;, MP>, N_HP&lt;, N_HP>, Aggro&lt;, Aggro>, Fervor&lt;, Fervor>, D&lt;, D>, Sav, Sav&lt;, % and #. |
+
+**Returns:** string: the option's value. A yes/no option is TRUE or FALSE; a number option is its number; Type, Target, the tags and the tag modes are their text. NULL when the row does not have it (a number option that is off, a blank text) or for an unknown key.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].Option[HP<]}
+```
+
+### `Row`
+
+`${OgreBotAPI.CastStack.Entry[row].Row}`
+
+The row's number, as the Cast Stack shows it (1 is the top row).
+
+**Returns:** int: the row number.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].Row}
+```
+
+## Methods
+
+### `Disable`
+
+`OgreBotAPI.CastStack.Entry[row]:Disable[fw,silent]`
+
+Switches this one row off (SetEntry switches every row with the name), and prints a line to OgreConsole if it changed unless silent is TRUE. It takes effect at once in the rotation and the OgreBot window, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `silent` | bool | `FALSE` | TRUE skips the OgreConsole line. |
+
+```text
+OgreBotAPI.CastStack.Entry[Assault]:Disable[igw:${Me.Name},TRUE]
+```
+
+### `Enable`
+
+`OgreBotAPI.CastStack.Entry[row]:Enable[fw,silent]`
+
+Switches this one row on (SetEntry switches every row with the name), and prints a line to OgreConsole if it changed unless silent is TRUE. It takes effect at once in the rotation and the OgreBot window, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `silent` | bool | `FALSE` | TRUE skips the OgreConsole line. |
+
+```text
+OgreBotAPI.CastStack.Entry[4]:Enable[${Me.Name}]
 ```
 
 
@@ -2227,228 +2401,3 @@ The result of a finished group query, as JSON. With no id it reads the query thi
 ```text
 echo ${OgreBotAPI.Comms.GroupQuery.Result[${OgreBotAPI.Comms.GroupQuery.Last}]}
 ```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/Consumables.md
-
-# OgreBotAPI.Consumables
-
-## Methods
-
-### `AddMercenaries`
-
-`OgreBotAPI.Consumables:AddMercenaries[fw]`
-
-Queues, for every item in your bags, Overseer bag and harvest bag whose name contains "Mercenary: ", an examine that answers the "What would you like to do?" dialog with its first choice and closes the examine window. It echoes how many it is adding, or that there are none.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Consumables:AddMercenaries[${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:Mercenary_AddMercenaries`
-
-### `CheckFamiliar`
-
-`OgreBotAPI.Consumables:CheckFamiliar[fw]`
-
-Summons your familiar at once with summon_familiar, unless your Summon Familiar buff is already maintained. After a summon it ignores further calls for 2 seconds.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Consumables:CheckFamiliar[all]
-```
-
-*Was (OldBot):* `OgreBotAPI:Check_Familiar`
-
-### `CheckMercenaryTraining`
-
-`OgreBotAPI.Consumables:CheckMercenaryTraining[fw]`
-
-Queues a check that resumes your mercenary if needed, opens Persona on the Mercenary tab and starts training when the button is enabled (it reports training already running or max level instead), then closes Persona, and suspends the mercenary again only when this check summoned it. It refuses in a full group of 6, reports every step to the console, and a new call replaces an earlier one.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Consumables:CheckMercenaryTraining[${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:CheckMercenaryTraining`
-
-### `CheckMountTraining`
-
-`OgreBotAPI.Consumables:CheckMountTraining[fw]`
-
-Queues a check that opens Persona on the Mounts tab and starts training your current mount when the Start Training button is showing, answering the confirm popup (it declines when the popup says training will be carried over from another mount), then closes Persona. You must be on a mount that is not a flight transport or it stops with a console line, and a new call replaces an earlier one.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Consumables:CheckMountTraining[${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:CheckMountTraining`
-
-### `CoV`
-
-`OgreBotAPI.Consumables:CoV[fw, travel=Teleport, toon, allowSameZone=FALSE]`
-
-Uses Call of the Veteran to bring up the veteran reward porter (or uses one already within 15, or a selection window already open), then picks the travel option and the named group or raid member in its two popups. It is skipped with a console line when you are in combat, name yourself, the member is not in your group (raid when you are in one), the member is already in your zone without allowSameZone, or there is no porter, no open window and the item is not ready.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `travel` | string | `Teleport` | the option to pick in the first popup, matched by its label in any case; the default takes you to the member, Summon brings the member to you |
-| `toon` | string |  | the group or raid member to pick in the second popup, by full name; blank echoes that no toon was named and does nothing |
-| `allowSameZone` | bool | `FALSE` | TRUE goes ahead even when the member is already in your zone; FALSE skips that case |
-
-```text
-OgreBotAPI.Consumables:CoV[${Me.Name},Summon,${Group[1].Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:CoV`
-
-### `DrinkAlcohol`
-
-`OgreBotAPI.Consumables:DrinkAlcohol[fw, item]`
-
-Drinks the named item from your bags at once, using the game's drink_alcohol command on it. With no item named it says so on the console, and so does an item that is not in your bags.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `item` | string | `""` | the item's full name (case does not matter); it must be in your bags, not the bank; required |
-
-```text
-OgreBotAPI.Consumables:DrinkAlcohol[${Me.Name},"Flask of Ale"]
-```
-
-*Was (OldBot):* `OgreBotAPI:Drink_Alcohol`
-
-### `MountDown`
-
-`OgreBotAPI.Consumables:MountDown[fw]`
-
-Queues a forced dismount: sit, toggle summon_mount once, then stand, about 3 seconds in all. It does nothing if you are moving when its turn comes, and with one line if you are not mounted.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Consumables:MountDown[all]
-```
-
-*Was (OldBot):* `OgreBotAPI:Force_MountOff`
-
-### `MountUp`
-
-`OgreBotAPI.Consumables:MountUp[fw]`
-
-Queues a forced mount-up: sit, toggle summon_mount, stand, then toggle summon_mount again, about 4 seconds in all. It does nothing if you are moving when its turn comes, and with one line if you are already mounted.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Consumables:MountUp[all]
-```
-
-*Was (OldBot):* `OgreBotAPI:Force_MountOn`
-
-### `RekindleHeartstone`
-
-`OgreBotAPI.Consumables:RekindleHeartstone[fw]`
-
-Applies the Rekindle Bond verb at once to the nearest actor whose name contains "Heartstone". Nothing happens, with no message, when there is none or it is more than 6 away.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Consumables:RekindleHeartstone[${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:Heartstone_RekindleBond`
-
-### `ReplenishFoodDrink`
-
-`OgreBotAPI.Consumables:ReplenishFoodDrink[fw]`
-
-Opens the nearest Food & Drink Depot (it must be within 11) and tops your equipped food and drink up to stacks of 100, equipping a bag copy into the slot before and after the pull, then closes the depot window. It uses the names in your Food and Drink slots, or the configured fallback names when a slot is empty, runs in the background over a few seconds, and only one depot run can be in flight at a time (a second call echoes that it is busy).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Consumables:ReplenishFoodDrink[igw:${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:FoodDrink_Replenish`, `OgreBotAPI:Get_FoodDrink`
-
-### `ReplenishStatPotions`
-
-`OgreBotAPI.Consumables:ReplenishStatPotions[fw, potion=""]`
-
-Opens the nearest Poison, Potion, & Totem Depot (it must be within 11) and pulls one potion until your bags hold 100 of it, then closes the depot window. Each step reports to the console (already stocked, depot out, depot low, no depot nearby), and only one depot run can be in flight at a time.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `potion` | string | `""` | the potion's name as the depot lists it; blank uses the statPotion name from replenish-names.json (your OgreSave/EQ2/Replenish/custom copy wins over the shipped one) |
-
-```text
-OgreBotAPI.Consumables:ReplenishStatPotions[${Me.Name},"Planar Elixir of intellect"]
-```
-
-*Was (OldBot):* `OgreBotAPI:Get_StatPotions`, `OgreBotAPI:StatPotions_Replenish`, `OgreBotAPI:Get_Poisons`
-
-### `ScrollOf`
-
-`OgreBotAPI.Consumables:ScrollOf[fw, name=Prowess, cancelIfDurationLessThan=0, useBest=FALSE]`
-
-Keeps one scroll buff up: if a buff of that family is already maintained it does nothing (or cancels and recasts it when it has fewer than cancelIfDurationLessThan minutes left), otherwise it casts the family's ability already in your spellbook, or scribes one from your bags first when none is, and checks that it landed. It is queued, reports each outcome to the console, and a new call replaces one still running.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `name` | string | `Prowess` | the scroll family, any case: Prowess, forcelink, Pain, painlink, Power or powerlink; anything else is refused with a console warning |
-| `cancelIfDurationLessThan` | int | `0` | minutes; a maintained buff of the family with less time left than this is cancelled and recast, 0 leaves any maintained one alone |
-| `useBest` | bool | `FALSE` | only used when none of the family is in your spellbook yet: TRUE scribes the first bag scroll found from the bottom of the family's scroll list, FALSE from the top |
-
-```text
-OgreBotAPI.Consumables:ScrollOf[igw:${Me.Name},Prowess,10,TRUE]
-```
-
-*Was (OldBot):* `OgreBotAPI:ScrollOf`
-
-### `SummonFamiliar`
-
-`OgreBotAPI.Consumables:SummonFamiliar[fw]`
-
-Sends summon_familiar at once, with no check of whether a familiar is already out. Use CheckFamiliar to summon only when needed.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Consumables:SummonFamiliar[${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:Summon_Familiar`
