@@ -9221,7 +9221,7 @@ ISXOgreEQ2.IC:Resume
 
 ISXOgreEQ2.IC:Run[tier,relPath]
   kind: method of ISXOgreEQ2.IC
-  what: Starts one zone file (not the list): when you are not in its zone and the travel data knows the way, IC first takes the group there, then a zone that hands off to a script launches it with no arguments (the script reads ${ISXOgreEQ2.IC.Value}) and a steps zone runs its own steps. It refuses with a console line when you are not in the world, a run is already in flight, IC is paused, OgreBot has no profile loaded, or the file is missing, not valid or disabled.
+  what: Starts one zone file (not the list): when you are not in its zone and the travel data knows the way, IC first takes the group there (into the file's only variant - a file with several must be queued with one), then a zone that hands off to a script launches it with no arguments (the script reads ${ISXOgreEQ2.IC.Value}) and a steps zone runs its own steps. It refuses with a console line when you are not in the world, a run is already in flight, IC is paused, OgreBot has no profile loaded, the file is missing, not valid or disabled, or it names several variants and you are not in its zone.
   arg tier (string): which zone file folder: default (the shipped files) or custom (your own, under OgreSave/EQ2/IC/custom)
   arg relPath (string): the zone file's path inside that folder; further arguments are joined to it with a space
   example: ISXOgreEQ2.IC:Run[default,"Rage of Cthurath/_04_Zon_Zobboz_The_Graftwerk.json"]
@@ -9743,7 +9743,7 @@ ISXOgreEQ2.Nav:Stop
 
 ISXOgreEQ2.Nav:To[x,y,z]
   kind: method of ISXOgreEQ2.Nav
-  what: Starts a trip that moves the character to the point, replacing any trip already under way; it returns at once and the route is planned over the next frames (watch NavState). A missing value, or one that is not a number, prints an error and starts nothing, and a refusal (not in world, movement held by another system, no navmesh) prints "nav: <reason>".
+  what: Starts a trip to the point exactly as `ogre nav -loc` does, replacing any trip under way: it keeps off dangerous mobs, carries on through aggro and keeps you targeted while it walks (a target you chose is left alone, and it is cleared at the end), and it returns at once while the route is planned over the next frames (watch NavState). A missing or non-numeric value prints an error and starts nothing, and a refusal (not in world, movement held by another system, no navmesh) prints "nav: <reason>".
   arg x (float): X of the destination.
   arg y (float): Y of the destination - Y is up in EQ2.
   arg z (float): Z of the destination.

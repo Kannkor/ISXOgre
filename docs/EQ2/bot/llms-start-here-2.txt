@@ -18,6 +18,18 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.03.003 {#r2026-12-03-003}
+
+*Thursday, December 3, 2026 at 11:18 PM EST*
+
+- **New** · Navigation: **Exp23 zones keep moving through aggro; Neriondalon city always avoids Coraleen X'Aphon.** A zone movement list now ships with nav and applies to every trip in a zone, whoever started it. In the new expansion's zones a trip keeps going when something aggroes (you stay targeted while moving, then the target is cleared so the bot can fight), and in Neriondalon city every route keeps clear of the roaming epic Coraleen X'Aphon. Fight-file moves and `-onaggro fight` or `-noselftarget` trips are left as they are; add your own list in `OgreSave/EQ2/Nav/ZoneMovement`.
+- **Fixed** · Bot: **Getting to the guild hall steps aside for a fight instead of blocking it.** GetToGH held the bot's casting while it waited, so a fight that started mid-way could never be fought and the call to the guild hall could never be cast. Now it quietly ends the moment you are in combat and lets the bot fight. A travel route waits until the fight is over before it calls you to the guild hall.
+- **Fixed** · Instance Controller: **IC:Run zones you into a file's only variant, and names travel's reason when it cannot.** `ISXOgreEQ2.IC:Run` starts one zone file with no variant, and its zone-in asked travel for the zone with no difficulty in brackets, which no instance is, so it said there was no route and ran the file where you stood. It now zones into the file's only variant; a file with several is refused with the list, so queue it with the one you want. When travel has no route, the warning now says why.
+- **Fixed** · Navigation: **A route that starts or ends right at a ledge or wall no longer doubles back.** Routes keep some room from walls and drop-offs. When you were already standing closer to the edge than that, the route's first point could land a step behind you, against the wall, so the character turned back and forth on the spot until nav called it stuck and planned again. A route now leaves from where you stand, and goes straight to a goal that stands near an edge instead of passing it and coming back.
+- **Fixed** · Navigation: **Nav waits for a gap instead of walking past Coraleen X'Aphon in Neriondalon city.** When no route keeps clear of an always-avoided mob, the trip now stops and waits for her to roam off the way instead of walking past her. If she comes towards you while you wait it backs off along the way you came, and anything else that attacks you meanwhile is fought. After 5 minutes of waiting the trip gives up and says why.
+- **Fixed** · Navigation: **Nav:To keeps you targeted and away from dangerous mobs, as ogre nav -loc does.** `ISXOgreEQ2.Nav:To[x,y,z]` now starts its trip the same way `ogre nav -loc` does. It steers around dangerous mobs, and it keeps you targeted while it walks so the bot does not stop to fight everything that attacks you on the way; your own target is left alone, and the self-target is cleared when the trip ends. Before, a Nav:To trip fought each attacker as it walked, turning to every cast, and could die before it arrived.
+- **Fixed** · Navigation: **Travel takes the druid ring from a guild hall again.** A travel route whose first hop was the guild hall's druid stopped before it began, saying nothing opened the druid network, and went another way. It now walks up to the guild portal druid, takes the ring it opens and goes on.
+
 ## 2026.12.03.002 {#r2026-12-03-002}
 
 *Thursday, December 3, 2026 at 6:29 PM EST*

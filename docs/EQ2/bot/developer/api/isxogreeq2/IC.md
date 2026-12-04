@@ -363,7 +363,7 @@ ISXOgreEQ2.IC:Resume
 
 `ISXOgreEQ2.IC:Run[tier,relPath]`
 
-Starts one zone file (not the list): when you are not in its zone and the travel data knows the way, IC first takes the group there, then a zone that hands off to a script launches it with no arguments (the script reads ${ISXOgreEQ2.IC.Value}) and a steps zone runs its own steps. It refuses with a console line when you are not in the world, a run is already in flight, IC is paused, OgreBot has no profile loaded, or the file is missing, not valid or disabled.
+Starts one zone file (not the list): when you are not in its zone and the travel data knows the way, IC first takes the group there (into the file's only variant - a file with several must be queued with one), then a zone that hands off to a script launches it with no arguments (the script reads ${ISXOgreEQ2.IC.Value}) and a steps zone runs its own steps. It refuses with a console line when you are not in the world, a run is already in flight, IC is paused, OgreBot has no profile loaded, the file is missing, not valid or disabled, or it names several variants and you are not in its zone.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
