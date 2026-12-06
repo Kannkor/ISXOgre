@@ -435,6 +435,32 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.06.001 {#r2026-12-06-001}
+
+*Sunday, December 6, 2026 at 2:23 AM EST*
+
+- **New** · Bot: **Fight-file nav walks keep a camp spot only if yours was on; `campSpot return` walks back.** After a fight file walks a character by navigation, it now sets a temporary camp spot where the character stops only if the camp spot was on when the walk started. If it was off, nothing is set. The new step `{"do":"campSpot","op":"return"}` drops that temporary spot and walks back by navigation to the camp spot as it is then, even if the fight moved it.
+- **New** · Instance Controller: **Every zone-file step records how it ended.** The path, hunt, trash, teleporter, waitForCombat, waitForLoot, reward and groupQuery steps now record a result word, as named, loot and zoneOut already did, so `{{ic.run.verdicts.<step>}}` and the run history show how each step ended. The words are listed on the zone files page.
+- **Changed** · Instance Controller: **A revived character's walk back to the group lets nav judge arriving.** In a res run, the box running the instance controller, once revived, now tells nav how close to the group counts as back (the group's reach), and nav judges the arrival. A group standing just off the walkable ground still counts as reached, and a walk nav cannot finish says why.
+- **Changed** · Instance Controller: **The instance controller's walk lets nav judge arriving at each spot.** On a nav walk, the instance controller now tells nav how close to each spot counts as there (the step's own distance, 5 m up or down), and takes nav's word for it. "nav arrived 2.6 m short of the spot" no longer fails a zone, and a spot nav cannot reach is refused at once with nav's reason (how far the walkable ground ends from it), before anyone else is sent.
+- **Changed** · Navigation: **A saved path walk gives up for the reason nav gives.** A path walk now lets nav time each point, so when a point cannot be reached the stop line says why in nav's words. A fight or a pause along the way no longer counts toward giving up. The limits are the same as before: no progress for 60 seconds, or no nearer for 5 minutes.
+- **Changed** · Navigation: **Flying routes are planned faster.** Nav now checks most of a flying route against its own map of the zone and asks the game only near the start and the end. Flights take the same paths as before, and planning one takes about half the time.
+- **Changed** · Navigation: **Nav keeps the spots a trip got stuck at in its trip record.** Each nav trip's line in the trip record now lists where it got stuck, and nav no longer writes a separate `<zone>.wedges.json` file next to the maps. Old `.wedges.json` files in your Nav meshes folder are no longer used and can be deleted.
+- **Changed** · Navigation: **Nav maps rebuilt: no more high lips, and longer drops off ledges.** Every zone's nav map was rebuilt. Routes no longer step up lips higher than 0.9 units, so toons stop wedging on edges the game will not let them climb. Routes may now drop off ledges up to 35 units high where the ground below has room, because on a flying mount a walk off a ledge glides a long way out.
+- **Changed** · Crafting: **Crafting's walk to a station lets nav judge reaching it.** When craft walks to a station or merchant with OgreNav, it now tells nav the station's reach, and nav judges whether it got there. A station whose reach the map cannot get into is said at once, not after the walk. The 3-minute limit on the walk is now nav's own, still counting only time spent moving.
+- **Fixed** · Bot: **A fight file's walk no longer leaves casting held for the rest of the fight.** `walkToActor` with `blockCasting`, and the click in `walkToActorAndInteract`, stop offensive casting until the walk or click is over. If the list stopped early (the setups box turned off, a rule's `abortWhen`, the instance controller stopping the step, or `onTimeout: fail`), the hold stayed until the fight ended. Now it is released whenever the list ends.
+- **Fixed** · Bot: **No 3-second pause after a buff makes an ability instant; cure potions wait their turn.** When a buff made a cast-time ability instant (a Shadowknight's Reaper's Touch, for example), the Cast Stack waited 3 seconds for a cast bar that never came before casting again. It now moves on in under half a second. Auto cure potions and ItemCure are queued for the next free moment when the Cast Stack is busy, instead of being skipped.
+- **Fixed** · Bot: **No 3-second pause when the target dies as a cast goes out.** When a mob died just as the Cast Stack sent its next ability at it, the game refused the cast without a message, and the Cast Stack waited 3 seconds before casting again while the rest of the encounter was still up. It now gives up after 1 second and moves on to the next target.
+- **Fixed** · Bot: **The bot hears more cast refusals and no longer waits 3 seconds after them.** When the game refused a cast with a line the bot did not listen for, the Cast Stack waited 3 seconds. It now moves on at once after a friendly target, no eligible target, no targets in range, already active on an ally, offensive stance, needing a weapon, not behind or flanking, or an interrupted ability. If the reason still holds, as with stance, position or no weapon, only that ability waits 3 seconds.
+- **Fixed** · Windows: **Keyboard-sharing programs keep the keyboard while EverQuest 2 is in front.** Ogre no longer installs a system-wide keyboard hook, which made programs such as Mouse without Borders lose the keyboard while an EverQuest 2 window was in front. Typing in Ogre's windows works as before. The Debug tab's two keyboard test boxes went with it.
+- **Fixed** · Instance Controller: **An instance walk that gets no nearer to its spot now gives up after 5 minutes.** When the group leader's walk to a zone file's spot kept finding new routes but never got closer, it could go on forever. Now nav ends it after 5 minutes with no progress toward the spot, and the step retries once, then fails with nav's reason. A long walk that keeps getting closer is never cut short, and time spent fighting on the way does not count.
+- **Fixed** · Instance Controller: **Content Builder keeps unsaved changes per tab and opens the file you name.** The Zone and Encounter tabs each keep their own unsaved changes, and a file you open by name opens and offers your earlier unsaved changes instead of being hidden by them. Name fields in zone files have a target button, and every step and template now has a chip in the tray, with a new Windows group for door, reply, choice and merchant windows.
+- **Fixed** · Instance Controller: **Fight file fixes for radialSpread, walkToActor, hasAbility and extends.** A radialSpread centre written as `[x,y,z]` no longer sends everyone to 0,0,0, walkToActor with mode nav walks the real path and lets casting resume when it arrives, hasAbility accepts `name`, and a fight file that extends another now gets the base with its own tweaks merged. actorPresent takes a `within` radius (default 40), and the check for heroicOpportunity now says that leaving out surge turns it off.
+- **Fixed** · Instance Controller: **In the new expansion, only travel to the instance keeps moving through aggro.** Since 2026-12-03 every trip in the new expansion's zones kept going through aggro, including the instance controller's walks inside the instance. Now only travel to the instance does; inside it a zone file regroups and stops for combat as anywhere else. Neriondalon city still always avoids Coraleen X'Aphon.
+- **Fixed** · Instance Controller: **Instance Controller notices Call to Home and evac zoning, and a stopped run cleans up.** A recovery Call to Home, an evac in a zone file with no entrance, and the end-of-list Call to Home now finish once the zone settles, instead of waiting up to 90 seconds and reporting that nothing zoned. A failed zone-in now stops the whole group's travel, not only the leader's. Stopping a run during a trash, zone-out or named step now ends its walks and removes the named from everyone's Auto Target list.
+- **Fixed** · Navigation: **Nav lands in the open when a flight finds its landing spot covered.** While flying, nav keeps checking the spot it will come down on. If something turns out to be over it, nav lands in the open nearby and walks the rest. Before, a flight could fly into the cover and get stuck, as at the Oracle tower in Antonica.
+- **Fixed** · Navigation: **Nav no longer ends a flight under a low overhang.** When a trip flies part of the way and walks the rest, the flight no longer tries to land on a ledge tucked under a low roof or platform. Before, the toon could get stuck in the air against the overhang, as it did at the Oracle tower in Antonica.
+
 ## 2026.12.04.001 {#r2026-12-04-001}
 
 *Friday, December 4, 2026 at 3:31 AM EST*
@@ -5508,7 +5534,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **Ogre** - the size of every window (UI scale); whether windows slide down, hide or stay where they are when the InnerSpace console covers them (the default - a window's right-click menu can give it its own); navmesh downloads (all zones, only the zones you go to, or none); and the **Session watch**: the uplink announces a session that freezes, recovers or disappears, and fires an event for uplink scripts (off by default).
 > - **EQ2** - settings for EverQuest 2 only. **Background drawing**: an EverQuest 2 window that is not in front draws only once per interval (1 second unless you pick another), with an FPS limit while it is in the background. The two settings under the box apply only while it is ticked. Off by default. Save turns it on or off at once in every EverQuest 2 session on this PC.
 > - **Theme** - pick a colour scheme, or change any colour. Changes show at once.
-> - **Debug** - extra logging and tests for tracking down a problem, usually when Ogre's developers ask: perf log, repaint log, draw log, key trace, and three keyboard tests (no keyboard hook, B9 detector key codes, keyboard hook only while typing). All off by default. Save applies them to every game on this PC within about 5 seconds, and they stay on after a restart until you untick them. Each game's log says which are on when it loads. **Key trace** and **B9 detector key codes** write what you type to the log.
+> - **Debug** - extra logging for tracking down a problem, usually when Ogre's developers ask: perf log, repaint log, draw log and key trace. All off by default. Save applies them to every game on this PC within about 5 seconds, and they stay on after a restart until you untick them. Each game's log says which are on when it loads. **Key trace** and **B9 detector key codes** write what you type to the log.
 >
 > **Good to know**
 >
@@ -5625,10 +5651,7 @@ Each row is one colour used across all windows. Click the square to open Hue / S
 | **Perf log** | Every 5 seconds, a line in the log with how often each game's Ogre windows were drawn and shown. | off |
 | **Repaint log** | A line for every frame of Ogre's windows that was drawn: what changed, how much was repainted and why. About 5 lines a second per game, more while anything moves. | off |
 | **Draw log** | Every 300 frames, a line saying Ogre's windows were drawn into the game's picture. | off |
-| **Key trace** | A line for every key pressed or released, written by every game on this PC.<br>*Privacy: while a character is in the world, it writes every key typed on the PC to the log, in any program - chat, tells and passwords included. The box's hint says so.* | off |
-| **No keyboard hook (B9 test)** | Ogre installs no system-wide keyboard hook in any game - a test for a keyboard-sharing program (such as Mouse without Borders) that stops sending the keyboard to another PC while an EverQuest 2 window is in front. Typing in Ogre's windows still works through the game.<br>*Read before the keyboard thread starts, so it also holds for a game started while it is on. A change unhooks or installs the hook at once.* | off |
-| **B9 detector key codes** | When Ogre sees keys reach the game that its keyboard hook missed, it always writes how many. With this on, it also writes one line per key, with the key's code.<br>*Privacy: those codes are what was typed into the game (only while a character is in the world). Off, no key is noted at all.* | off |
-| **Keyboard hook only while typing (B9)** | Ogre's system-wide keyboard hook is installed only while you are typing in one of Ogre's windows, and removed when you leave the field - for a keyboard-sharing program (such as Mouse without Borders) that stops sending the keyboard to another PC while an EverQuest 2 window is in front. Off, the hook is always installed, as before.<br>*"No keyboard hook" wins over it. A change applies within about 5 seconds; the hook goes in when a field gets focus and comes out once the key that left the field is released.* | off |
+| **Key trace** | A line for every key pressed or released in a game, written by every game on this PC.<br>*Privacy: while a character is in the world, it writes every key typed into the game to the log - chat, tells and passwords included. The box's hint says so.* | off |
 
 
 
@@ -12112,6 +12135,7 @@ A `wait` step holds the list. `limitMs` and `onTimeout` are always needed: there
 
 Here the group runs to each light the boss calls, while the lights are up and the boss is not on top of them:
 
+
 ```json
     {
       "stepId": "named1.lights",
@@ -12198,7 +12222,7 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
 | `{{ic.zone.entrance}}` | The file's `entrance`. |
 | `{{ic.zone.options.<name>}}` | The file's own `options`. |
 | `{{ic.options.<name>}}` | The IC window's options, as `TRUE`/`FALSE` (or text): `haltAtEnd`, `loop`, `zoneIn`, `resetZones`, `afterWipe`, `skipBoss`, `skipShinies`, `pauseForNoTradeShinies`, `doNotLootNoTradeBossChest`, `im`, `imAfterEachZone`, `imAllGroup`, `summonMenderToSell`, `callGHAfterEachZone`, `stayInZoneUntilZoneReady`, `skipGroupChecks`, `fileOption1` to `fileOption3`, `fileArgs`. |
-| `{{ic.run.verdicts.<stepId>}}` | How a step ended. `named`, `loot` and `zoneOut` steps record one: `killed`, `looted`, `zonedOut` and so on. |
+| `{{ic.run.verdicts.<stepId>}}` | How a step ended, in one word: `killed`, `looted`, `zonedOut` and so on. Every step in [How each step ended](#how-each-step-ended) records one. |
 | `{{ic.run.id}}`, `{{ic.run.attempts}}` | This run's id, and how many tries it has had (1, then one more after each wipe recovery). |
 | `{{ic.run.completed}}`, `{{ic.run.skipped}}` | The steps (by `stepId`) known to be done or skipped. |
 | `{{ic.list.name}}`, `{{ic.list.entry}}`, `{{ic.list.of}}` | The list this run is part of, which row it is, and how many rows there are. Empty when the zone was run on its own. |
@@ -12210,6 +12234,26 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
   so `{{ic.option.loop}}` is refused, but a misspelling further in (`{{ic.zone.nmae}}`) just reads empty.
 - A LavishScript value is written `LavishScript["${Me.Name}"]`. A bare `${...}` is refused when the file loads.
 - While a zone runs, `ogre ic value` in the console prints all of these, and `ogre ic value run.id` prints one.
+
+### How each step ended
+
+When one of these steps ends, its word goes into `{{ic.run.verdicts.<stepId>}}`. A step with no `stepId` records
+nothing. A failed step records its word first, then its `onFail` decides what happens next. A word marked
+*carries on* is a failure that does not stop the run: the run goes on and ends `completedWithFailures`.
+
+| Step | Ended well | Failed |
+|---|---|---|
+| `path` | `walked`; `exited` (`exitOnActorAggro` ended the walk early) | `failed` (the console line says why) |
+| `waitForCombat` | `cleared`; `movedOn` (no progress and `onNoProgress` is `moveOn`, or only mobs that will not die still hate you) | `noProgress` (`onNoProgress: "fail"`); `timedOut` (still hated at `limitMs`) |
+| `named` | `killed`; `alreadyDead`; `skipped` | `neverSpawned` (*carries on*); `timedOut` |
+| `loot` | `looted`; `nothingToLoot`; `skipped`; `left` (something was left behind, with a warning) | |
+| `zoneOut` | `zonedOut`; `calledGH`; `notHere` (no exit here, so the file's next way out follows) | `failed` (*carries on*) |
+| `waitForLoot` | `looted`; `nothingToLoot`; `lootingOff` (both loot checkboxes are off); `movedOn` (`limitMs` ran out and `onTimeout` is `proceed`) | `timedOut` (`onTimeout: "fail"`) |
+| `hunt` | `spawned` (the `until` named is up); `line` (the `untilLine` chat line came); `timedOut` (`limitMs` ran out: the run goes on and the `named` step after it decides) | |
+| `teleporter` | `through` | `notHere` (no teleporter of that name here); `blocked` (a member could not go); `timedOut` |
+| `groupQuery` | `answered`; `notAllAnswered` (someone did not answer, with a warning) | `notSent` (the question could not be sent) |
+| `trash` | `cleared`; `quiet` (`whenEmpty: "wait"` and nothing came for `quietMs`); `spawned` (the `until` named is up) | `timedOut` |
+| `reward` | `taken`; `takenElsewhere` (the window closed before the step took it) | `noWindow`; `noMatch`; `noLink`; `notAReward`; `stillOpen` (the window was still open after taking) |
 
 ## The way out
 
@@ -12753,8 +12797,9 @@ still see and edit the JSON whenever you want to.
 
 It does the same for fight files, on its **Encounters** tab: see [Fight files](#fight-files-the-encounters-tab) below.
 
-Type `ogre contentbuilder` to open it. It works at the login screen too; only **Run** and the **here** buttons need a
-character in the world.
+Type `ogre contentbuilder` to open it, or `ogre contentbuilder custom mine/My_Zone.json` to open it on one of your files
+(`default` for one that ships with Ogre). It works at the login screen too; only **Run** and the **here** and **target**
+buttons need a character in the world.
 
 > **No promises.** Use this at your own risk, and expect it to change.
 
@@ -12788,7 +12833,7 @@ instead of looking for an exit.
 | The lists | **Before**, **Steps**, **After**, **On a wipe**, **Zone given up**: the file's `enter`, `steps`, `exit`, `onWipe` and `afterWipe`. Click one to see its boxes. Most files only use **Steps**. |
 | The graph | The boxes of the list you picked, top to bottom, then the next column. Steps whose names start the same (`named1`, `named1.walk`, `named1.chest`) share a column. **Fit** and **All** zoom out; click the percent for normal size. |
 | The pane on the right | **Box**: the selected box's options. **Box JSON** and **File JSON**: the same as text. **Problems**: what the game's check found. |
-| The chips at the bottom | The steps you can add, grouped. **Every step...** opens the full list, with a search. |
+| The chips at the bottom | The steps you can add, grouped. Every step has a chip. **Every step...** opens the full list, with a search. |
 
 ### The colours
 
@@ -12821,6 +12866,8 @@ always shows every option the step has.
 - A dropdown lists the words an option takes. Yes / no options are two buttons.
 - A spot has three boxes, x, y and z. **here** fills them from where your character stands; **+ where I stand** adds
   a spot to a list of spots.
+- A name the game finds in the world (a named, a mob, a teleporter, a door, a zone exit, a merchant) has a **target**
+  button: target it in the game and press **target** to fill in its exact name.
 - The **x** beside an option takes it out of the file again, back to its default.
 - Conditions (a step's `when`, a wait) are a list: press **+ a condition**, pick one, and fill in its settings. Every
   condition in the list must be true. **Not**, **Any of** and **All of** hold conditions of their own.
@@ -12848,8 +12895,9 @@ The messages are the ones on [Check your file](checking.md).
   and cannot run until it is fixed.
 - **Run** puts the saved file on the Instance Controller's list, starts the list at its row and ticks **Stop after this zone**, so only this file runs. It runs as any zone on your list does: your Instance Controller options apply, the after-zone ones too.
 - **Add to IC list** adds the saved file to the Instance Controller's list, the same as its **Add** button.
-- Changes you have not saved are kept if the window closes or the UI reloads, and are offered back the next time
-  the window opens.
+- Changes you have not saved are kept if the window closes or the UI reloads, one set for each tab, and come back the
+  next time the window opens. When it opens on a file that `ogre contentbuilder <tier> <path>` or a script named, that
+  file is shown, and you are asked whether to restore your changes in its place or throw them away.
 
 ## Fight files: the Encounters tab
 
@@ -28729,7 +28777,7 @@ ISXOgreEQ2.ContentBuilder:End
 
 `ISXOgreEQ2.ContentBuilder:Open[tier,path]`
 
-Opens the Content Builder window (the same as `ogre contentbuilder`), on a zone file when you name one. A window that is already open comes to the front, and asks before it opens that file over unsaved changes; without the Ogre UI desktop it prints a warning.
+Opens the Content Builder window (the same as `ogre contentbuilder`), on a zone file when you name one. A window already open comes to the front and asks before it opens that file over unsaved changes, a window that opens with unsaved changes kept from before shows that file and offers them back, and without the Ogre UI desktop it prints a warning.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -37534,14 +37582,19 @@ ogre console
 
 ## `contentbuilder`
 
-`ogre contentbuilder`
+`ogre contentbuilder [<tier> <path>]`
 
 Also: `ogre icbuilder`
 
 Build and edit Instance Controller zone files and fight files as boxes: every step and its options, checked as you go
 
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `<tier>` | text | opens the window | The root the zone file is in: default or custom. Leave it and the path out to open the window as it was. |
+| `<path>` | text | none | The zone file's path inside that root, ending in .json; the rest of the line, spaces and all. |
+
 ```text
-ogre contentbuilder
+ogre contentbuilder custom mine/My_Zone.json
 ```
 
 ## `craft`

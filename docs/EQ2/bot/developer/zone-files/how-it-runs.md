@@ -1,8 +1,8 @@
-# How a zone file runs
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../index.md).
 </div>
+
+# How a zone file runs
 
 ## The top of the file
 
@@ -102,6 +102,7 @@ A `wait` step holds the list. `limitMs` and `onTimeout` are always needed: there
 
 Here the group runs to each light the boss calls, while the lights are up and the boss is not on top of them:
 
+
 ```json
     {
       "stepId": "named1.lights",
@@ -188,7 +189,7 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
 | `{{ic.zone.entrance}}` | The file's `entrance`. |
 | `{{ic.zone.options.<name>}}` | The file's own `options`. |
 | `{{ic.options.<name>}}` | The IC window's options, as `TRUE`/`FALSE` (or text): `haltAtEnd`, `loop`, `zoneIn`, `resetZones`, `afterWipe`, `skipBoss`, `skipShinies`, `pauseForNoTradeShinies`, `doNotLootNoTradeBossChest`, `im`, `imAfterEachZone`, `imAllGroup`, `summonMenderToSell`, `callGHAfterEachZone`, `stayInZoneUntilZoneReady`, `skipGroupChecks`, `fileOption1` to `fileOption3`, `fileArgs`. |
-| `{{ic.run.verdicts.<stepId>}}` | How a step ended. `named`, `loot` and `zoneOut` steps record one: `killed`, `looted`, `zonedOut` and so on. |
+| `{{ic.run.verdicts.<stepId>}}` | How a step ended, in one word: `killed`, `looted`, `zonedOut` and so on. Every step in [How each step ended](#how-each-step-ended) records one. |
 | `{{ic.run.id}}`, `{{ic.run.attempts}}` | This run's id, and how many tries it has had (1, then one more after each wipe recovery). |
 | `{{ic.run.completed}}`, `{{ic.run.skipped}}` | The steps (by `stepId`) known to be done or skipped. |
 | `{{ic.list.name}}`, `{{ic.list.entry}}`, `{{ic.list.of}}` | The list this run is part of, which row it is, and how many rows there are. Empty when the zone was run on its own. |
@@ -200,6 +201,26 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
   so `{{ic.option.loop}}` is refused, but a misspelling further in (`{{ic.zone.nmae}}`) just reads empty.
 - A LavishScript value is written `LavishScript["${Me.Name}"]`. A bare `${...}` is refused when the file loads.
 - While a zone runs, `ogre ic value` in the console prints all of these, and `ogre ic value run.id` prints one.
+
+### How each step ended
+
+When one of these steps ends, its word goes into `{{ic.run.verdicts.<stepId>}}`. A step with no `stepId` records
+nothing. A failed step records its word first, then its `onFail` decides what happens next. A word marked
+*carries on* is a failure that does not stop the run: the run goes on and ends `completedWithFailures`.
+
+| Step | Ended well | Failed |
+|---|---|---|
+| `path` | `walked`; `exited` (`exitOnActorAggro` ended the walk early) | `failed` (the console line says why) |
+| `waitForCombat` | `cleared`; `movedOn` (no progress and `onNoProgress` is `moveOn`, or only mobs that will not die still hate you) | `noProgress` (`onNoProgress: "fail"`); `timedOut` (still hated at `limitMs`) |
+| `named` | `killed`; `alreadyDead`; `skipped` | `neverSpawned` (*carries on*); `timedOut` |
+| `loot` | `looted`; `nothingToLoot`; `skipped`; `left` (something was left behind, with a warning) | |
+| `zoneOut` | `zonedOut`; `calledGH`; `notHere` (no exit here, so the file's next way out follows) | `failed` (*carries on*) |
+| `waitForLoot` | `looted`; `nothingToLoot`; `lootingOff` (both loot checkboxes are off); `movedOn` (`limitMs` ran out and `onTimeout` is `proceed`) | `timedOut` (`onTimeout: "fail"`) |
+| `hunt` | `spawned` (the `until` named is up); `line` (the `untilLine` chat line came); `timedOut` (`limitMs` ran out: the run goes on and the `named` step after it decides) | |
+| `teleporter` | `through` | `notHere` (no teleporter of that name here); `blocked` (a member could not go); `timedOut` |
+| `groupQuery` | `answered`; `notAllAnswered` (someone did not answer, with a warning) | `notSent` (the question could not be sent) |
+| `trash` | `cleared`; `quiet` (`whenEmpty: "wait"` and nothing came for `quietMs`); `spawned` (the `until` named is up) | `timedOut` |
+| `reward` | `taken`; `takenElsewhere` (the window closed before the step took it) | `noWindow`; `noMatch`; `noLink`; `notAReward`; `stillOpen` (the window was still open after taking) |
 
 ## The way out
 

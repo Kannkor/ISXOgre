@@ -10,8 +10,9 @@ still see and edit the JSON whenever you want to.
 
 It does the same for fight files, on its **Encounters** tab: see [Fight files](#fight-files-the-encounters-tab) below.
 
-Type `ogre contentbuilder` to open it. It works at the login screen too; only **Run** and the **here** buttons need a
-character in the world.
+Type `ogre contentbuilder` to open it, or `ogre contentbuilder custom mine/My_Zone.json` to open it on one of your files
+(`default` for one that ships with Ogre). It works at the login screen too; only **Run** and the **here** and **target**
+buttons need a character in the world.
 
 > **No promises.** Use this at your own risk, and expect it to change.
 
@@ -45,7 +46,7 @@ instead of looking for an exit.
 | The lists | **Before**, **Steps**, **After**, **On a wipe**, **Zone given up**: the file's `enter`, `steps`, `exit`, `onWipe` and `afterWipe`. Click one to see its boxes. Most files only use **Steps**. |
 | The graph | The boxes of the list you picked, top to bottom, then the next column. Steps whose names start the same (`named1`, `named1.walk`, `named1.chest`) share a column. **Fit** and **All** zoom out; click the percent for normal size. |
 | The pane on the right | **Box**: the selected box's options. **Box JSON** and **File JSON**: the same as text. **Problems**: what the game's check found. |
-| The chips at the bottom | The steps you can add, grouped. **Every step...** opens the full list, with a search. |
+| The chips at the bottom | The steps you can add, grouped. Every step has a chip. **Every step...** opens the full list, with a search. |
 
 ### The colours
 
@@ -78,6 +79,8 @@ always shows every option the step has.
 - A dropdown lists the words an option takes. Yes / no options are two buttons.
 - A spot has three boxes, x, y and z. **here** fills them from where your character stands; **+ where I stand** adds
   a spot to a list of spots.
+- A name the game finds in the world (a named, a mob, a teleporter, a door, a zone exit, a merchant) has a **target**
+  button: target it in the game and press **target** to fill in its exact name.
 - The **x** beside an option takes it out of the file again, back to its default.
 - Conditions (a step's `when`, a wait) are a list: press **+ a condition**, pick one, and fill in its settings. Every
   condition in the list must be true. **Not**, **Any of** and **All of** hold conditions of their own.
@@ -105,8 +108,9 @@ The messages are the ones on [Check your file](checking.md).
   and cannot run until it is fixed.
 - **Run** puts the saved file on the Instance Controller's list, starts the list at its row and ticks **Stop after this zone**, so only this file runs. It runs as any zone on your list does: your Instance Controller options apply, the after-zone ones too.
 - **Add to IC list** adds the saved file to the Instance Controller's list, the same as its **Add** button.
-- Changes you have not saved are kept if the window closes or the UI reloads, and are offered back the next time
-  the window opens.
+- Changes you have not saved are kept if the window closes or the UI reloads, one set for each tab, and come back the
+  next time the window opens. When it opens on a file that `ogre contentbuilder <tier> <path>` or a script named, that
+  file is shown, and you are asked whether to restore your changes in its place or throw them away.
 
 ## Fight files: the Encounters tab
 

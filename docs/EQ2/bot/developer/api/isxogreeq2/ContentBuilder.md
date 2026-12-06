@@ -20,7 +20,7 @@ ISXOgreEQ2.ContentBuilder:End
 
 `ISXOgreEQ2.ContentBuilder:Open[tier,path]`
 
-Opens the Content Builder window (the same as `ogre contentbuilder`), on a zone file when you name one. A window that is already open comes to the front, and asks before it opens that file over unsaved changes; without the Ogre UI desktop it prints a warning.
+Opens the Content Builder window (the same as `ogre contentbuilder`), on a zone file when you name one. A window already open comes to the front and asks before it opens that file over unsaved changes, a window that opens with unsaved changes kept from before shows that file and offers them back, and without the Ogre UI desktop it prints a warning.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
