@@ -1,9 +1,755 @@
-# OgreBot for EverQuest II - documentation, Developers (part 4 of 14)
+# OgreBot for EverQuest II - documentation, Developers (part 4 of 15)
 
 OgreBot is in beta testing. For OgreBot Classic see https://kannkor.github.io/ISXOgre/EQ2/
-This file is ONE PIECE of the documentation: Developers (part 4 of 14) - Developers - API reference - OgreBotAPI.
+This file is ONE PIECE of the documentation: Developers (part 4 of 15) - Developers - API reference - OgreBotAPI.
 The entire documentation in one document: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-full.txt
 Index of every page and of every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms.txt
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/AutoTarget.md
+
+# OgreBotAPI.AutoTarget
+
+## Members
+
+### `Active`
+
+`${OgreBotAPI.AutoTarget.Active}`
+
+TRUE when the master checkbox is on, no Suppress reason is held, the working list has at least one entry, and the scanner may scan now: out of combat that needs Out Of Combat Scanning on or something hating you. It reads FALSE whenever nothing would be picked.
+
+**Returns:** bool: TRUE when enabled, not suppressed, the list is not empty and the scanner may scan now; FALSE otherwise.
+
+```text
+echo ${OgreBotAPI.AutoTarget.Active}
+```
+
+### `Count`
+
+`${OgreBotAPI.AutoTarget.Count}`
+
+The number of entries in the working list - the list auto-target picks from right now.
+
+**Returns:** int: the number of entries; 0 when the list is empty.
+
+```text
+echo ${OgreBotAPI.AutoTarget.Count}
+```
+
+*Was (OldBot):* `Ob_AutoTarget.Items`
+
+### `Enabled`
+
+`${OgreBotAPI.AutoTarget.Enabled}`
+
+Reads the master auto-target checkbox from the profile. When it is off, auto-target never picks a target, whatever the list holds.
+
+**Returns:** bool: TRUE when the auto-target checkbox is ticked; FALSE when it is unticked or was never set.
+
+```text
+echo ${OgreBotAPI.AutoTarget.Enabled}
+```
+
+*Was (OldBot):* `OgreBotAPI.AutoTarget_Enabled`
+
+### `Entry`
+
+`${OgreBotAPI.AutoTarget.Entry[n]}`
+
+The working-list entry at position n, counting from 1, as JSON text with its fields: ActorName, MinHPToTarget, CheckCollision, AggroOnGroupOnly, MaxHPToTarget, AggroOnNonFighterOnly, AggroOnNotMe, and KeepLast when set.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | Position in the working list, 1 = top. |
+
+**Returns:** string: the entry as a JSON object; "{}" when n is out of range.
+
+```text
+echo ${OgreBotAPI.AutoTarget.Entry[1]}
+```
+
+*Was (OldBot):* `Ob_AutoTarget.AggroOnGroupOnly`, `Ob_AutoTarget.AggroOnGroupOnlyOrderedItem`, `Ob_AutoTarget.AggroOnNonFighterOnly`
+
+### `EntryName`
+
+`${OgreBotAPI.AutoTarget.EntryName[n]}`
+
+The name of the working-list entry at position n, counting from 1 at the top.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | Position in the working list, 1 = top. |
+
+**Returns:** string: that entry's actor name; "" when n is out of range.
+
+```text
+echo ${OgreBotAPI.AutoTarget.EntryName[1]}
+```
+
+*Was (OldBot):* `Ob_AutoTarget.ActorName`, `Ob_AutoTarget.ActorNameOrderedItem`, `Ob_AutoTarget.OrderedItem`
+
+### `HasActor`
+
+`${OgreBotAPI.AutoTarget.HasActor[name]}`
+
+Asks whether the working list has an entry with exactly this name, case not mattering. It compares entry names only - it does not test whether an entry would match a nearby actor.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | The entry name to look for (case does not matter). |
+
+**Returns:** bool: TRUE when an entry's name equals the given name; FALSE when none does or no name is given.
+
+```text
+echo ${OgreBotAPI.AutoTarget.HasActor["a gnoll guard"]}
+```
+
+*Was (OldBot):* `Ob_AutoTarget.HasActor`
+
+### `JSON`
+
+`${OgreBotAPI.AutoTarget.JSON}`
+
+The whole working list as JSON text, top entry first, each entry with the same fields Entry shows.
+
+**Returns:** string: a JSON array of entries; "[]" when the list is empty.
+
+```text
+echo ${OgreBotAPI.AutoTarget.JSON}
+```
+
+*Was (OldBot):* `Ob_AutoTarget.Ob_AutoTargetList`
+
+### `ListName`
+
+`${OgreBotAPI.AutoTarget.ListName}`
+
+The name of the saved list or built-in list the working list is: set by LoadSaved, Save and LoadPreset. It is blank after Clear, and after any entry is added, changed or removed, since the list then matches no saved list.
+
+**Returns:** string: the saved-list or built-in list name; "" when none.
+
+```text
+echo ${OgreBotAPI.AutoTarget.ListName}
+```
+
+### `OutOfCombatScanning`
+
+`${OgreBotAPI.AutoTarget.OutOfCombatScanning}`
+
+Reads the out-of-combat scanning checkbox. When it is off, auto-target only looks for a target while you are in combat or something hates you.
+
+**Returns:** bool: TRUE when out-of-combat scanning is ticked; FALSE when it is unticked or was never set (unset counts as off).
+
+```text
+echo ${OgreBotAPI.AutoTarget.OutOfCombatScanning}
+```
+
+### `PresetCount`
+
+`${OgreBotAPI.AutoTarget.PresetCount}`
+
+The number of built-in lists LoadPreset can load. There are two today: Named and AddsThenNamed.
+
+**Returns:** int: the number of built-in lists.
+
+```text
+echo ${OgreBotAPI.AutoTarget.PresetCount}
+```
+
+### `PresetName`
+
+`${OgreBotAPI.AutoTarget.PresetName[n]}`
+
+The name of built-in list n, counting from 1.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | Which built-in list, 1 = first. |
+
+**Returns:** string: the built-in list's name; "" when n is out of range.
+
+```text
+echo ${OgreBotAPI.AutoTarget.PresetName[1]}
+```
+
+### `SavedCount`
+
+`${OgreBotAPI.AutoTarget.SavedCount}`
+
+The number of saved lists for the zone (lists are kept per zone), loading the current zone's lists first. Reads 0 out of the world.
+
+**Returns:** int: the number of saved lists; 0 when the zone has none.
+
+```text
+echo ${OgreBotAPI.AutoTarget.SavedCount}
+```
+
+### `SavedName`
+
+`${OgreBotAPI.AutoTarget.SavedName[n]}`
+
+The name of saved list n for the zone, counting from 1, in file order, from the same lists as SavedCount. Reads "" out of the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | Which saved list, 1 = first. |
+
+**Returns:** string: the saved list's name; "" when n is out of range.
+
+```text
+echo ${OgreBotAPI.AutoTarget.SavedName[1]}
+```
+
+### `ScanHeight`
+
+`${OgreBotAPI.AutoTarget.ScanHeight}`
+
+Reads the scan height setting as stored - the largest height difference an actor may have from you and still be picked (it must be less than this). An unset or 0 value reads 0 here, but auto-target then uses 5.
+
+**Returns:** int: the stored scan height; 0 when unset.
+
+```text
+echo ${OgreBotAPI.AutoTarget.ScanHeight}
+```
+
+### `ScanRadius`
+
+`${OgreBotAPI.AutoTarget.ScanRadius}`
+
+Reads the scan radius setting as stored. An unset or 0 value reads 0 here, but auto-target then scans 50.
+
+**Returns:** int: the stored scan radius; 0 when unset.
+
+```text
+echo ${OgreBotAPI.AutoTarget.ScanRadius}
+```
+
+### `Suppressed`
+
+`${OgreBotAPI.AutoTarget.Suppressed[key]}`
+
+Asks whether auto-targeting is paused by Suppress. With no key it asks whether any reason is holding it; with a key it asks about that reason only (case does not matter).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `key` | string |  | Optional. The reason name given to Suppress; leave it out to ask about any reason. |
+
+**Returns:** bool: TRUE when the reason (or, with no key, any reason) is holding targeting paused; FALSE otherwise.
+
+```text
+echo ${OgreBotAPI.AutoTarget.Suppressed[myscript]}
+```
+
+*Was (OldBot):* `OgreBotAPI.AutoTarget_Disabled`
+
+### `WhenHated`
+
+`${OgreBotAPI.AutoTarget.WhenHated}`
+
+Reads the auto-target-when-hated checkbox. When it is on and the character has nothing to fight, the bot about once a second targets an NPC within 30 that is attacking the group, and says so in the console.
+
+**Returns:** bool: TRUE when the checkbox is ticked; FALSE when it is unticked or was never set.
+
+```text
+echo ${OgreBotAPI.AutoTarget.WhenHated}
+```
+
+## Methods
+
+### `AddActor`
+
+`OgreBotAPI.AutoTarget:AddActor[fw, name, minHP=0, checkCollision=FALSE, aggroOnGroupOnly=TRUE, maxHP=0, aggroOnNonFighterOnly=FALSE, aggroOnNotMe=FALSE, keepLast=FALSE]`
+
+Adds one entry to the working list (with no name it does nothing, and the same name can be added twice) and blanks ListName; auto-target tries entries top-down and takes the first entry that matches anything, keeping your current target if it matches. The working list lasts for this session only (it survives zoning) - use Save to keep it.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | What to target: part of an actor name (matches any actor whose name contains it, case not mattering), NPC (any normal NPC), NamedNPC or Named (any named NPC), or a number for an actor ID. |
+| `minHP` | int | `0` | Only pick the actor while its health is at least this percent; 0 = no limit. |
+| `checkCollision` | bool | `FALSE` | TRUE to only pick actors you have a clear line to. |
+| `aggroOnGroupOnly` | bool | `TRUE` | TRUE to only pick actors whose target is in your group. A word that is not yes/no keeps the default, TRUE. |
+| `maxHP` | int | `0` | Only pick the actor while its health is below this percent; 0 = no limit. |
+| `aggroOnNonFighterOnly` | bool | `FALSE` | TRUE to only pick actors targeting a player who is not a fighter. |
+| `aggroOnNotMe` | bool | `FALSE` | TRUE to skip actors that are targeting you. |
+| `keepLast` | bool | `FALSE` | TRUE to keep this entry at the bottom: later adds go in above it. |
+
+```text
+OgreBotAPI.AutoTarget:AddActor[igw:${Me.Name},"a gnoll guard",0,FALSE,TRUE]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_AddActor`, `Ob_AutoTarget:AddActor`
+
+### `Clear`
+
+`OgreBotAPI.AutoTarget:Clear[fw]`
+
+Empties the working list and blanks ListName. Saved lists on disk are not touched.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.AutoTarget:Clear[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_Clear`, `OgreBotAPI:AutoTarget_ClearActors`, `Ob_AutoTarget:Clear`
+
+### `DeleteSaved`
+
+`OgreBotAPI.AutoTarget:DeleteSaved[fw, name]`
+
+Deletes a saved list from the current zone's file on disk; a blank name, or one that is not found, deletes nothing and says so on the console. The working list is not touched, but ListName is blanked when it named that list; it needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The saved list to delete, matched whole, case not mattering. |
+
+```text
+OgreBotAPI.AutoTarget:DeleteSaved[${Me.Name},"Trash"]
+```
+
+*Was (OldBot):* `Ob_AutoTarget:DeleteList`
+
+### `LoadPreset`
+
+`OgreBotAPI.AutoTarget:LoadPreset[fw, name]`
+
+Replaces the working list with a built-in list, reading nothing from disk, and sets ListName to it. An unknown name prints a message to the Inner Space console and leaves the list as it was.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The built-in list's name (see PresetName): Named (any named NPC) or AddsThenNamed (normal NPCs first, then the named), matched whole, case not mattering. |
+
+```text
+OgreBotAPI.AutoTarget:LoadPreset[igw:${Me.Name},AddsThenNamed]
+```
+
+### `LoadSaved`
+
+`OgreBotAPI.AutoTarget:LoadSaved[fw, name]`
+
+Replaces the working list with a saved list for the current zone and sets ListName. A blank name, or a name the zone has no list for, changes nothing and says so on the console; it needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The saved list's name (see SavedName), matched whole, case not mattering. |
+
+```text
+OgreBotAPI.AutoTarget:LoadSaved[igw:${Me.Name},"Trash"]
+```
+
+*Was (OldBot):* `OgreBotAPI:LoadAutoTargetList`, `Ob_AutoTarget:LoadListFromSaveList`, `Ob_AutoTarget:LoadListFromSaveListForWho`
+
+### `Release`
+
+`OgreBotAPI.AutoTarget:Release[fw, reason]`
+
+Releases the pause held under this reason name (case does not matter); a blank reason gets one line and a name that is not held does nothing. Targeting resumes only when no other reason is still held.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `reason` | string |  | The reason name given to Suppress. |
+
+```text
+OgreBotAPI.AutoTarget:Release[${Me.Name},myscript]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_Enable`
+
+### `RemoveActor`
+
+`OgreBotAPI.AutoTarget:RemoveActor[fw, name]`
+
+Removes every working-list entry whose name is exactly this name, case not mattering. Nothing happens when no entry matches or the name is blank.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The entry name to remove (whole name, case does not matter). |
+
+```text
+OgreBotAPI.AutoTarget:RemoveActor[igw:${Me.Name},"a gnoll guard"]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_RemoveActor`, `Ob_AutoTarget:RemoveActor`
+
+### `Save`
+
+`OgreBotAPI.AutoTarget:Save[fw, name]`
+
+Saves the working list to disk as a named list for the current zone and sets ListName; an existing list whose name matches, case not mattering, is replaced and moves to the end. A blank name, or a write that fails, saves nothing and says so on the console; it needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The name to save the list under, kept as you typed it. |
+
+```text
+OgreBotAPI.AutoTarget:Save[${Me.Name},"Trash"]
+```
+
+*Was (OldBot):* `Ob_AutoTarget:SaveList`
+
+### `SetEnabled`
+
+`OgreBotAPI.AutoTarget:SetEnabled[fw, bool=TRUE]`
+
+Turns the master auto-target checkbox on or off and prints the change to the OgreConsole when the value changes. The change goes to this profile's setting (the same one the panel shows) and reaches disk the next time the profile is saved; nothing is written when no profile is loaded.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `bool` | bool | `TRUE` | TRUE to turn auto-target on, FALSE to turn it off. Blank turns it on; a word that is not yes/no leaves it as it is. |
+
+```text
+OgreBotAPI.AutoTarget:SetEnabled[igw:${Me.Name},TRUE]
+```
+
+*Was (OldBot):* `ogre autotarget`
+
+### `SetOutOfCombatScanning`
+
+`OgreBotAPI.AutoTarget:SetOutOfCombatScanning[fw, bool=TRUE]`
+
+Turns out-of-combat scanning on or off and prints the change to the OgreConsole when the value changes. The change goes to this profile's setting (the same one the panel shows) and reaches disk the next time the profile is saved; nothing is written when no profile is loaded.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `bool` | bool | `TRUE` | TRUE to let auto-target look for targets out of combat, FALSE to wait for combat or aggro. Blank turns it on; a word that is not yes/no leaves it as it is. |
+
+```text
+OgreBotAPI.AutoTarget:SetOutOfCombatScanning[igw:${Me.Name},TRUE]
+```
+
+### `SetScanHeight`
+
+`OgreBotAPI.AutoTarget:SetScanHeight[fw, n=5]`
+
+Silently sets the largest height difference an actor may have from you and still be picked. The change goes to this profile's setting (the same one the panel shows) and reaches disk the next time the profile is saved; nothing is written when no profile is loaded.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `n` | int | `5` | The scan height (the actor's height difference must be less than this). 0 or a non-number is treated as 5. |
+
+```text
+OgreBotAPI.AutoTarget:SetScanHeight[igw:${Me.Name},10]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_SetScanHeight`
+
+### `SetScanRadius`
+
+`OgreBotAPI.AutoTarget:SetScanRadius[fw, n=50]`
+
+Silently sets how far auto-target looks for targets. The change goes to this profile's setting (the same one the panel shows) and reaches disk the next time the profile is saved; nothing is written when no profile is loaded.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `n` | int | `50` | The scan radius. A non-number stores 0, which auto-target treats as 50. |
+
+```text
+OgreBotAPI.AutoTarget:SetScanRadius[igw:${Me.Name},40]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_SetScanRadius`
+
+### `SetWhenHated`
+
+`OgreBotAPI.AutoTarget:SetWhenHated[fw, bool=TRUE]`
+
+Turns auto-target-when-hated on or off and prints the change to the OgreConsole when the value changes. The change goes to this profile's setting (the same one the panel shows) and reaches disk the next time the profile is saved; nothing is written when no profile is loaded.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `bool` | bool | `TRUE` | TRUE to target an NPC attacking the group when you have nothing to fight, FALSE to stop. Blank turns it on; a word that is not yes/no leaves it as it is. |
+
+```text
+OgreBotAPI.AutoTarget:SetWhenHated[${Me.Name},TRUE]
+```
+
+### `Suppress`
+
+`OgreBotAPI.AutoTarget:Suppress[fw, reason]`
+
+Pauses automatic targeting under a reason name and holds the current target without touching the master checkbox; a direct target command still works, and a blank reason gets one line. Each reason lasts for this session only, until Release is called with the same name (case does not matter), LetsGo runs or you change zones.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `reason` | string |  | A name for this pause, so it can be released on its own. |
+
+```text
+OgreBotAPI.AutoTarget:Suppress[${Me.Name},myscript]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_Disable`
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/Bot.md
+
+# OgreBotAPI.Bot
+
+## Members
+
+### `Paused`
+
+`${OgreBotAPI.Bot.Paused}`
+
+TRUE while the bot is paused, whether by Pause, the mini toolbar's pause button or a camp in progress. The bot starts out paused, so this is also TRUE before OgreBot has been loaded.
+
+**Returns:** bool: TRUE when the bot is paused or has not been loaded yet; FALSE when it is running.
+
+```text
+echo ${OgreBotAPI.Bot.Paused}
+```
+
+*Was (OldBot):* `OgreBotAPI.Paused`
+
+### `ScriptBaseName`
+
+`${OgreBotAPI.Bot.ScriptBaseName[path,removeExtension]}`
+
+Returns the last part of a script path with its folders removed; back slashes count as forward slashes. A trailing .iss (any case) is removed unless removeExtension is FALSE.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `path` | string |  | The script path or file name. |
+| `removeExtension` | bool | `TRUE` | TRUE strips a trailing .iss; FALSE keeps it. A word that is not a yes word reads as FALSE. |
+
+**Returns:** string: the file name, without .iss unless removeExtension is FALSE; the whole text when it has no slash.
+
+```text
+echo ${OgreBotAPI.Bot.ScriptBaseName["${LavishScript.HomeDirectory}/Scripts/EQ2OgreBot/OgreBotDev.iss"]}
+```
+
+*Was (OldBot):* `OgreBotAPI.Get_ScriptBaseName`
+
+## Methods
+
+### `CampToDesktop`
+
+`OgreBotAPI.Bot:CampToDesktop[fw, loginOnly=FALSE]`
+
+Queues a camp out: it stops following, pauses the bot for the camp and camps to the login screen, then closes the session unless loginOnly is TRUE. It refuses with a console line while you are in combat mode, and if the camp fails the bot's run state is put back.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `loginOnly` | bool | `FALSE` | TRUE stops at the login screen and keeps the session open; FALSE camps out and then closes the session. |
+
+```text
+OgreBotAPI.Bot:CampToDesktop[${Me.Name},TRUE]
+```
+
+*Was (OldBot):* `OgreBotAPI:CampToDesktop`
+
+### `End`
+
+`OgreBotAPI.Bot:End[fw]`
+
+Closes OgreBot on the next frame, the same as typing ogre end bot. Closing also clears the no-offensive, no-defensive and threat ignore settings.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:End[all]
+```
+
+*Was (OldBot):* `OgreBotAPI:End_Bot`
+
+### `EndScript`
+
+`OgreBotAPI.Bot:EndScript[fw, script]`
+
+Ends a running script on each selected character, matched by its file name with folders and .iss removed, and shows the name in OgreConsole. Does nothing when no script of that name is running, and needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `script` | string |  | The script's name or path. Only the file name counts, with .iss removed. |
+
+```text
+OgreBotAPI.Bot:EndScript[all,"MyScripts/hello"]
+```
+
+### `ExitClient`
+
+`OgreBotAPI.Bot:ExitClient[fw, seconds=30]`
+
+Queues an exit of this game client: a message box warns that the client closes in the given number of seconds, and clicking OK on it cancels. If the time runs out with the box still open, the session is closed with the character still in the world (no camp).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `seconds` | int | `30` | Seconds to wait before the exit. Anything that is not a whole number of at least 1 uses the default. |
+
+```text
+OgreBotAPI.Bot:ExitClient[${Me.Name},60]
+```
+
+*Was (OldBot):* `OgreBotAPI:ExitClient`
+
+### `Load`
+
+`OgreBotAPI.Bot:Load[fw]`
+
+Starts OgreBot on the next frame, the same as typing ogre: it opens resumed with its main window hidden. Unlike Reload it also runs when OgreBot is not running, and on a running bot it reopens it the way Reload does.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:Load[igw:${Me.Name}]
+```
+
+### `OgreCommand`
+
+`OgreBotAPI.Bot:OgreCommand[fw, cmd...]`
+
+Runs an Ogre sub-command (ogre, the name, then each remaining argument quoted) on each selected character, and shows the line it ran in OgreConsole. Needs the character in the world; with no command name it says so in OgreConsole and runs nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `cmd...` | string |  | The sub-command name, then its arguments. Each argument is passed on as its own quoted argument. |
+
+```text
+OgreBotAPI.Bot:OgreCommand[igw:${Me.Name},quiver]
+```
+
+*Was (OldBot):* `OgreBotAPI:OgreCommand`
+
+### `OnDeactivate`
+
+`OgreBotAPI.Bot:OnDeactivate[fw]`
+
+Releases the Alt key, so an Alt held down when the game window lost focus does not stay stuck. When Alt reads as pressed it first prints a line saying so to the console.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:OnDeactivate[${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:OnDeactivate`
+
+### `Pause`
+
+`OgreBotAPI.Bot:Pause[fw]`
+
+Pauses the bot so it stops casting and its other automatic actions until Resume. Takes effect at once and also works while zoning.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:Pause[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:Pause`, `Obj_OgreIH:Pause`
+
+### `RawCommand`
+
+`OgreBotAPI.Bot:RawCommand[fw, cmd...]`
+
+Runs the arguments as one console command line on each selected character, and shows the line in OgreConsole. Needs the character in the world; an argument holding a space is quoted again, and an empty line runs nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `cmd...` | string |  | The command and its arguments, joined by single spaces into one line. |
+
+```text
+OgreBotAPI.Bot:RawCommand[all,echo,hello]
+```
+
+*Was (OldBot):* `OgreBotAPI:RawCommand`
+
+### `Reload`
+
+`OgreBotAPI.Bot:Reload[fw]`
+
+Reloads OgreBot on the next frame: it reopens resumed with its main window hidden, and the no-offensive, no-defensive and threat ignore settings are cleared. Does nothing on a session where OgreBot is not running - it never starts the bot (Load does that).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:Reload[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:Reload_Bot`
+
+### `Resume`
+
+`OgreBotAPI.Bot:Resume[fw]`
+
+Resumes a paused bot so it acts again. Takes effect at once and also works while zoning.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:Resume[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:Resume`, `Obj_OgreIH:Resume`
+
+### `RunScript`
+
+`OgreBotAPI.Bot:RunScript[fw, script, args...]`
+
+Runs a script on each selected character, passing each later argument as its own quoted parameter, and shows the line in OgreConsole. It refuses with an OgreConsole line when the script is not found or a script of the same name is already running, and needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `script` | string |  | The script path, relative to the Scripts folder; the .iss ending is optional. A path containing a colon is used as it is. |
+| `args...` | string |  | The script's parameters. Every argument after script is passed on, each as its own quoted parameter. |
+
+```text
+OgreBotAPI.Bot:RunScript[${Me.Name},"MyScripts/hello","126","TRUE"]
+```
+
+### `SetUpFor`
+
+`OgreBotAPI.Bot:SetUpFor[fw, what="", restart=TRUE]`
+
+Sets up for an encounter on the next pulse: the fight of the named mob given in what, or with what blank the nearest or engaged named in this zone. Needs the character in the world; a name no encounter owns prints a warning to the console.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `what` | string | `""` | The named mob whose encounter to set up. Blank picks the nearest or engaged named in this zone. |
+| `restart` | bool | `TRUE` | TRUE re-runs a setup that is already running; FALSE only sets up an encounter that is not running yet. |
+
+```text
+OgreBotAPI.Bot:SetUpFor[igw:${Me.Name},"${Target.Name}",TRUE]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetUpFor`
 
 
 ---
@@ -1727,677 +2473,3 @@ OgreBotAPI.Combat:ThreatIgnoreRemove[igw:${Me.Name},${Me.Name}]
 ```
 
 *Was (OldBot):* `OgreBotAPI:ThreatFighterIgnoreList_Remove`
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/Comms.md
-
-# OgreBotAPI.Comms
-
-## Members
-
-### `Dispatched`
-
-`${OgreBotAPI.Comms.Dispatched}`
-
-How many received events at least one of the bot's own handlers acted on. Events no handler wants, and events dropped by for-who, are not counted.
-
-**Returns:** int64: events handled
-
-```text
-echo ${OgreBotAPI.Comms.Dispatched}
-```
-
-### `Errors`
-
-`${OgreBotAPI.Comms.Errors}`
-
-How many received events were thrown away as unreadable: bad base64, bad JSON, not an event, a newer envelope version, no name, or a name unfit for a script event. For-who drops and a full inbox are not counted here.
-
-**Returns:** int64: unreadable events
-
-```text
-echo ${OgreBotAPI.Comms.Errors}
-```
-
-### `GroupQuery`
-
-`${OgreBotAPI.Comms.GroupQuery[fw,question...]}`
-
-With arguments, starts a groupQuery on this session and returns it - every read of this form asks again; with no arguments it is the handle whose .Last, .Done[id] and .Result[id] read queries. Answers come over this PC's relay group only, so group or raid members on other PCs show as missing, and a bad question prints a groupQuery error.
-
-All of it: [OgreBotAPI.Comms.GroupQuery](Comms.GroupQuery.md)
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `question...` | string |  | one JSON object, or -key,value pairs: -question (itemCount, abilityReady, slotResolve or LavishScript["${...}"]), -item, -ability or -slot, -compare with -value, -sendTo (default igw:&lt;me>), -limitMs (default 3000), -askAgainIfBlank |
-
-**Returns:** groupquery object: its text is the new query id (read .Done and .Result on it); NULL when the for-who does not name this character or the question is refused. With no arguments: the handle with .Last, .Done[id], .Result[id]
-
-```text
-echo ${OgreBotAPI.Comms.GroupQuery[all,-question,itemCount,-item,"Mechanized Platinum Repository of Reconstruction"]}
-```
-
-*Was (OldBot):* `OgreBotAPI.Ask`, `OgreBotAPI.Ask_AllFalse`, `OgreBotAPI.Ask_AllTrue`
-
-### `Query_Active`
-
-`${OgreBotAPI.Comms.Query_Active[id]}`
-
-TRUE while a query is still collecting replies, before its timeout. An empty id reads the last query (Query_Last); an unknown or cleared id reads FALSE.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `id` | string |  | the query id from Query_Last; empty = the last query |
-
-**Returns:** bool: TRUE while the query is collecting replies; FALSE once it is done, or for an unknown id
-
-```text
-echo ${OgreBotAPI.Comms.Query_Active[${OgreBotAPI.Comms.Query_Last}]}
-```
-
-### `Query_Count`
-
-`${OgreBotAPI.Comms.Query_Count[id]}`
-
-How many characters have replied to a query; an unknown id reads 0. Only in-world sessions on this PC answer, and this session answers its own question.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `id` | string |  | the query id from Query_Last; empty = the last query |
-
-**Returns:** int: replies so far (final once Query_Done); 0 for an unknown id
-
-```text
-echo ${OgreBotAPI.Comms.Query_Count[${OgreBotAPI.Comms.Query_Last}]}
-```
-
-### `Query_Done`
-
-`${OgreBotAPI.Comms.Query_Done[id]}`
-
-TRUE once a query's timeout has passed and its tally is final. The tally stays readable for 60 seconds after that, then the query is forgotten and this reads FALSE again.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `id` | string |  | the query id from Query_Last; empty = the last query |
-
-**Returns:** bool: TRUE when the query has finished; FALSE while it runs, after it is forgotten, or for an unknown id
-
-```text
-echo ${OgreBotAPI.Comms.Query_Done[${OgreBotAPI.Comms.Query_Last}]}
-```
-
-### `Query_Json`
-
-`${OgreBotAPI.Comms.Query_Json[id]}`
-
-Every reply to a query as one JSON object of responder name to raw answer: the item count, seconds until the ability is ready, the equipped item name, or the expression's text. An empty id reads the last query.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `id` | string |  | the query id from Query_Last; empty = the last query |
-
-**Returns:** string: JSON such as {"Name1":"5","Name2":"0"}; {} when nobody replied or the id is unknown
-
-```text
-echo ${OgreBotAPI.Comms.Query_Json[${OgreBotAPI.Comms.Query_Last}]}
-```
-
-### `Query_Last`
-
-`${OgreBotAPI.Comms.Query_Last}`
-
-The id of the last query this session started with Comms:Query; the bot's own group, loot and quest questions do not change it, and a refused :Query leaves the previous id in place.
-
-**Returns:** string: the query id; empty before any query started
-
-```text
-echo ${OgreBotAPI.Comms.Query_Last}
-```
-
-### `Query_TrueCount`
-
-`${OgreBotAPI.Comms.Query_TrueCount[id]}`
-
-How many replies to a query answered TRUE: has the item, ability ready, slot filled, or the expression read true. An empty id reads the last query; an unknown id reads 0.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `id` | string |  | the query id from Query_Last; empty = the last query |
-
-**Returns:** int: TRUE replies so far; 0 for an unknown id
-
-```text
-echo ${OgreBotAPI.Comms.Query_TrueCount[${OgreBotAPI.Comms.Query_Last}]}
-```
-
-### `Queued`
-
-`${OgreBotAPI.Comms.Queued}`
-
-How many received events are waiting to be handled right now. They are handled on the next pulse, so this is normally 0.
-
-**Returns:** int64: events waiting
-
-```text
-echo ${OgreBotAPI.Comms.Queued}
-```
-
-### `Received`
-
-`${OgreBotAPI.Comms.Received}`
-
-How many events this session has received from its relay group since it loaded or since the last ResetStats, counting its own events and events its for-who then dropped. It stays 0 when the uplink's OgreConsoleHub is not loaded, because then nothing comes back.
-
-**Returns:** int64: events received
-
-```text
-echo ${OgreBotAPI.Comms.Received}
-```
-
-### `Stats`
-
-`${OgreBotAPI.Comms.Stats}`
-
-This session's comms counters as one line: received, queued, handled, dropped by for-who, sent, and errors by kind. It is a local read that sends nothing, and echo ${OgreBotAPI.Comms} prints the same line.
-
-**Returns:** string: the counter line, e.g. recv=12 q=0 proc=12 disp=10 nosub=2 refired=12 cfwdrop=0 emit=5 err[b64=0 json=0 type=0 ver=0 name=0 refname=0] of=0 tid[recv=... pulse=...]
-
-```text
-echo ${OgreBotAPI.Comms.Stats}
-```
-
-### `UplinkName`
-
-`${OgreBotAPI.Comms.UplinkName}`
-
-Inner Space's uplink name for this PC, read from ${InnerSpace.Uplink}. A local read; every session on the PC reads the same text.
-
-**Returns:** string: the value of ${InnerSpace.Uplink}
-
-```text
-echo ${OgreBotAPI.Comms.UplinkName}
-```
-
-*Was (OldBot):* `GetInfoOb.UplinkName`, `OgreBotAPI.UplinkName`
-
-## Methods
-
-### `AddAnnounce`
-
-`OgreBotAPI.Comms:AddAnnounce[fw, ability, to, text]`
-
-Adds a row to this character's Announce tab and saves it in the loaded profile like a panel edit; from then on, casting the ability sends text to the to place (group or raid chat, a tell to the target, a game command, or a console command). An unknown ability or place, empty text, a duplicate row or no loaded profile is refused with a console line, and nothing announces while the Announce tab is switched off.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `ability` | string |  | the ability's name (any rank) or id, from this character's ability export |
-| `to` | string |  | where to announce: Group, Raid, Tell To Target, In-Game Command or Execute In Console (any case) |
-| `text` | string |  | the announce text; everything after to is joined back with commas, so it need not be quoted |
-
-```text
-OgreBotAPI.Comms:AddAnnounce[${Me.Name},Rescue,Group,"Rescue on *Target*"]
-```
-
-*Was (OldBot):* `OgreBotAPI:Announce_AddEntry`
-
-### `Broadcast`
-
-`OgreBotAPI.Comms:Broadcast[fw, text, -tab name..., -sound ding|alarm]`
-
-Sends the text to every session in this PC's relay group, this one included; each shows "[Notify] &lt;sender>: &lt;text>" in its OgreConsole (and the -tab tab) and plays the -sound. fw picks which sessions send, not who receives; it never leaves the PC, and with no OgreConsoleHub in the uplink nobody shows it, not even this session.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `text` | string |  | the line to show; commas in it are kept |
-| `-tab name...` | string |  | followed by an OgreConsole tab name - each receiver also puts the line in that tab; may be repeated |
-| `-sound ding\|alarm` | string |  | followed by ding or alarm - each receiver plays that sound; a bare -sound is ding |
-
-```text
-OgreBotAPI.Comms:Broadcast[${Me.Name},"Named is up",-sound,alarm]
-```
-
-*Was (OldBot):* `OgreBotAPI:Message_Relay`
-
-### `ConversationBubble`
-
-`OgreBotAPI.Comms:ConversationBubble[fw, num=1]`
-
-Clicks reply number num in the NPC conversation window open on this session; needs a character in the world. When no conversation is open or it has no such reply nothing is clicked, and only the log file says so.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `num` | int | `1` | which reply to click, counting from 1 as SpewConversationBubbles numbers them |
-
-```text
-OgreBotAPI.Comms:ConversationBubble[igw:${Me.Name},2]
-```
-
-*Was (OldBot):* `OgreBotAPI:ConversationBubble`, `OgreBotAPI:OptNum`, `call Obj_OgreUtilities.DoConversation`
-
-### `Emit`
-
-`OgreBotAPI.Comms:Emit[fw, name, cfw="", dest="", ev=1, dataJson=""]`
-
-Sends a named event to every session in this session's relay group on this PC, this one included; each session whose for-who matches cfw runs its handlers and fires the script event OgreComms_&lt;name> with the event JSON. It never leaves the PC and needs OgreConsoleHub in the uplink - without it nothing arrives anywhere and, a few seconds on, a "comms egress is BLIND" warning prints; an empty name gets a refusal line and invalid dataJson is refused (log file only).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `name` | string |  | the event name (required); letters, digits and _ up to 64 characters, or no OgreComms_ script event fires |
-| `cfw` | string | `""` | for-who checked by each receiving session; empty = every session. A session not in the world (login screen, character select, zoning) takes in only what needs no game - messages, tag changes, group and key-bind updates - and throws momentary requests (casts, script events) away; a changed MCP file is kept once and read when it reaches the world; the OgreComms_ script event fires only in the world |
-| `dest` | string | `""` | the relay group to deliver to; empty = this session's relay group (Relay Groups tab) |
-| `ev` | int | `1` | the data version number stamped on the event |
-| `dataJson` | string | `""` | a JSON value carried as the event's data; must be valid JSON |
-
-```text
-OgreBotAPI.Comms:Emit[${Me.Name},MyEvent]
-```
-
-### `ExecuteEvent`
-
-`OgreBotAPI.Comms:ExecuteEvent[fw, name, ...]`
-
-Runs Event["name"]:Execute[...] on this session with the remaining arguments joined by commas, as written (not quoted). Local only - nothing is sent; needs a character in the world.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `name` | string |  | the LavishScript event to fire |
-| `...` | string |  | arguments passed to the event, in order |
-
-```text
-OgreBotAPI.Comms:ExecuteEvent[${Me.Name},MyScript_Pull,${Target.ID}]
-```
-
-*Was (OldBot):* `OgreBotAPI:ExecuteEvent_JSON`, `OgreBotAPI:ExecuteEvent`
-
-### `GroupQuery`
-
-`OgreBotAPI.Comms:GroupQuery[fw, question...]`
-
-Starts a groupQuery: asks group or raid members a question and judges the answers; read the id from ${OgreBotAPI.Comms.GroupQuery.Last} and the result JSON from .Result[id], which also fires OgreEvent_GroupQueryDone. Answers come over this PC's relay group only, so members on other PCs show as missing, and a bad question prints a groupQuery error to the console.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `question...` | string |  | one JSON object, or -key,value pairs: -question (itemCount, abilityReady, slotResolve or LavishScript["${...}"]), -item, -ability or -slot, -compare with -value, -sendTo (default igw:&lt;me>), -limitMs (default 3000), -askAgainIfBlank |
-
-```text
-OgreBotAPI.Comms:GroupQuery[${Me.Name},-question,abilityReady,-ability,Rescue,-sendTo,igw:${Me.Name}]
-```
-
-### `Ingest`
-
-`OgreBotAPI.Comms:Ingest[fw, wire]`
-
-Hands a base64 event envelope to this session's comms receiver as if it had arrived from the relay group; it is handled on the next pulse. Nothing is sent anywhere, and unreadable input only adds to Errors.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `wire` | string |  | the base64-encoded event envelope JSON |
-
-```text
-OgreBotAPI.Comms:Ingest[${Me.Name},eyJ2IjoxLCJmcm9tIjoiaXMxIiwiZGVzdGluYXRpb24iOiJvZ3JlX2V2ZXJxdWVzdDIiLCJ0eXBlIjoiZXZlbnQiLCJhcmdzIjp7Im5hbWUiOiJNeUV2ZW50IiwiZXYiOjF9fQ==]
-```
-
-### `InjectChat`
-
-`OgreBotAPI.Comms:InjectChat[fw, chat=Nothing]`
-
-Feeds the text into this session's own chat handling as a raid-chat line from the bot's built-in speaker OgreIRCSession, on the next pulse, so chat triggers and chat commands act on it. Nothing is said in game or sent anywhere; needs a character in the world.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `chat` | string | `Nothing` | the chat text to inject |
-
-```text
-OgreBotAPI.Comms:InjectChat[${Me.Name},"burn now"]
-```
-
-*Was (OldBot):* `OgreBotAPI:InjectChat`
-
-### `IrcAuthIfInRaid`
-
-`OgreBotAPI.Comms:IrcAuthIfInRaid[nick, toon]`
-
-If toon is in this character's raid, tells this PC's IRC bridge to accept commands from the IRC nick nick, marked as learned through the raid so IrcRaidUnauth can take it back. There is no for-who - every in-world session checks and prints a line saying whether toon is in its raid; nothing happens if the IRC bridge is not loaded in the uplink.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `nick` | string |  | the IRC nick to accept, as written |
-| `toon` | string |  | the character whose raid membership decides it |
-
-```text
-OgreBotAPI.Comms:IrcAuthIfInRaid[${Me.Name}_IRC,${Group[1].Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:OgreIRC_AuthIfInRaid`
-
-### `IrcConnect`
-
-`OgreBotAPI.Comms:IrcConnect[fw]`
-
-Loads the IRC bridge (OgreIRCHub) in this PC's uplink if it is not loaded and connects it to IRC with the saved settings; already connected = no change. It prints "irc: connecting" either way, and if the settings file cannot be read the bridge says so and does not connect.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Comms:IrcConnect[${Me.Name}]
-```
-
-### `IrcDisconnect`
-
-`OgreBotAPI.Comms:IrcDisconnect[fw]`
-
-Asks this PC's IRC bridge to disconnect from IRC; the bridge stays loaded and idle. It prints "irc: asking the uplink OgreIRCHub to disconnect (it stays loaded)." and the bridge reports the result on the uplink.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Comms:IrcDisconnect[${Me.Name}]
-```
-
-### `IrcRaidAuth`
-
-`OgreBotAPI.Comms:IrcRaidAuth[fw]`
-
-Asks, over IRC, every IRC bridge whose PC has a character in this raid to accept commands from each other's nicks; characters outside the raid take no part. Needs a character in a raid and IRC connected - otherwise it prints why and asks nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Comms:IrcRaidAuth[${Me.Name}]
-```
-
-### `IrcRaidCheck`
-
-`OgreBotAPI.Comms:IrcRaidCheck[fw, ask, toon]`
-
-Answers this PC's IRC bridge: if toon is in this character's raid, it reports this character's name back for question number ask. It says nothing when toon is not in the raid, when ask is not all digits, or out of the world; the bridge calls this itself.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `ask` | int |  | the bridge's question number (digits only) |
-| `toon` | string |  | the character that asked; must be a plain name |
-
-```text
-OgreBotAPI.Comms:IrcRaidCheck[all,12,${Group[1].Name}]
-```
-
-### `IrcRaidUnauth`
-
-`OgreBotAPI.Comms:IrcRaidUnauth[fw]`
-
-Asks, over IRC, every IRC bridge in this raid to drop the nicks it accepted through the raid; nicks accepted any other way stay. Needs a character in a raid and IRC connected - otherwise it prints why and asks nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Comms:IrcRaidUnauth[${Me.Name}]
-```
-
-### `IrcReload`
-
-`OgreBotAPI.Comms:IrcReload[fw]`
-
-Makes this PC's IRC bridge re-read its settings and reconnect with them, but only if it is connected - an idle bridge stays idle. It prints "irc: reloading the uplink hub config."; a settings file that does not read is only written to the bridge's log.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Comms:IrcReload[${Me.Name}]
-```
-
-### `LogStats`
-
-`OgreBotAPI.Comms:LogStats[fw]`
-
-Prints the Stats counter line to this session's console and writes it to the log file. Local only.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Comms:LogStats[all]
-```
-
-### `Message`
-
-`OgreBotAPI.Comms:Message[fw, text, -tab name..., -sound ding|alarm]`
-
-Prints "[Message] &lt;text>" in this session's OgreConsole (the Inner Space console when OgreConsole is not available); nothing goes to other sessions, IRC or game chat. -tab also puts it in that OgreConsole tab and -sound plays the sound here; an unknown sound name warns and plays nothing, and an empty text does nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `text` | string |  | the line to show; commas in it are kept |
-| `-tab name...` | string |  | followed by an OgreConsole tab name - the line also lands in that tab; may be repeated |
-| `-sound ding\|alarm` | string |  | followed by ding or alarm - plays that sound with the line; a bare -sound is ding |
-
-```text
-OgreBotAPI.Comms:Message[${Me.Name},"Pull in 10 seconds",-sound,ding]
-```
-
-*Was (OldBot):* `OgreBotAPI:Message`, `OgreBotAPI:Message_NT`
-
-### `Pushover`
-
-`OgreBotAPI.Comms:Pushover[fw, message..., -title t, -priority n]`
-
-Sends a push notification through the Pushover service from this session; every word that is not a flag becomes the message. Not configured (no app token or user key), switched off in the profile, or no message = nothing sent and a warning, and -sound, -device, -retry and -expire are accepted but ignored.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `message...` | string |  | the notification text; unflagged words are joined with spaces |
-| `-title t` | string |  | followed by the notification title |
-| `-priority n` | int | `0` | followed by a Pushover priority, -2 to 2 |
-
-```text
-OgreBotAPI.Comms:Pushover[${Me.Name},"Raid wiped",-title,EQ2,-priority,1]
-```
-
-*Was (OldBot):* `OgreBotAPI:Pushover`, `Obj_Pushover.PushoverSendMsg`, `Obj_Pushover`
-
-### `Query`
-
-`OgreBotAPI.Comms:Query[fw, kind, cfw="", timeoutMs=0, paramsJson=""]`
-
-Asks every in-world session in this PC's relay group a typed question and tallies the replies; read the new id from Query_Last, then Query_Count, Query_TrueCount and Query_Json once Query_Done. Sessions on other PCs never answer (it does not use IRC), with no OgreConsoleHub in the uplink nobody answers, not even this session, and an unknown kind or one of the bot's own (lootBid, questSteps) is refused (log file only).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `kind` | string |  | the question: itemCount, abilityReady, slotResolve or eval (required) |
-| `cfw` | string | `""` | for-who checked by each session before it answers; empty = every session |
-| `timeoutMs` | int | `0` | how long to collect replies in milliseconds; 0 or less = 3000, capped at 60000 |
-| `paramsJson` | string | `""` | the question's JSON: itemCount {"item":"name"}, abilityReady {"ability":"name or id"}, slotResolve {"slot":"slot name or number"}, eval {"expr":"a LavishScript expression"}; missing or wrong = nobody answers |
-
-```text
-OgreBotAPI.Comms:Query[${Me.Name},itemCount,all,5000,{"item":"Mechanized Platinum Repository of Reconstruction"}]
-```
-
-### `Query_Clear`
-
-`OgreBotAPI.Comms:Query_Clear[fw, id=""]`
-
-Forgets a query and its tally on this session; its Query_* reads go back to FALSE, 0 and {}. Leave id empty for the last Comms:Query - an unknown id does nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `id` | string | `""` | the query id to forget; empty = the last query (the word last itself is not recognised) |
-
-```text
-OgreBotAPI.Comms:Query_Clear[${Me.Name}]
-```
-
-### `ReportVersion`
-
-`OgreBotAPI.Comms:ReportVersion[fw, compareTo]`
-
-Says this character's bot version in IRC: "VERSION: &lt;name> (&lt;version>)" when compareTo is empty, else "SAME: &lt;name> (&lt;version>)" or "DIFFERENT: &lt;name> - Mine: &lt;version> Requested: &lt;compareTo>". Needs a character in the world; while IRC is not connected the IRC bridge holds the line and sends it once it connects.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `compareTo` | string |  | the version to compare against; empty = just report the version |
-
-```text
-OgreBotAPI.Comms:ReportVersion[all,""]
-```
-
-### `ResetStats`
-
-`OgreBotAPI.Comms:ResetStats[fw]`
-
-Zeroes this session's comms counters (Stats, Received, Dispatched, Errors) and restarts the silent-hub warning's clock. Local only; prints nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Comms:ResetStats[all]
-```
-
-### `SendTell`
-
-`OgreBotAPI.Comms:SendTell[fw, target, message]`
-
-Sends an in-game /tell from this character to target, in game chat; needs a character in the world. If target or message contains NULL the tell is not sent and an "Unable to send" line goes to IRC instead (the IRC bridge holds it until IRC connects).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `target` | string |  | the character to send the tell to |
-| `message` | string |  | the tell's text; commas in it are kept |
-
-```text
-OgreBotAPI.Comms:SendTell[${Me.Name},${Group[1].Name},"Ready when you are"]
-```
-
-*Was (OldBot):* `OgreBotAPI:Send_Tell`
-
-### `SpewConversationBubbles`
-
-`OgreBotAPI.Comms:SpewConversationBubbles[fw]`
-
-Prints the replies the open NPC conversation window offers to this session's console, numbered the way ConversationBubble clicks them. With no conversation open it prints "no conversation window open."
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Comms:SpewConversationBubbles[${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:ConversationBubbleSpew`
-
-### `SpewRelayGroup`
-
-`OgreBotAPI.Comms:SpewRelayGroup[fw]`
-
-Sends "&lt;name>: OgreRelayGroup: &lt;group>" to every session in this PC's relay group, naming the relay group this session uses now. Same path as Broadcast - nobody shows it without OgreConsoleHub in the uplink - and it needs a character in the world.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.Comms:SpewRelayGroup[all]
-```
-
-*Was (OldBot):* `OgreBotAPI:Spew_RelayGroup`
-
-### `TTS`
-
-`OgreBotAPI.Comms:TTS[fw, text]`
-
-Speaks the text aloud on this PC through Inner Space (uplink speak). An empty for-who means is1, not all, so by default only session is1 speaks; empty text does nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `text` | string |  | the words to speak |
-
-```text
-OgreBotAPI.Comms:TTS[${Me.Name},"Tank is low"]
-```
-
-*Was (OldBot):* `OgreBotAPI:TTS`
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/Comms.GroupQuery.md
-
-# OgreBotAPI.Comms.GroupQuery
-
-## Members
-
-### `Done`
-
-`${OgreBotAPI.Comms.GroupQuery.Done[id]}`
-
-Whether a group query has finished. With no id it reads the query this object was started as, else the last one; an id from another session matches nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `id` | string |  | The query id from Last (like gq:is1:4); blank reads the bound or last query |
-
-**Returns:** bool: TRUE once the query has finished; FALSE while it runs, for an id this session did not start, and again 60 seconds after it finished, when the result is dropped.
-
-```text
-echo ${OgreBotAPI.Comms.GroupQuery.Done[${OgreBotAPI.Comms.GroupQuery.Last}]}
-```
-
-### `Last`
-
-`${OgreBotAPI.Comms.GroupQuery.Last}`
-
-The id of the last group query this session started, from ${OgreBotAPI.Comms.GroupQuery[fw,...]} or OgreBotAPI.Comms:GroupQuery. Pass it to Done and Result to read that query.
-
-**Returns:** string: the id, like gq:is1:4; "" when this session has not started one.
-
-```text
-echo ${OgreBotAPI.Comms.GroupQuery.Last}
-```
-
-### `Result`
-
-`${OgreBotAPI.Comms.GroupQuery.Result[id]}`
-
-The result of a finished group query, as JSON. With no id it reads the query this object was started as, else the last one; the result stays readable for 60 seconds after the query finishes.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `id` | string |  | The query id from Last (like gq:is1:4); blank reads the bound or last query |
-
-**Returns:** string: the result JSON once finished; "" while it runs, for an id this session did not start, and after the 60 seconds are up.
-
-```text
-echo ${OgreBotAPI.Comms.GroupQuery.Result[${OgreBotAPI.Comms.GroupQuery.Last}]}
-```

@@ -1,9 +1,2576 @@
-# OgreBot for EverQuest II - documentation, Developers (part 9 of 14)
+# OgreBot for EverQuest II - documentation, Developers (part 9 of 15)
 
 OgreBot is in beta testing. For OgreBot Classic see https://kannkor.github.io/ISXOgre/EQ2/
-This file is ONE PIECE of the documentation: Developers (part 9 of 14) - Developers - API reference - ISXOgreEQ2.
+This file is ONE PIECE of the documentation: Developers (part 9 of 15) - Developers - API reference - OgreBotAPI; Developers - API reference - ISXOgreEQ2.
 The entire documentation in one document: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-full.txt
 Index of every page and of every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms.txt
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/Zone.md
+
+# OgreBotAPI.Zone
+
+## Members
+
+### `CityRestrictions`
+
+`${OgreBotAPI.Zone.CityRestrictions}`
+
+TRUE in one of the bot's 17 city zones, such as The City of Freeport or Qeynos Province District, unless Allow City Casting is ticked. FALSE out of world.
+
+**Returns:** bool: TRUE in a listed city with Allow City Casting unticked; FALSE otherwise or out of world.
+
+```text
+echo ${OgreBotAPI.Zone.CityRestrictions}
+```
+
+*Was (OldBot):* `OgreBotAPI.CityRestrictions`
+
+### `CleanName`
+
+`${OgreBotAPI.Zone.CleanName[name]}`
+
+The same cleaned name as Name, made safe for file and setting names: spaces become underscores and the characters , [ ] : ' and ` are removed. Reads "" out of world when no name is passed.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | text | `${Zone.Name}` | a zone name to clean; blank means the zone you are in |
+
+**Returns:** string: the cleaned zone name with underscores for spaces; "" out of world when no name is given.
+
+```text
+echo ${OgreBotAPI.Zone.CleanName}
+```
+
+*Was (OldBot):* `OgreBotAPI.CleanZoneName`, `Ogre_Instance_Controller.CleanZoneName`
+
+### `InGuildHall`
+
+`${OgreBotAPI.Zone.InGuildHall}`
+
+TRUE when the zone's short name contains guildhall, except the Island of Mara Estate (guildhall_mara). FALSE out of world.
+
+**Returns:** bool: TRUE in a guild hall; FALSE elsewhere or out of world.
+
+```text
+echo ${OgreBotAPI.Zone.InGuildHall}
+```
+
+*Was (OldBot):* `GetInfoOb.InGuildHallZone`, `Obj_OgreUtilities.InGuildHallZone`, `OgreBotAPI.InGuildHallZone`
+
+### `InHouse`
+
+`${OgreBotAPI.Zone.InHouse}`
+
+TRUE when you look to be inside a house: not in a guild hall, and a Magic Door to the Guild Hall or a market bulletin board is in the zone. It is a guess from those two objects; FALSE out of world.
+
+**Returns:** bool: TRUE when either object is in the zone and it is not a guild hall; FALSE otherwise or out of world.
+
+```text
+echo ${OgreBotAPI.Zone.InHouse}
+```
+
+*Was (OldBot):* `GetInfoOb.InHouseZone`, `OgreBotAPI.InHouseZone`
+
+### `InHouseAccess`
+
+`${OgreBotAPI.Zone.InHouseAccess}`
+
+TRUE in one of the eight zones the bot treats as house-access zones: Antonica, Halas, the two Qeynos zones, Timorous Deep, Greater Faydark, Neriak and Freeport. This is the outdoor zone, not the house itself; FALSE out of world.
+
+**Returns:** bool: TRUE when the zone's short name is antonica, halas, qeynos_combined01, qeynos_combined02, exp04_rgn_timorous_deep, exp03_rgn_greater_faydark, neriak or freeport_combined; FALSE otherwise or out of world.
+
+```text
+echo ${OgreBotAPI.Zone.InHouseAccess}
+```
+
+*Was (OldBot):* `GetInfoOb.InHouseAccessZone`, `OgreBotAPI.InHouseAccessZone`
+
+### `InInstance`
+
+`${OgreBotAPI.Zone.InInstance}`
+
+TRUE when the zone name contains a [ (instances are named like that, such as [Heroic] or [Solo]) and you are not in a guild hall. FALSE out of world.
+
+**Returns:** bool: TRUE in an instance; FALSE in an open zone, a guild hall, or out of world.
+
+```text
+echo ${OgreBotAPI.Zone.InInstance}
+```
+
+*Was (OldBot):* `GetInfoOb.InAInstance`, `OgreBotAPI.InInstance`
+
+### `Name`
+
+`${OgreBotAPI.Zone.Name[name]}`
+
+The zone name with colour codes and the trailing instance number removed. Every trailing digit and space is stripped, so a name that really ends in a number loses it; "" out of world when no name is passed.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | text | `${Zone.Name}` | a zone name to clean; blank means the zone you are in |
+
+**Returns:** string: the cleaned zone name; "" out of world when no name is given.
+
+```text
+echo ${OgreBotAPI.Zone.Name}
+```
+
+*Was (OldBot):* `OgreBotAPI.ZoneName`
+
+### `ResetReady`
+
+`${OgreBotAPI.Zone.ResetReady}`
+
+TRUE once the Zone Reuse table has been read at least once and no re-read is asked for or running. Wait for it after ResetUpdateInfo before reading ResetZoneData.
+
+**Returns:** bool: TRUE when the table is in and not being re-read; FALSE before the first read or while a re-read is pending.
+
+```text
+echo ${OgreBotAPI.Zone.ResetReady}
+```
+
+*Was (OldBot):* `OgreBotAPI.ZoneReset_IsReady`
+
+### `ResetUpdating`
+
+`${OgreBotAPI.Zone.ResetUpdating}`
+
+TRUE while a Zone Reuse re-read is asked for or running.
+
+**Returns:** bool: TRUE while a re-read is pending or running; FALSE otherwise.
+
+```text
+echo ${OgreBotAPI.Zone.ResetUpdating}
+```
+
+*Was (OldBot):* `OgreBotAPI.ZoneReset_IsUpdating`
+
+### `ResetZoneData`
+
+`${OgreBotAPI.Zone.ResetZoneData[zone,field]}`
+
+One zone's entry from the Zone Reuse window, as last read by ResetUpdateInfo. A zone that is not in the table reads FALSE, and an unknown field prints a console line and reads FALSE.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `zone` | text |  | the zone name exactly as the Zone Reuse window shows it, any case |
+| `field` | text |  | blank reads TRUE when the zone has an entry; otherwise ZoneName, IsSet (TRUE when its timer state is known), Resettable, TimeLeft (seconds) or TextTimeLeft |
+
+**Returns:** bool, int64 or string by field: TRUE/FALSE for blank, IsSet and Resettable; seconds for TimeLeft; text for ZoneName and TextTimeLeft. FALSE when the zone is not in the table.
+
+```text
+echo ${OgreBotAPI.Zone.ResetZoneData["${OgreBotAPI.Zone.Name}",Resettable]}
+```
+
+*Was (OldBot):* `OgreBotAPI.ZoneReset_Get_ZoneData`
+
+## Methods
+
+### `ChampionsResetter`
+
+`OgreBotAPI.Zone:ChampionsResetter[fw, zone]`
+
+Resets one zone with your Champion's Zone Lockout Reset item: examines it, then picks the zone in the window it opens. Prints a console line when the item is not in your bags, is on cooldown, or does not list the zone.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `zone` | text |  | the zone name as the item's window lists it |
+
+```text
+OgreBotAPI.Zone:ChampionsResetter[${Me.Name},"${OgreBotAPI.Zone.Name}"]
+```
+
+*Was (OldBot):* `OgreBotAPI:Champions_Zone_Resetter`
+
+### `ChangeZoneTo`
+
+`OgreBotAPI.Zone:ChangeZoneTo[fw, toWho]`
+
+When the group member is in another instance of your zone, sends the game's /zone_to_group_member_zone command for them on this character. A name that is not in your group or a different zone prints a console line; nothing happens when they share your instance.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `toWho` | character name |  | the group member whose instance to join |
+
+```text
+OgreBotAPI.Zone:ChangeZoneTo[${Me.Name},${Group[1].Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:ChangeZoneTo`, `Obj_OgreIH:ChangeZoneTo`
+
+### `ForceReset`
+
+`OgreBotAPI.Zone:ForceReset[fw, zone]`
+
+Presses Force Reset in the Zone Reuse window for one named zone, which uses up one of your limited force-reset charges. A blank zone prints a console line and does nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `zone` | text |  | the zone name as the Zone Reuse window shows it |
+
+```text
+OgreBotAPI.Zone:ForceReset[${Me.Name},"${OgreBotAPI.Zone.Name}"]
+```
+
+### `ResetAll`
+
+`OgreBotAPI.Zone:ResetAll[fw, allowRaid=FALSE]`
+
+Runs the game's reset_all_zone_timers command on each matching character. In a raid it does nothing unless allowRaid is TRUE.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `allowRaid` | bool | `FALSE` | TRUE to reset even while in a raid |
+
+```text
+OgreBotAPI.Zone:ResetAll[igw:${Me.Name},FALSE]
+```
+
+*Was (OldBot):* `OgreBotAPI:ZoneResetAll`
+
+### `ResetUpdateInfo`
+
+`OgreBotAPI.Zone:ResetUpdateInfo[fw]`
+
+Asks the bot to re-read the Zone Reuse window, which it opens and closes to do so. Asking again while a re-read is pending does nothing extra; ResetUpdating and ResetReady follow it.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Zone:ResetUpdateInfo[${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:ToggleZoneReuse`, `Obj_OgreUtilities:ZoneReset_PopulateInternalMemory`, `OgreBotAPI:ZoneReset_UpdateInfo`
+
+### `ResetZone`
+
+`OgreBotAPI.Zone:ResetZone[fw, zone]`
+
+Resets the lockout timer for one zone on each matching character, opening the Zone Reuse window first when the bot has no zone data yet. A blank zone prints a console line and does nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `zone` | text |  | the zone name as the Zone Reuse window shows it |
+
+```text
+OgreBotAPI.Zone:ResetZone[igw:${Me.Name},"${OgreBotAPI.Zone.Name}"]
+```
+
+*Was (OldBot):* `OgreBotAPI:ResetZone`
+
+### `SelectVersion`
+
+`OgreBotAPI.Zone:SelectVersion[fw]`
+
+Clicks the OK button of the game's select zone version window on each matching character. When the window is not open it prints a console line instead.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Zone:SelectVersion[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:Select_Zone_Version`
+
+### `ShareQuestsForZone`
+
+`OgreBotAPI.Zone:ShareQuestsForZone[fw, zone=""]`
+
+Shares, one at a time after the group has gathered, the Hot Zones missions in your journal that belong to this zone. It works only while you are in that zone, and with for-who all only the group leader shares.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `zone` | text | `""` | the zone the missions are for; blank means the zone you are in. Another zone prints a console line and shares nothing. |
+
+```text
+OgreBotAPI.Zone:ShareQuestsForZone[all]
+```
+
+*Was (OldBot):* `OgreBotAPI:ShareQuestsForZone`, `OgreBotAPI:CheckToShareQuest`
+
+### `SpecialZoneSpecific`
+
+`OgreBotAPI.Zone:SpecialZoneSpecific[fw]`
+
+The Special button: in zones with a known puzzle it clicks the puzzle object in reach (a clock, door, brazier, rope, zip line or orb) or hands the press to that zone's fight. Anywhere else it double-clicks the nearest interactable object of a special type.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Zone:SpecialZoneSpecific[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:SpecialZoneSpecific`, `call Obj_OgreIH.ZoneSpecialwait`, `call Object_Instance_Inherit.ZoneSpecialwait`
+
+### `Zone`
+
+`OgreBotAPI.Zone:Zone[fw]`
+
+Double-clicks the nearest zone exit on each matching character: an object named with exit, else with zone_, else the nearest door, else a NoKill NPC within 30 meters. Does nothing in a guild hall.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Zone:Zone[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:Zone`
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/ISXOgreEQ2.md
+
+# ISXOgreEQ2
+
+## Members
+
+### `AbilityDetails`
+
+`${ISXOgreEQ2.AbilityDetails}`
+
+The AbilityDetails sub-object: the Ability Details window, which opens through OgreBotAPI.Abilities:AbilityDetails, not through this object. :Close closes it (ogre end abilitydetails) and :UI is the window's own click channel, which does nothing without its one argument.
+
+All of it: [ISXOgreEQ2.AbilityDetails](AbilityDetails.md)
+
+**Returns:** object: the AbilityDetails sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.AbilityDetails.
+
+```text
+echo ${ISXOgreEQ2.AbilityDetails}
+```
+
+### `AbilityEfficiency`
+
+`${ISXOgreEQ2.AbilityEfficiency}`
+
+The AbilityEfficiency sub-object behind ogre ae: :Run opens the Ability Efficiency window (each damaging ability's damage per second, one column per number of targets), :Run[-nogui] writes the report file instead, :Run[-targets,n] sets the targets, :Run[-list] uses the list layout, :Close closes the window, and the window's own :UI channel. It has no members.
+
+All of it: [ISXOgreEQ2.AbilityEfficiency](AbilityEfficiency.md)
+
+**Returns:** object: the AbilityEfficiency sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.AbilityEfficiency.
+
+```text
+echo ${ISXOgreEQ2.AbilityEfficiency}
+```
+
+### `AbilityUpgrades`
+
+`${ISXOgreEQ2.AbilityUpgrades}`
+
+The AbilityUpgrades sub-object behind ogre oau: :Run[minLevel] reports which Scroll Depot scrolls would upgrade an ability you know, from the given minimum scroll level (a default when left out), and :Run[-h] prints the usage. It only reports, buys nothing, and has no members.
+
+All of it: [ISXOgreEQ2.AbilityUpgrades](AbilityUpgrades.md)
+
+**Returns:** object: the AbilityUpgrades sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.AbilityUpgrades.
+
+```text
+echo ${ISXOgreEQ2.AbilityUpgrades}
+```
+
+### `Analysis`
+
+`${ISXOgreEQ2.Analysis}`
+
+The Analysis sub-object behind ogre analysis: watches actors, records what changes and when, and scans a zone for actors that match. Its methods are :Open, :Close, :End, :Status, :Demo, :Rate, :Taps, :Monitor, :Scan, :Sessions, :Export, :Import and the panel's :UI, and it has no members.
+
+All of it: [ISXOgreEQ2.Analysis](Analysis.md)
+
+**Returns:** object: the Analysis sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Analysis.
+
+```text
+echo ${ISXOgreEQ2.Analysis}
+```
+
+### `AntiAfk`
+
+`${ISXOgreEQ2.AntiAfk}`
+
+The AntiAfk sub-object behind ogre afk: :On[1\|0] starts a /who at random long intervals so the character is not idle (1 silent, 0 with messages, nothing keeps the current setting) and :Off stops it. :Invites[on\|off] is a separate switch that auto-accepts group invites from characters on your own accounts, :Help prints the usage, and it has no members.
+
+All of it: [ISXOgreEQ2.AntiAfk](AntiAfk.md)
+
+**Returns:** object: the AntiAfk sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.AntiAfk.
+
+```text
+echo ${ISXOgreEQ2.AntiAfk}
+```
+
+### `Auth`
+
+`${ISXOgreEQ2.Auth}`
+
+The Auth sub-object: this session's login name, relay group and access level, with Spew to print them.
+
+All of it: [ISXOgreEQ2.Auth](Auth.md)
+
+**Returns:** object: the Auth sub-object; it always exists, and as text it reads ISXOgreEQ2.Auth.
+
+```text
+echo ${ISXOgreEQ2.Auth}
+```
+
+### `AutoLogin`
+
+`${ISXOgreEQ2.AutoLogin}`
+
+The auto-login settings window: :Open / :Close / :Toggle show it, and the window's own buttons save, delete or start login profiles and make desktop shortcuts for them. Echoing the object prints ISXOgreEQ2.AutoLogin.
+
+All of it: [ISXOgreEQ2.AutoLogin](AutoLogin.md)
+
+**Returns:** object: the auto-login settings window (type ogreeq2autologin); methods only
+
+```text
+echo ${ISXOgreEQ2.AutoLogin}
+```
+
+### `BgRender`
+
+`${ISXOgreEQ2.BgRender}`
+
+The BgRender sub-object behind ogre bgrender: while this client is not the foreground window it skips the game's drawing except once a second and caps the background loop, so a background session uses much less CPU and GPU while the bot, the network and scripts keep running. It is off when the extension loads and never skips while you are logging in, zoning, camping or at character select.
+
+All of it: [ISXOgreEQ2.BgRender](BgRender.md)
+
+**Returns:** object: the BgRender sub-object; it always exists, and as text it reads ISXOgreEQ2.BgRender.
+
+```text
+echo ${ISXOgreEQ2.BgRender}
+```
+
+### `BuildHash`
+
+`${ISXOgreEQ2.BuildHash}`
+
+The fingerprint of the ISXOgreEQ2 file this session loaded: the SHA-256 of its code section as 64 hex characters, the same value the session log's first adapter line shows. Two sessions that show the same value run the same build.
+
+**Returns:** string: 64 hex characters, or NULL if the file could not be read
+
+```text
+echo ${ISXOgreEQ2.BuildHash}
+```
+
+### `Chat`
+
+`${ISXOgreEQ2.Chat}`
+
+Read-only counters for incoming chat handling: .Lines, .Hits, .Subscribers and per-source counts such as .TellReceived and .TellSent. Echoing the object prints a one-line summary (lines, hits, subscribers).
+
+All of it: [ISXOgreEQ2.Chat](Chat.md)
+
+**Returns:** object: chat handling counters (type ogreeq2chat); members only
+
+```text
+echo ${ISXOgreEQ2.Chat}
+```
+
+### `ChatCmd`
+
+`${ISXOgreEQ2.ChatCmd}`
+
+The ChatCmd sub-object: the chat commands your own characters send you, off until :On. Its methods are :On, :Off, :Debug, :ReloadAuth, :Test and :Status, and `ogre chatcmd` types them.
+
+All of it: [ISXOgreEQ2.ChatCmd](ChatCmd.md)
+
+**Returns:** object: the ChatCmd sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.ChatCmd.
+
+```text
+echo ${ISXOgreEQ2.ChatCmd}
+```
+
+### `Class`
+
+`${ISXOgreEQ2.Class}`
+
+Your character's class identity: .Archetype, .ClassTier, .Subclass, .Is[&lt;name>] and the server ruleset flags, with :Update to recompute them from the game. Echoing the object prints ISXOgreEQ2.Class.
+
+All of it: [ISXOgreEQ2.Class](Class.md)
+
+**Returns:** object: your class identity (type ogreeq2class)
+
+```text
+echo ${ISXOgreEQ2.Class}
+```
+
+### `Codex`
+
+`${ISXOgreEQ2.Codex}`
+
+The Codex sub-object behind ogre codextoon and ogre codexinspect: :Toon uploads your own gear and stats to eq2codex, :Inspect[names] inspects and uploads each named character, and :End stops an inspect pass. Uploads need the codex address and token set up; without them it reports that it is not configured.
+
+All of it: [ISXOgreEQ2.Codex](Codex.md)
+
+**Returns:** object: the Codex sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Codex.
+
+```text
+echo ${ISXOgreEQ2.Codex}
+```
+
+### `Collection`
+
+`${ISXOgreEQ2.Collection}`
+
+The Collection sub-object behind ogre cm: :Run adds collectibles to your collection journal, from the depot by default (-small or -large picks the depot) or from your bags with -inventory, and :Stop stops it. Its members Running and Status report the run.
+
+All of it: [ISXOgreEQ2.Collection](Collection.md)
+
+**Returns:** object: the Collection sub-object; it always exists, and as text it reads its status line - "idle", "cm (&lt;n>/&lt;total>, &lt;N> added)" or "cm -inventory (&lt;n>/&lt;total>, &lt;N> added)".
+
+```text
+echo ${ISXOgreEQ2.Collection}
+```
+
+### `Commands`
+
+`${ISXOgreEQ2.Commands}`
+
+The Commands sub-object: the Commands panel that ogre commands, ogre help or a bare question mark after ogre opens. :Open and :Close show and hide it, and :UI is the panel's own click channel, which does nothing without its one argument.
+
+All of it: [ISXOgreEQ2.Commands](Commands.md)
+
+**Returns:** object: the Commands sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Commands.
+
+```text
+echo ${ISXOgreEQ2.Commands}
+```
+
+### `ContentBuilder`
+
+`${ISXOgreEQ2.ContentBuilder}`
+
+The Content Builder window: it draws a zone file or a fight file as boxes and edits it. Its methods open and close the window.
+
+All of it: [ISXOgreEQ2.ContentBuilder](ContentBuilder.md)
+
+**Returns:** The Content Builder object. As text it reads "ISXOgreEQ2.ContentBuilder".
+
+```text
+ISXOgreEQ2.ContentBuilder:Open
+```
+
+More: [developer/zone-files/builder.md](../../zone-files/builder.md)
+
+### `CoreBuildHash`
+
+`${ISXOgreEQ2.CoreBuildHash}`
+
+The fingerprint of the ISXOgreX file this session loaded, read the same way as BuildHash and shown on the same log line.
+
+**Returns:** string: 64 hex characters, or NULL if the file could not be read
+
+```text
+echo ${ISXOgreEQ2.CoreBuildHash}
+```
+
+### `Craft`
+
+`${ISXOgreEQ2.Craft}`
+
+The crafting engine and its window: .Running, .Status, .Crafted and .Setting[&lt;id>] read it, and :Open, :Start, :StartWrits, :Stop and :AddRecipe[...] drive it. OgreBotAPI.Craft has the for-who versions of the starts and recipe adds (no Stop); echoing the object prints "&lt;flow>/&lt;status> &lt;crafted> of &lt;total>", such as "queue/crafting Tempered Iron 3 of 10".
+
+All of it: [ISXOgreEQ2.Craft](Craft.md)
+
+**Returns:** object: the crafting engine (type ogreeq2craft)
+
+```text
+echo ${ISXOgreEQ2.Craft}
+```
+
+### `CraftGm`
+
+`${ISXOgreEQ2.CraftGm}`
+
+The CraftGm sub-object behind ogre craftgm: turns the (Master) spell scrolls you carry into queued (Grandmaster) crafts. Its methods are :Open, :Scan, :Start, :Status, :Stop, :End and :Close, which take the words the command does, and it has no members.
+
+All of it: [ISXOgreEQ2.CraftGm](CraftGm.md)
+
+**Returns:** object: the CraftGm sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.CraftGm.
+
+```text
+echo ${ISXOgreEQ2.CraftGm}
+```
+
+### `CraftingMats`
+
+`${ISXOgreEQ2.CraftingMats}`
+
+The CraftingMats sub-object behind the ogre craftingmats command: it pulls the materials a signature, daily or weekly craft needs out of the Harvesting Supply Depot. It has the members Lists, Keys and Warnings and the methods :Get, :Plan, :Reload, :Help, :Open, :UI and :End.
+
+All of it: [ISXOgreEQ2.CraftingMats](CraftingMats.md)
+
+**Returns:** object: the CraftingMats sub-object; it always exists, and as text it reads "&lt;N> lists (&lt;keys>)" - how many list files are loaded and their expansion keys.
+
+```text
+echo ${ISXOgreEQ2.CraftingMats}
+```
+
+### `DepotTransfer`
+
+`${ISXOgreEQ2.DepotTransfer}`
+
+The DepotTransfer sub-object behind ogre housetogh, ogre ghtohouse and ogre smalldepottobigdepot: one bulk depot transfer with three directions (:HouseToGH, :GHToHouse, :SmallToLarge) and :Stop. Each method only starts the transfer, which runs on the pulse and zones through the Portal to Housing and the guild hall Magic Door as needed; Running and Status report it.
+
+All of it: [ISXOgreEQ2.DepotTransfer](DepotTransfer.md)
+
+**Returns:** object: the DepotTransfer sub-object; it always exists, and as text it reads its status line - "idle", or "&lt;depot> (&lt;n>/&lt;total>, &lt;N> pulled)" while a transfer runs.
+
+```text
+echo ${ISXOgreEQ2.DepotTransfer}
+```
+
+### `Det`
+
+`${ISXOgreEQ2.Det}`
+
+Detrimental effect lookups matched by an effect's main and backdrop icon ids: .DetrimentalInfo[...] and .DetrimentalInfo_JSON read one effect or all of yours, and :DetrimentalCancel / :DetrimentalCacheClear act on them. Echoing the object prints ISXOgreEQ2.Det.
+
+All of it: [ISXOgreEQ2.Det](Det.md)
+
+**Returns:** object: the detrimental effect lookups (type ogreeq2det)
+
+```text
+echo ${ISXOgreEQ2.Det}
+```
+
+### `EffectTracker`
+
+`${ISXOgreEQ2.EffectTracker}`
+
+The EffectTracker sub-object behind ogre effecttracker: captures what detrimental and NPC effects say they do into a dataset per zone. Its methods are :Open, :Close, :End, :On, :Off, :Npc, :Status, :Reload, :Trace, :Probe, :Bench, :UiDiag, :Demo, :CloseWindow, :Describe, :Merge and the panel's :UI, and it has no members.
+
+All of it: [ISXOgreEQ2.EffectTracker](EffectTracker.md)
+
+**Returns:** object: the EffectTracker sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.EffectTracker.
+
+```text
+echo ${ISXOgreEQ2.EffectTracker}
+```
+
+### `Encounter`
+
+`${ISXOgreEQ2.Encounter}`
+
+The encounter engine that runs the coded fights: .Loaded, .ActiveCount, .IsActive[&lt;mob>] and .Current read it, and :Reload, :Fire[&lt;mob>] and :List act on it. OgreBotAPI.Encounter is the for-who version of :List; echoing the object prints the loaded and active counts.
+
+All of it: [ISXOgreEQ2.Encounter](Encounter.md)
+
+**Returns:** object: the encounter engine (type ogreeq2encounter)
+
+```text
+echo ${ISXOgreEQ2.Encounter}
+```
+
+### `EncounterRecorder`
+
+`${ISXOgreEQ2.EncounterRecorder}`
+
+The Encounter Recorder: it records every fight as it happens, one file per box, so the fight can be worked out afterwards from the recording alone. Its methods are the words of `ogre er`.
+
+All of it: [ISXOgreEQ2.EncounterRecorder](EncounterRecorder.md)
+
+**Returns:** The Encounter Recorder object. As text it reads "ISXOgreEQ2.EncounterRecorder".
+
+```text
+ISXOgreEQ2.EncounterRecorder:Open
+```
+
+More: [developer/zone-files/recorder.md](../../zone-files/recorder.md)
+
+### `Events`
+
+`${ISXOgreEQ2.Events}`
+
+Read-only counters for the game events the extension listens to: .Pending, .Dropped and per-event .Received[&lt;event>] / .Dispatched[&lt;event>] / .Subscribers[&lt;event>]. Echoing the object prints a one-line summary of the counters.
+
+All of it: [ISXOgreEQ2.Events](Events.md)
+
+**Returns:** object: game-event counters (type ogreeq2events); members only
+
+```text
+echo ${ISXOgreEQ2.Events}
+```
+
+### `Experiment`
+
+`${ISXOgreEQ2.Experiment}`
+
+The Experiment sub-object behind ogre experiment: it raises stats on the tradeskill Experiment tab. :Boost[-stat,n,...] works the item already selected, :Run[row,flags...] works a given item row, :Items lists the rows, and :Status and :Stop round it out; it has no members.
+
+All of it: [ISXOgreEQ2.Experiment](Experiment.md)
+
+**Returns:** object: the Experiment sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Experiment.
+
+```text
+echo ${ISXOgreEQ2.Experiment}
+```
+
+### `Export`
+
+`${ISXOgreEQ2.Export}`
+
+The ability exporter: :Abilities[...] writes your abilities to a JSON file over several pulses, and :Config opens its options window (`ogre export`). .Busy is TRUE until the file is written and .Processed / .Total show progress; echoing the object prints ISXOgreEQ2.Export.
+
+All of it: [ISXOgreEQ2.Export](Export.md)
+
+**Returns:** object: the ability exporter (type ogreeq2export)
+
+```text
+echo ${ISXOgreEQ2.Export}
+```
+
+### `ForWhoGroups`
+
+`${ISXOgreEQ2.ForWhoGroups}`
+
+The ForWhoGroups sub-object behind ogre forwhogroups: named sets of toons you select with one for-who token. Its methods are :List, :Open, :Close, :Reload and the panel's own :UI channel, and it has no members.
+
+All of it: [ISXOgreEQ2.ForWhoGroups](ForWhoGroups.md)
+
+**Returns:** object: the ForWhoGroups sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.ForWhoGroups.
+
+```text
+echo ${ISXOgreEQ2.ForWhoGroups}
+```
+
+### `Game`
+
+`${ISXOgreEQ2.Game}`
+
+The game-client login and camp helper: :Login[character] logs that character in from the saved accounts, :Camp camps to the login screen and closes the session (:Camp[charselect] stops at character select), and :Abort stops either flow. .Busy and .State read where the flow is; echoing the object prints ISXOgreEQ2.Game.
+
+All of it: [ISXOgreEQ2.Game](Game.md)
+
+**Returns:** object: the login / camp helper (type ogreeq2game)
+
+```text
+echo ${ISXOgreEQ2.Game}
+```
+
+### `GetQuest`
+
+`${ISXOgreEQ2.GetQuest}`
+
+The GetQuest sub-object behind ogre getquest: :Start hails the NPC configured for this zone and takes its quest, deleting and retaking it until the wanted step comes up or the attempt limit runs out, and it does not walk, so stand next to the NPC first. The other methods are :Stop, :List, :Reload, :Status and :Help, and it has no members.
+
+All of it: [ISXOgreEQ2.GetQuest](GetQuest.md)
+
+**Returns:** object: the GetQuest sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.GetQuest.
+
+```text
+echo ${ISXOgreEQ2.GetQuest}
+```
+
+### `HarvestLite`
+
+`${ISXOgreEQ2.HarvestLite}`
+
+The HarvestLite sub-object behind ogre hl: while on, it harvests any resource node already within reach and lets go when something attacks you, and it never moves you. It starts off; :On, :Off, :Status and :Interval[ms] control it, and it has no members.
+
+All of it: [ISXOgreEQ2.HarvestLite](HarvestLite.md)
+
+**Returns:** object: the HarvestLite sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.HarvestLite.
+
+```text
+echo ${ISXOgreEQ2.HarvestLite}
+```
+
+### `Heartstone`
+
+`${ISXOgreEQ2.Heartstone}`
+
+The Heartstone sub-object behind ogre heartstone: on each zone-in it looks for a Heartstone and, when you are within 6 units of it, rekindles the bond every 15 to 30 minutes (random), whether or not OgreBot is running. It starts on; :On, :Off, :Now (try on the next pulse) and :Status control it, and it has no members.
+
+All of it: [ISXOgreEQ2.Heartstone](Heartstone.md)
+
+**Returns:** object: the Heartstone sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Heartstone.
+
+```text
+echo ${ISXOgreEQ2.Heartstone}
+```
+
+### `HideEffects`
+
+`${ISXOgreEQ2.HideEffects}`
+
+The HideEffects sub-object behind ogre hideeffects: hides the listed junk effects on your character. Its methods are :Run, :List, :Clear, :Delete[id], :Open, :Reload, :Reset, :Status, :End and the panel's own :UI channel, and it has no members.
+
+All of it: [ISXOgreEQ2.HideEffects](HideEffects.md)
+
+**Returns:** object: the HideEffects sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.HideEffects.
+
+```text
+echo ${ISXOgreEQ2.HideEffects}
+```
+
+### `HUDs`
+
+`${ISXOgreEQ2.HUDs}`
+
+The on-screen HUD overlay, a click-through window showing the nearest NPC, group or raid member distances and timed raid messages. :Open / :Close show and hide it, :Set and :SetOption change it, and .Diag is a one-line status; echoing the object prints ISXOgreEQ2.HUDs.
+
+All of it: [ISXOgreEQ2.HUDs](HUDs.md)
+
+**Returns:** object: the HUD overlay (type ogreeq2huds)
+
+```text
+echo ${ISXOgreEQ2.HUDs}
+```
+
+### `IC`
+
+`${ISXOgreEQ2.IC}`
+
+The Instance Controller that runs zones from a list: .Running, .Zone, .Verdict and .Value[&lt;key>] read the run, and :Run, :RunList, :Stop, :Pause / :Resume and :Complete drive it. Echoing the object prints the engine state as JSON, not the run's values (read .Value for those).
+
+All of it: [ISXOgreEQ2.IC](IC.md)
+
+**Returns:** object: the Instance Controller (type ogreeq2ic)
+
+```text
+echo ${ISXOgreEQ2.IC}
+```
+
+### `InvOps`
+
+`${ISXOgreEQ2.InvOps}`
+
+The InvOps sub-object behind the ogre overflow, ogre mbc and ogre trade commands: :Overflow, :MoveBag and :Trade each only start a flow that then works one step per pulse, and :Stop drops whatever is running. Its members Busy and Status report the flow.
+
+All of it: [ISXOgreEQ2.InvOps](InvOps.md)
+
+**Returns:** object: the InvOps sub-object; it always exists, and as text it reads its status line - "idle", "overflow (&lt;N> popped)", "mbc (&lt;done>/&lt;total>)" or "trade (&lt;done>/&lt;total>)".
+
+```text
+echo ${ISXOgreEQ2.InvOps}
+```
+
+### `Lag`
+
+`${ISXOgreEQ2.Lag}`
+
+The Lag sub-object behind ogre lag: the frame ledger, every frame of the last few minutes with what it cost and what ran in it. Its methods are :Open, :Close, :Report, :Dump, :Minutes, :On, :Off, :Overhead, :Budget, :Clear and the window's own :UI channel, and it has no members.
+
+All of it: [ISXOgreEQ2.Lag](Lag.md)
+
+**Returns:** object: the Lag sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Lag.
+
+```text
+echo ${ISXOgreEQ2.Lag}
+```
+
+### `LevelTransmuting`
+
+`${ISXOgreEQ2.LevelTransmuting}`
+
+The LevelTransmuting sub-object behind ogre leveltransmuting: buys transmuter's stones and transmutes them for skill-ups. Its methods are :Open, :On, :Off, :Status, :End and :Help, and it has no members.
+
+All of it: [ISXOgreEQ2.LevelTransmuting](LevelTransmuting.md)
+
+**Returns:** object: the LevelTransmuting sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.LevelTransmuting.
+
+```text
+echo ${ISXOgreEQ2.LevelTransmuting}
+```
+
+### `LootScan`
+
+`${ISXOgreEQ2.LootScan}`
+
+The LootScan sub-object: diagnostics for the auto-loot driver, which the Loot tab turns on. Its methods are :Status, :Interval and :Reset, and it has no members.
+
+All of it: [ISXOgreEQ2.LootScan](LootScan.md)
+
+**Returns:** object: the LootScan sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.LootScan.
+
+```text
+echo ${ISXOgreEQ2.LootScan}
+```
+
+### `MCP`
+
+`${ISXOgreEQ2.MCP}`
+
+The Master Control Panel window: open, close or toggle it, save or reload its button layout, fire a button by id and manage the key binds that press its buttons. Members .ForWho (the For Who in force on this session) and .IrcConnected read its state; echoing the object prints ISXOgreEQ2.MCP.
+
+All of it: [ISXOgreEQ2.MCP](MCP.md)
+
+**Returns:** object: the Master Control Panel (type ogreeq2mcp)
+
+```text
+echo ${ISXOgreEQ2.MCP}
+```
+
+### `MerchantCraft`
+
+`${ISXOgreEQ2.MerchantCraft}`
+
+The MerchantCraft sub-object behind ogre mc: it buys a merchant's limited recipes and crafts them. :List numbers the targeted merchant's recipes, :Start[recipe words,count] or :Start[#n,count] runs it, :Stop abandons it, and :Status and :Help round it out; it has no members.
+
+All of it: [ISXOgreEQ2.MerchantCraft](MerchantCraft.md)
+
+**Returns:** object: the MerchantCraft sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.MerchantCraft.
+
+```text
+echo ${ISXOgreEQ2.MerchantCraft}
+```
+
+### `MerchantOps`
+
+`${ISXOgreEQ2.MerchantOps}`
+
+The MerchantOps sub-object behind ogre buyfuel and ogre buycrate: :BuyFuel and :BuyCrate only start a merchant buy that runs on the pulse, and :Stop stops it. Its members Running and Status report the buy.
+
+All of it: [ISXOgreEQ2.MerchantOps](MerchantOps.md)
+
+**Returns:** object: the MerchantOps sub-object; it always exists, and as text it reads its status line - "idle", "buyfuel '&lt;fuel>' (round &lt;N>)" or "buycrate (&lt;n>/&lt;total>)".
+
+```text
+echo ${ISXOgreEQ2.MerchantOps}
+```
+
+### `Migrate`
+
+`${ISXOgreEQ2.Migrate}`
+
+The Migration Assistant, which copies OldBot settings (such as accounts, profiles, IRC, MCP and IM settings) into the new bot's files. :Open shows each task's status with a re-run button, and :Run re-runs one task; echoing the object prints ISXOgreEQ2.Migrate.
+
+All of it: [ISXOgreEQ2.Migrate](Migrate.md)
+
+**Returns:** object: the Migration Assistant (type ogreeq2migrate); methods only
+
+```text
+echo ${ISXOgreEQ2.Migrate}
+```
+
+### `Nav`
+
+`${ISXOgreEQ2.Nav}`
+
+Navigation inside the current zone over its navmesh: :To[x,y,z] starts a trip, :Stop ends it, :Set[&lt;key>,&lt;value>] changes a nav setting, and .NavActive / .NavState / .NavDistance follow the trip. Echoing the object prints the trip state and, when there is one, the reason.
+
+All of it: [ISXOgreEQ2.Nav](Nav.md)
+
+**Returns:** object: in-zone navigation (type ogreeq2nav)
+
+```text
+echo ${ISXOgreEQ2.Nav}
+```
+
+### `NpcCast`
+
+`${ISXOgreEQ2.NpcCast}`
+
+The NpcCast sub-object behind ogre npccast: the NPC cast watch list, its zone data and the cast Monitor. Its methods are :Open, :Status, :End, :Watch, :Unwatch, :Clear, :Radius, :Reload, :Capture, :Import, :Zone, :Monitor and the panel's :UI, and it has no members.
+
+All of it: [ISXOgreEQ2.NpcCast](NpcCast.md)
+
+**Returns:** object: the NpcCast sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.NpcCast.
+
+```text
+echo ${ISXOgreEQ2.NpcCast}
+```
+
+### `NPCTarget`
+
+`${ISXOgreEQ2.NPCTarget}`
+
+The NPC you are fighting, as an actor: your target when it is a live NPC or named NPC, otherwise your target's target when that is one. Worked out once per pulse while in the world; with no such NPC, or out of the world, the member does not exist, so check (exists) first.
+
+**Returns:** actor: the current NPC kill target; does not exist when there is none. Out of the world it is not refreshed and keeps the last one.
+
+```text
+echo ${ISXOgreEQ2.NPCTarget.Name}
+```
+
+### `NPCTargetID`
+
+`${ISXOgreEQ2.NPCTargetID}`
+
+The actor id of the NPC you are fighting, picked the same way as ${ISXOgreEQ2.NPCTarget} once per pulse while in the world, and reads 0 out of the world. OgreBotAPI:UpdateNPCTarget refreshes it on demand and ${OgreBotAPI.ValidKillTarget} checks it.
+
+**Returns:** int64: the kill target's actor id; 0 when there is no live NPC target. Out of the world it is not refreshed and keeps its last value.
+
+```text
+echo ${ISXOgreEQ2.NPCTargetID}
+```
+
+### `OgreBot`
+
+`${ISXOgreEQ2.OgreBot}`
+
+The OgreBot window and its profile settings: open and close the windows, load, create or save profiles, and read a setting with .Value[&lt;id>]. .IsReady is TRUE once a window is up and a profile is loaded; echoing the object prints ISXOgreEQ2.OgreBot.
+
+All of it: [ISXOgreEQ2.OgreBot](OgreBot.md)
+
+**Returns:** object: the OgreBot window and profile store (type ogreeq2ogrebot)
+
+```text
+echo ${ISXOgreEQ2.OgreBot}
+```
+
+### `OSA`
+
+`${ISXOgreEQ2.OSA}`
+
+The On-Screen Assistant, a window that lists the NPCs in range and targets one when you click its row. It has methods only (:Open, :Close, :Target[actorID]); echoing the object prints ISXOgreEQ2.OSA.
+
+All of it: [ISXOgreEQ2.OSA](OSA.md)
+
+**Returns:** object: the On-Screen Assistant (type ogreeq2osa); methods only
+
+```text
+echo ${ISXOgreEQ2.OSA}
+```
+
+### `Overseer`
+
+`${ISXOgreEQ2.Overseer}`
+
+The Overseer sub-object behind ogre overseer and ogre buyoverseermissions, for this session only (OgreBotAPI.Overseer is the one that takes a for-who). :Run, :Stop and :Status drive the daily Overseer run; :BuyMissions[flags...], :BuyMissionsStop and :BuyMissionsStatus drive the mission buy.
+
+All of it: [ISXOgreEQ2.Overseer](Overseer.md)
+
+**Returns:** object: the Overseer sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Overseer.
+
+```text
+echo ${ISXOgreEQ2.Overseer}
+```
+
+### `PackPony`
+
+`${ISXOgreEQ2.PackPony}`
+
+The PackPony sub-object: one pack pony run, sent out and unloaded straight away. Its methods are :Start, :Stop and :Status, and it has no members; ogre packpony is the Task Runner, not this.
+
+All of it: [ISXOgreEQ2.PackPony](PackPony.md)
+
+**Returns:** object: the PackPony sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.PackPony.
+
+```text
+echo ${ISXOgreEQ2.PackPony}
+```
+
+### `Paths`
+
+`${ISXOgreEQ2.Paths}`
+
+The Paths sub-object behind ogre paths: the window that lists this zone's points of interest and saved paths. Its methods are :Open, :End and the window's own :UI channel, it has no members, and the walking verbs are OgreBotAPI.Paths.
+
+All of it: [ISXOgreEQ2.Paths](Paths.md)
+
+**Returns:** object: the Paths sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Paths.
+
+```text
+echo ${ISXOgreEQ2.Paths}
+```
+
+### `Perf`
+
+`${ISXOgreEQ2.Perf}`
+
+The Perf sub-object behind ogre perf: :Measure[seconds,nothreads] measures the game's frame rate next to the time OgreBot's pulse takes, plus CPU and memory, and prints one report to the console. :Stop reports early and :Status says where a run stands, and it has no members.
+
+All of it: [ISXOgreEQ2.Perf](Perf.md)
+
+**Returns:** object: the Perf sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Perf.
+
+```text
+echo ${ISXOgreEQ2.Perf}
+```
+
+### `Persona`
+
+`${ISXOgreEQ2.Persona}`
+
+The Persona sub-object behind `ogre persona`: the window that says which profile file each class uses on this PC. Its methods are :Open, :Close and the window's own :UI channel, and it has no members.
+
+All of it: [ISXOgreEQ2.Persona](Persona.md)
+
+**Returns:** object: the Persona sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Persona.
+
+```text
+echo ${ISXOgreEQ2.Persona}
+```
+
+### `PotCb`
+
+`${ISXOgreEQ2.PotCb}`
+
+The PotCb sub-object behind ogre potcb: a sampler for Potency, Crit Bonus and Fervor with its own panel. Its methods are :Open, :On, :Off, :End, :Status, :Reset, :Interval[ms], :Help and the panel's own :UI channel, and it has no members.
+
+All of it: [ISXOgreEQ2.PotCb](PotCb.md)
+
+**Returns:** object: the PotCb sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.PotCb.
+
+```text
+echo ${ISXOgreEQ2.PotCb}
+```
+
+### `PulseBudget`
+
+`${ISXOgreEQ2.PulseBudget}`
+
+The PulseBudget sub-object behind ogre pulse: the per-frame time each resumable section gets, and its window. Its methods are :Open, :Close, :On, :Off, :Reset, :Ceiling, :Slice, :Report, :JobTest and the panel's own :UI channel, and it has no members.
+
+All of it: [ISXOgreEQ2.PulseBudget](PulseBudget.md)
+
+**Returns:** object: the PulseBudget sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.PulseBudget.
+
+```text
+echo ${ISXOgreEQ2.PulseBudget}
+```
+
+### `PulseProf`
+
+`${ISXOgreEQ2.PulseProf}`
+
+The PulseProf sub-object behind ogre pulseprof: frame time and native read counts per pulse subsystem. Its methods are :Help, :Report, :Reset, :On, :Off, :Overhead and :Scans, and it has no members.
+
+All of it: [ISXOgreEQ2.PulseProf](PulseProf.md)
+
+**Returns:** object: the PulseProf sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.PulseProf.
+
+```text
+echo ${ISXOgreEQ2.PulseProf}
+```
+
+### `Pushover`
+
+`${ISXOgreEQ2.Pushover}`
+
+The Pushover sub-object behind ogre pushover: push notifications through Pushover.net, for one session; OgreBotAPI.Comms:Pushover takes a for-who. Its methods are :Status, :Reload, :Message and the credentials window's :UI, and it has no members.
+
+All of it: [ISXOgreEQ2.Pushover](Pushover.md)
+
+**Returns:** object: the Pushover sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Pushover.
+
+```text
+echo ${ISXOgreEQ2.Pushover}
+```
+
+### `QuestCompare`
+
+`${ISXOgreEQ2.QuestCompare}`
+
+The QuestCompare sub-object behind ogre questcompare: the small window that shows whether your group is on the same step of a quest as you. Its methods are :Open, :Close and the window's own :UI channel, and it has no members.
+
+All of it: [ISXOgreEQ2.QuestCompare](QuestCompare.md)
+
+**Returns:** object: the QuestCompare sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.QuestCompare.
+
+```text
+echo ${ISXOgreEQ2.QuestCompare}
+```
+
+### `QuestHelper`
+
+`${ISXOgreEQ2.QuestHelper}`
+
+The QuestHelper sub-object behind ogre quest: once on, it keeps hailing nearby NPCs that offer, update or complete a quest, clicks nearby special objects and answers the conversation, until you turn it off. Its methods are :On (On[1] always takes reply 1), :Off, :Status, :List, :Reload and :Help, and it has no members.
+
+All of it: [ISXOgreEQ2.QuestHelper](QuestHelper.md)
+
+**Returns:** object: the QuestHelper sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.QuestHelper.
+
+```text
+echo ${ISXOgreEQ2.QuestHelper}
+```
+
+### `Queue`
+
+`${ISXOgreEQ2.Queue}`
+
+The priority action queue that runs casts, item uses, clicks, commands, moves and flows one at a time: :Add or .Enqueue[...] queue an action, .Count / .Entry[N] / .EntryJSON[N] list them and .Status[seq] follows one. :Spew prints every entry and :Remove[seq] drops a waiting one; echoing the object prints ISXOgreEQ2.Queue.
+
+All of it: [ISXOgreEQ2.Queue](Queue.md)
+
+**Returns:** object: the priority action queue (type ogreeq2queue)
+
+```text
+echo ${ISXOgreEQ2.Queue}
+```
+
+### `Quiver`
+
+`${ISXOgreEQ2.Quiver}`
+
+The Quiver sub-object behind ogre quiver: :Refill tops up your ammo container from your bags and then, in a guild hall, pulls more ammo from the depot, and :Stop stops it. Its members Running and Status report the run.
+
+All of it: [ISXOgreEQ2.Quiver](Quiver.md)
+
+**Returns:** object: the Quiver sub-object; it always exists, and as text it reads its status line - "idle", "filling from bags (&lt;n>/&lt;total>)" or "arming the depot pull".
+
+```text
+echo ${ISXOgreEQ2.Quiver}
+```
+
+### `Radar`
+
+`${ISXOgreEQ2.Radar}`
+
+The Radar sub-object behind ogre radar: nearby actors on a panel. It has one method per word of the command, from :On and :Off to the settings and the reports, and it has no members.
+
+All of it: [ISXOgreEQ2.Radar](Radar.md)
+
+**Returns:** object: the Radar sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Radar.
+
+```text
+echo ${ISXOgreEQ2.Radar}
+```
+
+### `Refine`
+
+`${ISXOgreEQ2.Refine}`
+
+The Refine sub-object behind ogre refine: it refines the Raw and Rare resources in your carried bags. :Start runs one pass, :Plan is a dry run, :Stop, :Status and :Reload round it out, and :Raw, :Rare, :Rewards (on or off) and :Bags (a bag list, all or none) are its settings; it has no members.
+
+All of it: [ISXOgreEQ2.Refine](Refine.md)
+
+**Returns:** object: the Refine sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Refine.
+
+```text
+echo ${ISXOgreEQ2.Refine}
+```
+
+### `ReplenishNames`
+
+`${ISXOgreEQ2.ReplenishNames}`
+
+The ReplenishNames sub-object behind ogre replenishnames: the fallback food, drink and potion names the replenish calls use, read from two files. :Show prints the active names and both files, :Reload re-reads them and then prints the same report, and it has no members.
+
+All of it: [ISXOgreEQ2.ReplenishNames](ReplenishNames.md)
+
+**Returns:** object: the ReplenishNames sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.ReplenishNames.
+
+```text
+echo ${ISXOgreEQ2.ReplenishNames}
+```
+
+### `SafeFall`
+
+`${ISXOgreEQ2.SafeFall}`
+
+The SafeFall sub-object behind ogre safefall: the Safe Fall trainer that flies up, drops, remounts and repeats. Its methods are :Status, :On, :Off, :Open, :End and :Help, and it has no members.
+
+All of it: [ISXOgreEQ2.SafeFall](SafeFall.md)
+
+**Returns:** object: the SafeFall sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.SafeFall.
+
+```text
+echo ${ISXOgreEQ2.SafeFall}
+```
+
+### `Scheduler`
+
+`${ISXOgreEQ2.Scheduler}`
+
+Timers that fire a LavishScript event after a delay: :FireEvent[delayMs,eventName,...] once, :FireEventEvery[...] on repeat, :Cancel[key] to stop one, with .Count, .Active[key] and .Remaining[key] to check them. The encounter engine's timers share the table and a script sees them too (in .Count, :Spew and :ClearNonPersistent), so a script can watch or act on them; arming a pending key replaces it, and echoing the object prints ISXOgreEQ2.Scheduler.
+
+All of it: [ISXOgreEQ2.Scheduler](Scheduler.md)
+
+**Returns:** object: the event timer scheduler (type ogreeq2scheduler)
+
+```text
+echo ${ISXOgreEQ2.Scheduler}
+```
+
+### `Spawn`
+
+`${ISXOgreEQ2.Spawn}`
+
+Read-only status for actor spawn and despawn tracking: .LiveCount, .IsLive[&lt;id>], .HasChest / .ChestId for an Exquisite Chest, and event counters, plus :SetOnSpawnDelay[ms] / :ResetOnSpawnDelay for this session. Echoing the object prints a one-line summary (live count, chest id, spawns, despawns).
+
+All of it: [ISXOgreEQ2.Spawn](Spawn.md)
+
+**Returns:** object: spawn tracking status (type ogreeq2spawn)
+
+```text
+echo ${ISXOgreEQ2.Spawn}
+```
+
+### `TagTimers`
+
+`${ISXOgreEQ2.TagTimers}`
+
+The Tag Timers window, which lists every Embargo and Allow tag on this character. :Open and :Close show and hide it; echoing the object prints ISXOgreEQ2.TagTimers.
+
+All of it: [ISXOgreEQ2.TagTimers](TagTimers.md)
+
+**Returns:** object: the Tag Timers window (type ogreeq2tagtimers); methods only
+
+```text
+echo ${ISXOgreEQ2.TagTimers}
+```
+
+### `Targeting`
+
+`${ISXOgreEQ2.Targeting}`
+
+The assist and auto-target engine that decides who you attack: .AssistId, .Enabled and .InControl read its decision, :Tick evaluates it and queues a retarget for the next pulse, and :LoadList / :ClearList pick a saved auto-target list. Echoing the object prints ISXOgreEQ2.Targeting.
+
+All of it: [ISXOgreEQ2.Targeting](Targeting.md)
+
+**Returns:** object: the assist / auto-target engine (type ogreeq2targeting)
+
+```text
+echo ${ISXOgreEQ2.Targeting}
+```
+
+### `TaskRunner`
+
+`${ISXOgreEQ2.TaskRunner}`
+
+The TaskRunner sub-object behind ogre taskrunner: logs characters in one at a time, does the chores that are due, and logs out. Its methods are :Open, :Close, :End, :Status, :Run, :Lists, :Start, :Stop, :Reload, :Plan, :Now, :Clear and the Lists window's :UI, and it has no members.
+
+All of it: [ISXOgreEQ2.TaskRunner](TaskRunner.md)
+
+**Returns:** object: the TaskRunner sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.TaskRunner.
+
+```text
+echo ${ISXOgreEQ2.TaskRunner}
+```
+
+### `Tour`
+
+`${ISXOgreEQ2.Tour}`
+
+The first-run window tour that teaches resizing a window, its title-bar menu and Save Position. :Open / :Close show and hide it, and :Done / :Skip mark it seen; echoing the object prints ISXOgreEQ2.Tour.
+
+All of it: [ISXOgreEQ2.Tour](Tour.md)
+
+**Returns:** object: the first-run window tour (type ogreeq2tour); methods only
+
+```text
+echo ${ISXOgreEQ2.Tour}
+```
+
+### `Travel`
+
+`${ISXOgreEQ2.Travel}`
+
+The Travel sub-object behind ogre travel: the Travel Helper window, which lists a fast-travel, spire, druid-ring or bell map's destinations and sends the group to one. Its methods are :Open, :End, :Help and the window's own :UI channel, and it has no members.
+
+All of it: [ISXOgreEQ2.Travel](Travel.md)
+
+**Returns:** object: the Travel sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Travel.
+
+```text
+echo ${ISXOgreEQ2.Travel}
+```
+
+### `TravelMesh`
+
+`${ISXOgreEQ2.TravelMesh}`
+
+Zone-to-zone travel routing over the game's travel networks such as bells, spires and druid rings: :Go[&lt;destination>] starts a route, :GoGroup[...] sends the group, :Stop ends it, and .TMActive / .TMState / .TMRoute follow it. Echoing the object prints "idle" with the last reason when no route is running, otherwise the route status.
+
+All of it: [ISXOgreEQ2.TravelMesh](TravelMesh.md)
+
+**Returns:** object: the zone-to-zone travel router (type ogreeq2travelmesh)
+
+```text
+echo ${ISXOgreEQ2.TravelMesh}
+```
+
+### `Version`
+
+`${ISXOgreEQ2.Version}`
+
+The extension's build date as an 8-digit yyyymmdd string, stamped when the extension was compiled. Echoing ${ISXOgreEQ2} on its own prints "ISXOgreEQ2" followed by the same value.
+
+**Returns:** string: the build date as yyyymmdd, such as 20261103
+
+```text
+echo ${ISXOgreEQ2.Version}
+```
+
+### `Watcher`
+
+`${ISXOgreEQ2.Watcher}`
+
+The Watcher sub-object behind ogre find, ogre trackshiny and ogre watcher: :Find[words...] watches for actors by name and :TrackShiny[words...] for harvestables of one colour, each announcing and dropping a waypoint when one turns up. :End turns both watches off and closes the Watcher window, and it has no members.
+
+All of it: [ISXOgreEQ2.Watcher](Watcher.md)
+
+**Returns:** object: the Watcher sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.Watcher.
+
+```text
+echo ${ISXOgreEQ2.Watcher}
+```
+
+### `WindowReactions`
+
+`${ISXOgreEQ2.WindowReactions}`
+
+The WindowReactions sub-object: a diagnostic over what the bot does when a loot, choice or quest window comes up. Its one method is :Status, and it has no members.
+
+All of it: [ISXOgreEQ2.WindowReactions](WindowReactions.md)
+
+**Returns:** object: the WindowReactions sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.WindowReactions.
+
+```text
+echo ${ISXOgreEQ2.WindowReactions}
+```
+
+### `ZoneReset`
+
+`${ISXOgreEQ2.ZoneReset}`
+
+The ZoneReset sub-object behind ogre zone: the zone-reuse resetter, which reads the game's Zone Reuse window and resets zone timers. Its methods are :Open, :End, :Help, :List, :Dump, :Force, :Add, :AddFilter, :Queue, :Clear, :Reset, :Status, :Flags and the panel's :UI, and it has no members.
+
+All of it: [ISXOgreEQ2.ZoneReset](ZoneReset.md)
+
+**Returns:** object: the ZoneReset sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.ZoneReset.
+
+```text
+echo ${ISXOgreEQ2.ZoneReset}
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/AbilityDetails.md
+
+# ISXOgreEQ2.AbilityDetails
+
+## Methods
+
+### `Close`
+
+`ISXOgreEQ2.AbilityDetails:Close`
+
+Closes the Ability Details window (the same as `ogre end abilitydetails`) and drops any clicks it had not acted on yet. The window is opened with OgreBotAPI.Abilities:AbilityDetails.
+
+```text
+ISXOgreEQ2.AbilityDetails:Close
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/AbilityEfficiency.md
+
+# ISXOgreEQ2.AbilityEfficiency
+
+## Methods
+
+### `Close`
+
+`ISXOgreEQ2.AbilityEfficiency:Close`
+
+Closes the Ability Efficiency window. This is what `ogre end ae` and the window's X do; nothing else is running to stop.
+
+```text
+ISXOgreEQ2.AbilityEfficiency:Close
+```
+
+### `Run`
+
+`ISXOgreEQ2.AbilityEfficiency:Run[-nogui,-targets,n,-list]`
+
+Scores every ability in your loaded ability export as the damage in its description divided by cast plus recovery time (recast is not counted), and with no argument opens the Ability Efficiency window, one column per number of targets (the same as `ogre ae`). With no export loaded it says to run `ogre export`, -h or help prints the usage, and any other word is refused.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `-nogui` | switch |  | write the report file instead of opening the window, best first, to Scripts/OgreSave/EQ2/OgreBot/AbilityEfficiency/&lt;name>_&lt;subclass>_&lt;server>_AbilityEfficiency.txt, and print the top 20 (classic OgreBot's `ae`) |
+| `-targets` | switch |  | followed by n: the window opens with n target columns; with -nogui the file gets one column per number of targets, best first at n |
+| `n` | int | `4 in the window (or its saved choice); none in the file` | the number of targets after -targets, 1 to 20 |
+| `-list` | switch |  | the list layout: one line per ability and number of targets, best first (an AE repeats once per count); the window opens in it, and with -nogui the file is written in it |
+
+```text
+ISXOgreEQ2.AbilityEfficiency:Run[-nogui,-targets,6,-list]
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/AbilityUpgrades.md
+
+# ISXOgreEQ2.AbilityUpgrades
+
+## Methods
+
+### `Run`
+
+`ISXOgreEQ2.AbilityUpgrades:Run[minLevel]`
+
+With a container window open it reads that one and leaves it open; otherwise it opens each Scroll Depot within 30 units in turn, reads it and closes it, and either way reports which spell scrolls upgrade an ability you already know, both in your console and to your other sessions through the Ogre console with your name in front (the same as `ogre oau`). It is queued, scribes or uses nothing, and is refused with a console line when you are not in the world, no ability export is loaded, a scan is already running or the level is not a whole number from 1 to 1000.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `minLevel` | int | `121` | ignore scrolls below this level (1 to 1000); -h prints the usage instead |
+
+```text
+ISXOgreEQ2.AbilityUpgrades:Run[125]
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Analysis.md
+
+# ISXOgreEQ2.Analysis
+
+## Methods
+
+### `Close`
+
+`ISXOgreEQ2.Analysis:Close`
+
+Closes the window and leaves everything running. :End stops it too.
+
+```text
+ISXOgreEQ2.Analysis:Close
+```
+
+### `Demo`
+
+`ISXOgreEQ2.Analysis:Demo`
+
+Fills the window with sample data and opens it, for looking at the layout. Nothing is saved.
+
+```text
+ISXOgreEQ2.Analysis:Demo
+```
+
+### `End`
+
+`ISXOgreEQ2.Analysis:End`
+
+Turns the monitor and the taps off, drops a scan in progress, a + Cursor countdown and the spawn watch, and closes the window, the same as `ogre end analysis` and the window's X. What was recorded stays.
+
+```text
+ISXOgreEQ2.Analysis:End
+```
+
+### `Export`
+
+`ISXOgreEQ2.Analysis:Export[name]`
+
+Saves the monitored actors and scan results to a file and says where.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | The file name. Optional: with none it is session_ and the date and time. |
+
+```text
+ISXOgreEQ2.Analysis:Export["My Run"]
+```
+
+### `Import`
+
+`ISXOgreEQ2.Analysis:Import[name]`
+
+Loads a saved session, replacing what is in memory and stopping live monitoring. With no name, or one that cannot be read, it prints one warning and changes nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | A session name from :Sessions, or a path; required. |
+
+```text
+ISXOgreEQ2.Analysis:Import["My Run"]
+```
+
+### `Monitor`
+
+`ISXOgreEQ2.Analysis:Monitor[word,actor]`
+
+The monitor: starts or stops sampling, empties or prints the list, or adds or removes an actor. With no word, or another word, it prints one warning listing the words.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `word` | string |  | on and off start and stop sampling, clear empties the list, list prints it, add and remove take an actor; required. |
+| `actor` | string |  | For add and remove: an actor id, or target or cursor for the actor you have targeted or are pointing at. |
+
+```text
+ISXOgreEQ2.Analysis:Monitor[add,target]
+```
+
+### `Open`
+
+`ISXOgreEQ2.Analysis:Open`
+
+Opens the Analysis window, the same as bare `ogre analysis`.
+
+```text
+ISXOgreEQ2.Analysis:Open
+```
+
+### `Rate`
+
+`ISXOgreEQ2.Analysis:Rate[ms]`
+
+Sets how often monitored actors are sampled. A value outside 100 to 10000, or none, prints one warning and changes nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `ms` | int |  | Milliseconds between samples, 100 to 10000; the default is 250; required. |
+
+```text
+ISXOgreEQ2.Analysis:Rate[500]
+```
+
+### `Scan`
+
+`ISXOgreEQ2.Analysis:Scan[terms]`
+
+Snapshots the actors that match, reusing the window's terms if you give none; with none there either it scans the whole zone. It refuses to start while a scan runs or out of the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `terms` | string |  | Terms like Level>120: a member, then =, &lt; or >, then a value, one argument each; a term that does not read that way prints a warning and is skipped. Optional. |
+
+```text
+ISXOgreEQ2.Analysis:Scan["Level>120"]
+```
+
+### `Sessions`
+
+`ISXOgreEQ2.Analysis:Sessions`
+
+Prints the names of the saved sessions to the console.
+
+```text
+ISXOgreEQ2.Analysis:Sessions
+```
+
+### `Status`
+
+`ISXOgreEQ2.Analysis:Status`
+
+Prints the monitor, taps, scan and sample counters to the console, with the last error if there is one.
+
+```text
+ISXOgreEQ2.Analysis:Status
+```
+
+### `Taps`
+
+`ISXOgreEQ2.Analysis:Taps[state]`
+
+Turns the passive event logs on or off and prints the status.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `state` | string |  | on or off. Optional: anything but off, or nothing, turns it on. |
+
+```text
+ISXOgreEQ2.Analysis:Taps[on]
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/AntiAfk.md
+
+# ISXOgreEQ2.AntiAfk
+
+## Methods
+
+### `Help`
+
+`ISXOgreEQ2.AntiAfk:Help`
+
+Prints the `ogre afk` usage lines to the console. It changes nothing.
+
+```text
+ISXOgreEQ2.AntiAfk:Help
+```
+
+### `Invites`
+
+`ISXOgreEQ2.AntiAfk:Invites[state]`
+
+Turns automatic acceptance of group invites on or off: an invite is accepted from any name on your characters list (every account, auth-only names included), a switch separate from the keepalive that starts off at every load. A missing value is refused with a warning and nothing changes.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `state` | string |  | on, 1 or TRUE to accept; off, 0 or FALSE to stop |
+
+```text
+ISXOgreEQ2.AntiAfk:Invites[on]
+```
+
+### `Off`
+
+`ISXOgreEQ2.AntiAfk:Off`
+
+Stops the keepalive /who and prints "anti-AFK keepalive OFF" to the console (the same as `ogre end afk`). The group-invite switch set by AntiAfk:Invites is left as it is.
+
+```text
+ISXOgreEQ2.AntiAfk:Off
+```
+
+### `On`
+
+`ISXOgreEQ2.AntiAfk:On[silent]`
+
+Starts the keepalive, which sends `/who all <your name>` to the game right away and then again after a random 10 to 15 minutes, only while you are in the world, until AntiAfk:Off or the extension unloads. Calling it while it is already on changes only the verbosity, and any other value is refused with an error and the usage.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `silent` | string |  | 1 or TRUE for silent; 0 or FALSE to also print "Ogre Anti AFK" to the console each time; leave out to keep the current setting (silent until changed) |
+
+```text
+ISXOgreEQ2.AntiAfk:On[1]
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Auth.md
+
+# ISXOgreEQ2.Auth
+
+## Members
+
+### `AccessLevel`
+
+`${ISXOgreEQ2.Auth.AccessLevel}`
+
+The access level text the Ogre login reported for this account. If the login did not send one, it reads a fixed default value.
+
+**Returns:** string: the account's access level as text; a fixed default value when the login did not send one.
+
+```text
+echo ${ISXOgreEQ2.Auth.AccessLevel}
+```
+
+### `AccessLevelNum`
+
+`${ISXOgreEQ2.Auth.AccessLevelNum}`
+
+The account's access level as a number, as the Ogre login reported it. It reads -1 when the login sent no number.
+
+**Returns:** int: the account's access level number; -1 when the login sent no number.
+
+```text
+echo ${ISXOgreEQ2.Auth.AccessLevelNum}
+```
+
+### `Authorized`
+
+`${ISXOgreEQ2.Auth.Authorized}`
+
+Whether this session's Ogre login was accepted. In normal use it reads TRUE, because the extension does not stay loaded without an accepted login.
+
+**Returns:** bool: TRUE when this session's Ogre login was accepted; FALSE otherwise.
+
+```text
+echo ${ISXOgreEQ2.Auth.Authorized}
+```
+
+### `RelayGroup`
+
+`${ISXOgreEQ2.Auth.RelayGroup}`
+
+The relay group this session sends its relays to right now - ogre_everquest2 unless the Relay Groups tab sets another. It is the same value the bot's own relays use, so it follows a change on that tab at once.
+
+**Returns:** string: the current relay group name.
+
+```text
+echo ${ISXOgreEQ2.Auth.RelayGroup}
+```
+
+### `Username`
+
+`${ISXOgreEQ2.Auth.Username}`
+
+The Ogre account username this session logged in with. Empty when the login sent no username.
+
+**Returns:** string: the Ogre account username; empty when none was sent.
+
+```text
+echo ${ISXOgreEQ2.Auth.Username}
+```
+
+## Methods
+
+### `Spew`
+
+`ISXOgreEQ2.Auth:Spew`
+
+Prints one line to the console with this session's Ogre username, whether its login was accepted, its access level text and number, and the relay group it sends to.
+
+```text
+ISXOgreEQ2.Auth:Spew
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/AutoLogin.md
+
+# ISXOgreEQ2.AutoLogin
+
+## Methods
+
+### `Close`
+
+`ISXOgreEQ2.AutoLogin:Close`
+
+Closes the Auto-Login window if it is open. Nothing is saved or changed.
+
+```text
+ISXOgreEQ2.AutoLogin:Close
+```
+
+### `Open`
+
+`ISXOgreEQ2.AutoLogin:Open`
+
+Opens the in-game Auto-Login window, where you build auto-login profiles (which characters to log in from your saved logins) and start them. Does nothing if the window is already open, and prints a console error if the window's own files are missing.
+
+```text
+ISXOgreEQ2.AutoLogin:Open
+```
+
+### `Refresh`
+
+`ISXOgreEQ2.AutoLogin:Refresh`
+
+Re-reads the saved auto-login profiles and repaints the profile list in the Auto-Login window when the list has changed.
+
+```text
+ISXOgreEQ2.AutoLogin:Refresh
+```
+
+### `Toggle`
+
+`ISXOgreEQ2.AutoLogin:Toggle`
+
+Opens the Auto-Login window when it is closed and closes it when it is open.
+
+```text
+ISXOgreEQ2.AutoLogin:Toggle
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/BgRender.md
+
+# ISXOgreEQ2.BgRender
+
+## Members
+
+### `Enabled`
+
+`${ISXOgreEQ2.BgRender.Enabled}`
+
+Whether background render skipping is turned on (ogre bgrender on). On does not mean it is skipping right now - see Skipping.
+
+**Returns:** bool: TRUE after :On, FALSE after :Off and when the extension loads.
+
+```text
+echo ${ISXOgreEQ2.BgRender.Enabled}
+```
+
+### `Held`
+
+`${ISXOgreEQ2.BgRender.Held[name]}`
+
+Whether a hold stops BgRender from skipping draws. With no name it asks whether any hold is in place; with a name, whether that one is.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string | `""` | the hold to ask about; leave it out to ask whether any hold is in place |
+
+**Returns:** bool: TRUE when that hold (or any hold) is in place.
+
+```text
+echo ${ISXOgreEQ2.BgRender.Held[Crafting]}
+```
+
+### `Holds`
+
+`${ISXOgreEQ2.BgRender.Holds}`
+
+How many holds are in place. BgRender skips draws only while this is 0.
+
+**Returns:** int: the number of distinct holds.
+
+```text
+echo ${ISXOgreEQ2.BgRender.Holds}
+```
+
+### `Skipping`
+
+`${ISXOgreEQ2.BgRender.Skipping}`
+
+Whether BgRender is skipping draws at this moment: it is on, nothing holds it, your character is settled in the world, and this client is in the background (or Force is on).
+
+**Returns:** bool: TRUE while draws are being skipped; FALSE while every frame is drawn.
+
+```text
+echo ${ISXOgreEQ2.BgRender.Skipping}
+```
+
+## Methods
+
+### `Clear`
+
+`ISXOgreEQ2.BgRender:Clear`
+
+Removes every hold, whoever added it.
+
+```text
+ISXOgreEQ2.BgRender:Clear
+```
+
+### `Draw`
+
+`ISXOgreEQ2.BgRender:Draw[ms]`
+
+Sets how often a background client still draws one frame, so its window or thumbnail keeps updating. Values are held between 0 and 60000.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `ms` | int | `1000` | milliseconds between background draws; 0 never draws while in the background |
+
+```text
+ISXOgreEQ2.BgRender:Draw[1000]
+```
+
+### `Force`
+
+`ISXOgreEQ2.BgRender:Force[onoff]`
+
+Treats this client as a background one even while it is the foreground window, so you can watch the effect on the window in front of you. For testing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `onoff` | string | `off` | on or off (also TRUE / FALSE or 1 / 0) |
+
+```text
+ISXOgreEQ2.BgRender:Force[on]
+```
+
+### `Hold`
+
+`ISXOgreEQ2.BgRender:Hold[name]`
+
+Adds a named hold: while any hold is in place every frame is drawn, as if BgRender were off. Use it around anything that needs the screen drawn and release the same name after; holding a name twice is one hold.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | your hold's name - any text; each caller releases only its own name |
+
+```text
+ISXOgreEQ2.BgRender:Hold[Crafting]
+```
+
+### `Hz`
+
+`ISXOgreEQ2.BgRender:Hz[n]`
+
+Sets the most loops per second a background client runs while it is skipping draws, so a loop with no draw cannot spin a core. The bot runs once per loop, so a low value also slows the bot.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int | `100` | loops per second, held between 0 and 1000; 0 is no cap |
+
+```text
+ISXOgreEQ2.BgRender:Hz[100]
+```
+
+### `Off`
+
+`ISXOgreEQ2.BgRender:Off`
+
+Turns background render skipping off (`ogre end bgrender`): every frame is drawn again. The hook stays installed but does nothing until :On.
+
+```text
+ISXOgreEQ2.BgRender:Off
+```
+
+### `On`
+
+`ISXOgreEQ2.BgRender:On`
+
+Turns background render skipping on and prints the status; while this client is the foreground window every frame is still drawn. The first time, it finds and hooks the game's draw function, and if that fails (for example after a game patch) it says why and stays off.
+
+```text
+ISXOgreEQ2.BgRender:On
+```
+
+### `Release`
+
+`ISXOgreEQ2.BgRender:Release[name]`
+
+Removes the named hold; when no hold is left, BgRender may skip draws again. Releasing a name that is not held does nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | the hold to remove |
+
+```text
+ISXOgreEQ2.BgRender:Release[Crafting]
+```
+
+### `Status`
+
+`ISXOgreEQ2.BgRender:Status`
+
+Prints BgRender's state (`ogre bgrender`): on or off, the draw interval and loop cap, whether the draw hook is installed, whether it is skipping now and if not why (off, held, world not settled, foreground), the holds, and the last second's loop, draw and skip counts.
+
+```text
+ISXOgreEQ2.BgRender:Status
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Chat.md
+
+# ISXOgreEQ2.Chat
+
+## Members
+
+### `Hits`
+
+`${ISXOgreEQ2.Chat.Hits}`
+
+Total times a filtered chat listener matched a line and ran, since the extension loaded. Listeners that receive every line are not counted here.
+
+**Returns:** int64: filtered-listener matches since the extension loaded
+
+```text
+echo ${ISXOgreEQ2.Chat.Hits}
+```
+
+### `Lines`
+
+`${ISXOgreEQ2.Chat.Lines}`
+
+Total lines handed to the extension's chat listeners since it loaded: every chat-channel line, game text line and announcement, injected lines included. A read-only counter that only goes up.
+
+**Returns:** int64: lines passed to the chat listeners since the extension loaded
+
+```text
+echo ${ISXOgreEQ2.Chat.Lines}
+```
+
+### `Matchers`
+
+`${ISXOgreEQ2.Chat.Matchers}`
+
+How many registered chat listeners are filtered - they run only when a line matches their pattern.
+
+**Returns:** int: current filtered listener count
+
+```text
+echo ${ISXOgreEQ2.Chat.Matchers}
+```
+
+### `RawSubs`
+
+`${ISXOgreEQ2.Chat.RawSubs}`
+
+How many registered chat listeners receive every line and do their own parsing.
+
+**Returns:** int: current every-line listener count
+
+```text
+echo ${ISXOgreEQ2.Chat.RawSubs}
+```
+
+### `SeenAnnounce`
+
+`${ISXOgreEQ2.Chat.SeenAnnounce}`
+
+Announcements received since the extension loaded (EQ2's announcement event).
+
+**Returns:** int64: announcements received since the extension loaded
+
+```text
+echo ${ISXOgreEQ2.Chat.SeenAnnounce}
+```
+
+### `SeenChat`
+
+`${ISXOgreEQ2.Chat.SeenChat}`
+
+Chat-channel lines received since the extension loaded (EQ2's incoming chat text event). Lines injected through OgreBotAPI.Comms:InjectChat are counted here too, once processed on the next pulse.
+
+**Returns:** int64: chat-channel lines received since the extension loaded
+
+```text
+echo ${ISXOgreEQ2.Chat.SeenChat}
+```
+
+### `SeenText`
+
+`${ISXOgreEQ2.Chat.SeenText}`
+
+Game text lines received since the extension loaded (EQ2's incoming text event: system messages, combat text and other text the game prints).
+
+**Returns:** int64: game text lines received since the extension loaded
+
+```text
+echo ${ISXOgreEQ2.Chat.SeenText}
+```
+
+### `Subscribers`
+
+`${ISXOgreEQ2.Chat.Subscribers}`
+
+How many chat listeners are registered inside the extension right now: the every-line listeners plus the filtered ones (RawSubs + Matchers).
+
+**Returns:** int: current listener count, RawSubs plus Matchers
+
+```text
+echo ${ISXOgreEQ2.Chat.Subscribers}
+```
+
+### `TellReceived`
+
+`${ISXOgreEQ2.Chat.TellReceived}`
+
+Tells addressed to you since the extension loaded. Each one also fires the OgreEvent_InGameTell event.
+
+**Returns:** int64: tells received since the extension loaded
+
+```text
+echo ${ISXOgreEQ2.Chat.TellReceived}
+```
+
+### `TellSent`
+
+`${ISXOgreEQ2.Chat.TellSent}`
+
+Tells you sent since the extension loaded. Each one also fires the OgreEvent_InGameTellSent event.
+
+**Returns:** int64: tells sent since the extension loaded
+
+```text
+echo ${ISXOgreEQ2.Chat.TellSent}
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/ChatCmd.md
+
+# ISXOgreEQ2.ChatCmd
+
+## Methods
+
+### `Debug`
+
+`ISXOgreEQ2.ChatCmd:Debug[state]`
+
+Turns the router's debug lines on or off. Anything but on, true or 1, or nothing, turns them off.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `state` | string |  | on, true or 1 turns it on. Optional: off when left out. |
+
+```text
+ISXOgreEQ2.ChatCmd:Debug[on]
+```
+
+### `Off`
+
+`ISXOgreEQ2.ChatCmd:Off`
+
+Turns chat commands off. The Broadcast guild talk box keeps working.
+
+```text
+ISXOgreEQ2.ChatCmd:Off
+```
+
+### `On`
+
+`ISXOgreEQ2.ChatCmd:On`
+
+Turns chat commands on: commands from your authorized characters are run.
+
+```text
+ISXOgreEQ2.ChatCmd:On
+```
+
+### `ReloadAuth`
+
+`ISXOgreEQ2.ChatCmd:ReloadAuth`
+
+Rebuilds the set of authorized characters from the accounts store and says how many names it holds.
+
+```text
+ISXOgreEQ2.ChatCmd:ReloadAuth
+```
+
+### `Status`
+
+`ISXOgreEQ2.ChatCmd:Status`
+
+Prints the router's state to the console: on or off, debug, the authorized names, and lines seen, dispatched and rejected.
+
+```text
+ISXOgreEQ2.ChatCmd:Status
+```
+
+### `Test`
+
+`ISXOgreEQ2.ChatCmd:Test[chattype,speaker,message]`
+
+A dry run: prints what would happen to a made-up chat line right now and runs nothing. With chat commands off it shows them off; with no chat type or speaker it prints one warning.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `chattype` | int |  | The chat type number. |
+| `speaker` | string |  | Who said it. |
+| `message` | string |  | What was said; every further argument joins it. Optional. |
+
+```text
+ISXOgreEQ2.ChatCmd:Test[16,Bob,"mount up"]
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Class.md
+
+# ISXOgreEQ2.Class
+
+## Members
+
+### `Archetype`
+
+`${ISXOgreEQ2.Class.Archetype}`
+
+The local character's archetype in lowercase: fighter, priest, mage or scout. It is read from the game the first time it is asked for once in world and refreshed on every zone load; it is empty before any character has been read, and a ChangeValue override does not change it (only Is does).
+
+**Returns:** string: fighter, priest, mage or scout; empty when no character has been read yet or the game's value is not recognised
+
+```text
+echo ${ISXOgreEQ2.Class.Archetype}
+```
+
+### `AscensionClass`
+
+`${ISXOgreEQ2.Class.AscensionClass}`
+
+The local character's ascension class: Thaumaturgist, Elementalist, Etherealist or Geomancer, in that capitalisation. Empty when the character has no ascension class or none of those names is found in the game's ascension label.
+
+**Returns:** string: Thaumaturgist, Elementalist, Etherealist or Geomancer; empty when none is found
+
+```text
+echo ${ISXOgreEQ2.Class.AscensionClass}
+```
+
+### `ClassTier`
+
+`${ISXOgreEQ2.Class.ClassTier}`
+
+The local character's class grouping, the level between archetype and subclass, in lowercase: warrior, crusader, brawler, cleric, druid, shaman, shaper, sorcerer, enchanter, summoner, bard, rogue, predator or animalist. Empty before any character has been read.
+
+**Returns:** string: the lowercase class grouping; empty when no character has been read yet or the game's value is not recognised
+
+```text
+echo ${ISXOgreEQ2.Class.ClassTier}
+```
+
+### `HasEpic2`
+
+`${ISXOgreEQ2.Class.HasEpic2}`
+
+TRUE for a ranger who owns the ranger epic 2.0 ability, FALSE otherwise. The buff is hidden and kept up, so owning it is taken to mean it is on.
+
+**Returns:** bool: TRUE when the character is a ranger who owns the epic 2.0 ability; FALSE otherwise
+
+```text
+echo ${ISXOgreEQ2.Class.HasEpic2}
+```
+
+### `Is`
+
+`${ISXOgreEQ2.Class.Is[name]}`
+
+TRUE when name matches the local character's archetype, class grouping or class, case-insensitive, with an optional leading Is ignored, so Is[Scout], Is[predator] and Is[IsRanger] all answer TRUE for a ranger. A value forced with ChangeValue for that name wins over the real class, and no argument returns FALSE.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | An archetype, class grouping or class name, optionally prefixed with Is (fighter, crusader, paladin, IsPaladin) |
+
+**Returns:** bool: TRUE when the name matches the character (or a ChangeValue override for it is TRUE); FALSE otherwise or when no name is given
+
+```text
+echo ${ISXOgreEQ2.Class.Is[templar]}
+```
+
+### `OnBGServer`
+
+`${ISXOgreEQ2.Class.OnBGServer}`
+
+TRUE when the current server is the Battlegrounds server. The server name match is case-insensitive.
+
+**Returns:** bool: TRUE on Battlegrounds; FALSE on any other server or before the server has been read
+
+```text
+echo ${ISXOgreEQ2.Class.OnBGServer}
+```
+
+### `OnKaladimServer`
+
+`${ISXOgreEQ2.Class.OnKaladimServer}`
+
+TRUE when the current server is Kaladim. Kaladim also counts as TLE, so OnTLEServer is TRUE there too.
+
+**Returns:** bool: TRUE on Kaladim; FALSE on any other server or before the server has been read
+
+```text
+echo ${ISXOgreEQ2.Class.OnKaladimServer}
+```
+
+### `OnTLEServer`
+
+`${ISXOgreEQ2.Class.OnTLEServer}`
+
+TRUE when the current server is a Time Locked Expansion server: Kaladim, Varsoon, Fallen Gate, Stormhold, Deathtoll, Zarrakon or Wuoshi. The server is read with the class identity (first read and every zone load) and again by UpdateServer.
+
+**Returns:** bool: TRUE on one of the listed TLE servers; FALSE on any other server or before the server has been read
+
+```text
+echo ${ISXOgreEQ2.Class.OnTLEServer}
+```
+
+### `OnVarsoonServer`
+
+`${ISXOgreEQ2.Class.OnVarsoonServer}`
+
+TRUE when the current server is Varsoon. Varsoon also counts as TLE, so OnTLEServer is TRUE there too.
+
+**Returns:** bool: TRUE on Varsoon; FALSE on any other server or before the server has been read
+
+```text
+echo ${ISXOgreEQ2.Class.OnVarsoonServer}
+```
+
+### `Ruleset`
+
+`${ISXOgreEQ2.Class.Ruleset}`
+
+The current server's ruleset as one word: Battlegrounds, TLE or Live. Any server not on the TLE or Battlegrounds list answers Live, including before the server has been read.
+
+**Returns:** string: Battlegrounds, TLE or Live
+
+```text
+echo ${ISXOgreEQ2.Class.Ruleset}
+```
+
+### `Subclass`
+
+`${ISXOgreEQ2.Class.Subclass}`
+
+The local character's final class in lowercase, such as templar, ranger or shadowknight (one of the 26 classes). Empty before any character has been read.
+
+**Returns:** string: the lowercase class name; empty when no character has been read yet or the game's value is not recognised
+
+```text
+echo ${ISXOgreEQ2.Class.Subclass}
+```
+
+### `WaterBreathingAbility`
+
+`${ISXOgreEQ2.Class.WaterBreathingAbility}`
+
+The name of the group water-breathing ability the bot uses for the local character's class: Water Spirit for a mystic, Abominus for a defiler. Every other class, channeler included, answers empty.
+
+**Returns:** string: Water Spirit, Abominus, or empty for every other class
+
+```text
+echo ${ISXOgreEQ2.Class.WaterBreathingAbility}
+```
+
+## Methods
+
+### `ChangeValue`
+
+`ISXOgreEQ2.Class:ChangeValue[member,value]`
+
+Forces Is[member] to answer value for the local character, so ChangeValue[IsFighter,TRUE] makes a non-fighter run fighter logic, and auto removes the override so it reads what the game says again; it lasts across zones until set again or a different character is read. A missing argument, a member that is not an archetype, class or subclass, or a value that is not TRUE, FALSE or auto prints one line and stores nothing, the same line as OgreBotAPI.Roster:SetClassValue.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `member` | string |  | The class name to force, with or without a leading Is (IsFighter, fighter, IsTemplar): an archetype, class or subclass |
+| `value` | string |  | TRUE or FALSE (also 1/0, yes/no, on/off) to force it, or auto to remove the override |
+
+```text
+ISXOgreEQ2.Class:ChangeValue[IsFighter,TRUE]
+```
+
+### `Update`
+
+`ISXOgreEQ2.Class:Update`
+
+Re-reads the local character's name, class, ascension class and server from the game right away; out of world the read is held and happens on the first Class read once in world. ChangeValue overrides survive for the same character but are dropped when a different character is read, and a console line says so whenever the identity changes.
+
+```text
+ISXOgreEQ2.Class:Update
+```
+
+### `UpdateServer`
+
+`ISXOgreEQ2.Class:UpdateServer`
+
+Re-reads the server name now and resets OnTLEServer, OnKaladimServer, OnVarsoonServer, OnBGServer and Ruleset from it. Class values are not touched.
+
+```text
+ISXOgreEQ2.Class:UpdateServer
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Codex.md
+
+# ISXOgreEQ2.Codex
+
+## Methods
+
+### `End`
+
+`ISXOgreEQ2.Codex:End`
+
+Stops a running Codex inspect pass: drops the names still waiting, closes the inspect window and prints how many were not inspected - the same as ogre end codexinspect. Players already uploaded keep their cooldown; with no pass running it does nothing.
+
+```text
+ISXOgreEQ2.Codex:End
+```
+
+### `Inspect`
+
+`ISXOgreEQ2.Codex:Inspect[names,setting]`
+
+Queues the named players to be inspected one at a time, 3 s apart, each one an inspect request to the game server (a server request), and each uploaded to Codex as an active raid member - the same as ogre codexinspect. A name inspected in the last 5 minutes (by default) is skipped, reset clears the active raid roster on Codex, status (or ?) or no argument prints the status line, and the console says how many were queued.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `names` | string |  | a comma-separated list of player names, or reset, or status / ? |
+| `setting` | string | `""` | optional; leave it out |
+
+```text
+ISXOgreEQ2.Codex:Inspect[status]
+```
+
+### `Toon`
+
+`ISXOgreEQ2.Codex:Toon[word]`
+
+Inspects your own character and uploads its snapshot to Codex - the same as ogre codextoon: it sends the game an inspect request for you (a server request), then uploads over the web and prints the result when the upload answers. With status (or ?) it only prints the Codex status line, and it refuses with a message when Codex is not set up, you are not in the world, or an upload is already running.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `word` | string | `""` | status or ? prints the Codex status line instead of uploading; leave it out to upload |
+
+```text
+ISXOgreEQ2.Codex:Toon[status]
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Collection.md
+
+# ISXOgreEQ2.Collection
+
+## Members
+
+### `Running`
+
+`${ISXOgreEQ2.Collection.Running}`
+
+TRUE while an `ogre cm` collection run is in progress, from the depot or from your bags. Starting another while one runs is refused with a busy warning.
+
+**Returns:** bool: TRUE while a collection run is going; FALSE when idle.
+
+```text
+echo ${ISXOgreEQ2.Collection.Running}
+```
+
+### `Status`
+
+`${ISXOgreEQ2.Collection.Status}`
+
+Progress of the running collection run, or "idle". It is the same text `${ISXOgreEQ2.Collection}` returns.
+
+**Returns:** string: "idle", "cm (done/total, n added)" for a depot run or "cm -inventory (done/total, n added)" for a bag scan.
+
+```text
+echo ${ISXOgreEQ2.Collection.Status}
+```
+
+## Methods
+
+### `Run`
+
+`ISXOgreEQ2.Collection:Run[flags...]`
+
+The engine behind `ogre cm`: opens the collectible depot within 10 m, turns Hide Grey on, then withdraws each listed piece one at a time, examines it and clicks the quest journal's Add button; the final result line goes to OgreConsole prefixed with your name. With -inventory it scans your bags instead and MAKES A SERVER CALL PER ITEM (`.ToItemInfo.IsCollectible` and `.AlreadyCollected`, waiting up to 5 s for each item's info), so it is slow.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `flags...` | string |  | none = the nearest depot whose name contains Collectible Depot, else a Personal Collectible Stash; -small = exactly Collectible Depot; -large = exactly Collectible Depot (Large) (a named depot that is not found refuses the call); -inventory (also 1 or -1) scans your bags instead; unknown words are ignored |
+
+```text
+ISXOgreEQ2.Collection:Run[-large]
+```
+
+### `Stop`
+
+`ISXOgreEQ2.Collection:Stop`
+
+Stops a running collection run, closes the depot window if it is open and prints "cm: stopped.". Does nothing when idle.
+
+```text
+ISXOgreEQ2.Collection:Stop
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Commands.md
+
+# ISXOgreEQ2.Commands
+
+## Methods
+
+### `Close`
+
+`ISXOgreEQ2.Commands:Close`
+
+Closes the Commands window and drops any clicks it had not run yet.
+
+```text
+ISXOgreEQ2.Commands:Close
+```
+
+### `Open`
+
+`ISXOgreEQ2.Commands:Open`
+
+Opens the Commands window, which lists the ogre console commands with their usage and lets you run or end one with a click. If the window cannot open, a warning goes to the console.
+
+```text
+ISXOgreEQ2.Commands:Open
+```
 
 
 ---
@@ -40,2909 +2607,3 @@ ISXOgreEQ2.ContentBuilder:Open[custom,"My_Zone.json"]
 ```
 
 More: [developer/zone-files/builder.md](../../zone-files/builder.md)
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Craft.md
-
-# ISXOgreEQ2.Craft
-
-## Members
-
-### `Crafted`
-
-`${ISXOgreEQ2.Craft.Crafted}`
-
-How many crafts the current queue has made: a writ or loop run crafts queue after queue, and this counts the one crafting now. Once nothing is running it reads the count from the last queue that ran, so a finished run does not drop to 0.
-
-**Returns:** int: crafts made so far in the current queue, or in the last queue once idle; 0 before any run.
-
-```text
-echo ${ISXOgreEQ2.Craft.Crafted}
-```
-
-### `CraftTotal`
-
-`${ISXOgreEQ2.Craft.CraftTotal}`
-
-How many crafts the current queue plans to make: a writ or loop run crafts queue after queue, so this is one queue's total, not the whole run's. Once nothing is running it reads the total of the last queue that ran.
-
-**Returns:** int: the planned craft count of the current queue, or of the last queue once idle; 0 before any run.
-
-```text
-echo ${ISXOgreEQ2.Craft.CraftTotal}
-```
-
-### `Details`
-
-`${ISXOgreEQ2.Craft.Details}`
-
-The whole crafting picture as one JSON string: running, paused, flow, stage, status, crafted, craftTotal, recipe, row, rows, lastError, and short (a list of name / need / have / fuel for what the latest resource count came up short on). recipe is "" and row / rows are 0 when no queue row is being crafted.
-
-**Returns:** string: a JSON object with the fields listed above.
-
-```text
-echo ${ISXOgreEQ2.Craft.Details}
-```
-
-### `Flow`
-
-`${ISXOgreEQ2.Craft.Flow}`
-
-Which crafting run is going: idle, queue, writs, autotinkering, lowlevelleveling or quest. It goes back to idle when the run finishes.
-
-**Returns:** string: "idle", "queue", "writs", "autotinkering", "lowlevelleveling" or "quest".
-
-```text
-echo ${ISXOgreEQ2.Craft.Flow}
-```
-
-### `IsReady`
-
-`${ISXOgreEQ2.Craft.IsReady}`
-
-Whether the crafting engine has started up, which happens on its first pulse after the extension loads. It does not mean the recipe book has been read - see ScanActive and QueueUpdated.
-
-**Returns:** bool: TRUE once the crafting engine has started; FALSE before that.
-
-```text
-echo ${ISXOgreEQ2.Craft.IsReady}
-```
-
-### `LastError`
-
-`${ISXOgreEQ2.Craft.LastError}`
-
-The last refusal or failure the crafting engine reported, the same line the panel shows in red. It is cleared only when a run passes its start checks.
-
-**Returns:** string: the last error or refusal text; "" when there has been none since the last good start.
-
-```text
-echo ${ISXOgreEQ2.Craft.LastError}
-```
-
-### `LastScribedRecipeId`
-
-`${ISXOgreEQ2.Craft.LastScribedRecipeId}`
-
-The recipe id of the recipe you scribed most recently, by this engine or by hand, filled in when the recipe book is read again after the game's "put in recipe book" message, so it lags the name briefly. If that name is not found in the re-read book the id keeps the previous recipe's, so it can disagree with LastScribedRecipeName.
-
-**Returns:** int64: the last scribed recipe's id; 0 when none has been seen since the extension loaded.
-
-```text
-echo ${ISXOgreEQ2.Craft.LastScribedRecipeId}
-```
-
-### `LastScribedRecipeName`
-
-`${ISXOgreEQ2.Craft.LastScribedRecipeName}`
-
-The name of the recipe you scribed most recently, by this engine or by hand, taken from the game's "put in recipe book" message.
-
-**Returns:** string: the last scribed recipe's name; "" when none has been seen since the extension loaded.
-
-```text
-echo ${ISXOgreEQ2.Craft.LastScribedRecipeName}
-```
-
-### `Lite`
-
-`${ISXOgreEQ2.Craft.Lite}`
-
-Whether craft lite is on - the reaction engine that casts the crafting reaction arts during a craft, also for crafts you start by hand. Opening the panel or starting any run turns it on.
-
-**Returns:** bool: TRUE when craft lite (crafting reactions) is on; FALSE when it is off.
-
-```text
-echo ${ISXOgreEQ2.Craft.Lite}
-```
-
-### `MissingResources`
-
-`${ISXOgreEQ2.Craft.MissingResources}`
-
-Whether the latest queue's resource count came up short of something it needs. It stays set after the run ends and resets when the next count starts; Details lists what is short.
-
-**Returns:** bool: TRUE when the latest resource count was short; FALSE before any count and when nothing was short.
-
-```text
-echo ${ISXOgreEQ2.Craft.MissingResources}
-```
-
-### `NavigationDetails`
-
-`${ISXOgreEQ2.Craft.NavigationDetails}`
-
-The most recent navigation request as a JSON string, the same payload OgreCraft_NavigationRequired passes: requestID, action, category, key, displayName, customNamedPoint, precision, zone, characterName, targetFound, and targetID / targetName / targetX / targetY / targetZ / targetDistance when the target was found. It keeps the last request after it is answered and is "" before the first one.
-
-**Returns:** string: the last navigation request's JSON; "" when no request has been made since the extension loaded.
-
-```text
-echo ${ISXOgreEQ2.Craft.NavigationDetails}
-```
-
-### `Paused`
-
-`${ISXOgreEQ2.Craft.Paused}`
-
-Whether the crafting pause is on. A pause turned on with no run going still reads TRUE but holds nothing, and the next start clears it.
-
-**Returns:** bool: TRUE when the crafting pause is on; FALSE otherwise.
-
-```text
-echo ${ISXOgreEQ2.Craft.Paused}
-```
-
-### `QueueUpdated`
-
-`${ISXOgreEQ2.Craft.QueueUpdated}`
-
-Whether every recipe add and queue load you asked for has landed in the setup queue. An add or load asked while the recipe book is still being read waits for the read, and this is FALSE until it lands.
-
-**Returns:** bool: TRUE when no add or queue load is waiting for the recipe book; FALSE while one waits.
-
-```text
-echo ${ISXOgreEQ2.Craft.QueueUpdated}
-```
-
-### `Recipes`
-
-`${ISXOgreEQ2.Craft.Recipes}`
-
-How many recipes the engine has indexed from your recipe book. It is 0 until the book has been read; a read starts when a run starts, when you scribe a recipe or on Scan, and also when the panel opens or craft lite turns on unless Do NOT load recipes on startup is ticked.
-
-**Returns:** int: the number of recipes indexed by the last recipe-book read; 0 before the first read.
-
-```text
-echo ${ISXOgreEQ2.Craft.Recipes}
-```
-
-### `RecipesInQueue`
-
-`${ISXOgreEQ2.Craft.RecipesInQueue}`
-
-How many recipe rows are in the setup queue (the queue Start crafts). It counts rows, not the quantity to craft.
-
-**Returns:** int: the number of rows in the setup queue; 0 when it is empty.
-
-```text
-echo ${ISXOgreEQ2.Craft.RecipesInQueue}
-```
-
-### `Running`
-
-`${ISXOgreEQ2.Craft.Running}`
-
-Whether a crafting run is going: a setup-queue run, writs, auto tinkering, low level leveling or quest crafting. A paused run still counts as running.
-
-**Returns:** bool: TRUE while any crafting run is going (paused or not); FALSE when crafting is idle.
-
-```text
-echo ${ISXOgreEQ2.Craft.Running}
-```
-
-### `ScanActive`
-
-`${ISXOgreEQ2.Craft.ScanActive}`
-
-Whether the engine is reading your recipe book right now. Runs wait for the read to finish before they resolve any recipe.
-
-**Returns:** bool: TRUE while the recipe book is being read; FALSE otherwise.
-
-```text
-echo ${ISXOgreEQ2.Craft.ScanActive}
-```
-
-### `Setting`
-
-`${ISXOgreEQ2.Craft.Setting[id]}`
-
-One crafting panel setting, read by its id, as the raw stored text. An id that has never been saved returns "" (the built-in default is not filled in), and a call with no id returns NULL.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `id` | string |  | The panel setting id, such as slider_craft_writcount or checkbox_craft_useevents. |
-
-**Returns:** string: the stored value of that setting; "" when it is not set.
-
-```text
-echo ${ISXOgreEQ2.Craft.Setting[slider_craft_writcount]}
-```
-
-### `Stage`
-
-`${ISXOgreEQ2.Craft.Stage}`
-
-One word for what crafting is doing right now, such as countingResources, findingStation, walking, crafting, findingWrit, turningIn, buyingBooks or disposing. It reads idle when nothing is running.
-
-**Returns:** string: the current stage word; "idle" when no run is going.
-
-```text
-echo ${ISXOgreEQ2.Craft.Stage}
-```
-
-### `Status`
-
-`${ISXOgreEQ2.Craft.Status}`
-
-The crafting engine's status line, the same text the panel shows, such as "idle", "crafting &lt;recipe>", "scanning recipes", "paused" or "waiting for your navigation script (...)". A refused start does not change it - the reason is in LastError.
-
-**Returns:** string: the current status text; "idle" when nothing is running.
-
-```text
-echo ${ISXOgreEQ2.Craft.Status}
-```
-
-### `WaitingForNavigation`
-
-`${ISXOgreEQ2.Craft.WaitingForNavigation}`
-
-Whether the crafting engine is waiting for your script to move the character, after it fired OgreCraft_NavigationRequired. This happens only with the "use events" setting (checkbox_craft_useevents) on; the wait has no time limit and Stop ends it.
-
-**Returns:** bool: TRUE while a navigation request is waiting for CompleteNavigation or DeferNavigation; FALSE otherwise.
-
-```text
-echo ${ISXOgreEQ2.Craft.WaitingForNavigation}
-```
-
-## Methods
-
-### `AddLastScribedRecipe`
-
-`ISXOgreEQ2.Craft:AddLastScribedRecipe[qty]`
-
-Adds the recipe you last scribed this session (by the bot or by hand) to the craft setup queue, waiting for the recipe book to be read first when needed. With nothing scribed yet it prints a warning and adds nothing; it is the same as OgreBotAPI.Craft:AddLastScribedRecipe.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `qty` | int |  | How many to craft; left out, 0 or less it is 1. |
-
-```text
-ISXOgreEQ2.Craft:AddLastScribedRecipe[2]
-```
-
-### `AddRecipe`
-
-`ISXOgreEQ2.Craft:AddRecipe[nameOrID|lastknownrecipe, qty]`
-
-Adds a recipe to the craft setup queue by full name, by part of a name that matches only one recipe (4 letters or more), by recipe ID, or lastknownrecipe for the recipe last scribed this session; a recipe already queued gets the quantity added. A recipe not in your book prints a warning and adds nothing, an add made before the book is read waits for it, and this is OgreBotAPI.Craft:AddRecipe without the for-who.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `nameOrID\|lastknownrecipe` | string |  | The recipe name, its ID (plain digits), or lastknownrecipe. A name may also be passed as several arguments; they are joined with spaces. |
-| `qty` | int |  | How many to craft. Read only when it is the last of two or more arguments and a whole number; left out it is 1, and 0 or less becomes 1. |
-
-```text
-ISXOgreEQ2.Craft:AddRecipe["Tempered Iron",2]
-```
-
-### `AddRecipeListFromFile`
-
-`ISXOgreEQ2.Craft:AddRecipeListFromFile[file]`
-
-Adds the recipes of one of your saved craft queues to the setup queue (the panel's Load Queue replaces it instead), warning about any recipe not in this character's book. The name is a queue in your queues folder, any path is cut off and a .json or .xml ending dropped, a missing name or file prints a warning, and a queue that needs the recipe book waits for the book to be read.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `file` | string |  | The saved queue's name, with or without .json, as saved from the craft panel; a folder in front of it is ignored. |
-
-```text
-ISXOgreEQ2.Craft:AddRecipeListFromFile["MyQueue.json"]
-```
-
-### `BuyAllTinkeringRecipes`
-
-`ISXOgreEQ2.Craft:BuyAllTinkeringRecipes[]`
-
-Buys every tinkering recipe book you do not already know or carry from Fizza Cogsworth, then scribes the ones your skill allows when the Scribe recipes setting is on. It is refused unless you carry at least 3 platinum, are in Steamfont Mountains and are within 10 meters of her, and also while a crafting flow or merchant errand is running (the same as OgreBotAPI.Craft:BuyAllTinkeringRecipes).
-
-```text
-ISXOgreEQ2.Craft:BuyAllTinkeringRecipes
-```
-
-### `Catalog`
-
-`ISXOgreEQ2.Craft:Catalog[]`
-
-Prints how much the craft data files loaded: devices, universal devices, merchant types, recipe book series, conversions and partial conversions. The files are loaded first if they were not yet.
-
-```text
-ISXOgreEQ2.Craft:Catalog
-```
-
-### `Clear`
-
-`ISXOgreEQ2.Craft:Clear[]`
-
-Empties the craft setup queue, whether or not a flow is running, and prints setup queue cleared. Each row it drops fires OgreCraft_RecipeQueueUpdated as a removed row, as a remove does.
-
-```text
-ISXOgreEQ2.Craft:Clear
-```
-
-### `CompleteNavigation`
-
-`ISXOgreEQ2.Craft:CompleteNavigation[]`
-
-Answers craft's OgreCraft_NavigationRequired event (sent only when the craft setting to use events for movement is on) to say your script has moved the character; craft then takes the nearest station or NPC of the same name within 100 m and checks the distance again. If no request is waiting it prints a warning, and it is the same as OgreBotAPI.Craft:CompleteNavigation.
-
-```text
-ISXOgreEQ2.Craft:CompleteNavigation
-```
-
-### `DeferNavigation`
-
-`ISXOgreEQ2.Craft:DeferNavigation[]`
-
-Answers craft's OgreCraft_NavigationRequired event to say your script will not move the character, so craft walks there with its own movement. If no request is waiting it prints a warning, and it is the same as OgreBotAPI.Craft:DeferNavigation.
-
-```text
-ISXOgreEQ2.Craft:DeferNavigation
-```
-
-### `End`
-
-`ISXOgreEQ2.Craft:End[]`
-
-Closes the craft window and ends all of crafting: the running flow, craft's own movement, a merchant errand, a summoned station, and craft lite. It is the same as ogre end craft and the window's X; use Stop to stop a run and keep the window.
-
-```text
-ISXOgreEQ2.Craft:End
-```
-
-### `Help`
-
-`ISXOgreEQ2.Craft:Help[]`
-
-Prints the ogre craft console words and their arguments to the console. It changes nothing.
-
-```text
-ISXOgreEQ2.Craft:Help
-```
-
-### `Lite`
-
-`ISXOgreEQ2.Craft:Lite`
-
-Turns craft lite on, so the crafting reactions are cast for you during crafting rounds, and prints a console line when the state changes; turned on in the world with the recipe book not yet read, it also starts reading the book unless the "Do NOT load recipes on startup" setting is ticked. Opening the panel and starting any crafting flow turn it on as well.
-
-```text
-ISXOgreEQ2.Craft:Lite
-```
-
-### `LiteOff`
-
-`ISXOgreEQ2.Craft:LiteOff`
-
-Turns craft lite off, so no crafting reactions are cast, drops any reaction waiting to be cast, and prints a console line when the state changes. Starting any crafting flow turns it back on.
-
-```text
-ISXOgreEQ2.Craft:LiteOff
-```
-
-### `Minimize`
-
-`ISXOgreEQ2.Craft:Minimize[]`
-
-Rolls the craft window up to its header while crafting carries on; Open brings it back. With the window not open it does nothing.
-
-```text
-ISXOgreEQ2.Craft:Minimize
-```
-
-### `Open`
-
-`ISXOgreEQ2.Craft:Open`
-
-Opens the crafting panel, or brings back a minimized one, and turns craft lite on - the same as a bare `ogre craft`. A panel that cannot open prints why and leaves craft as it was, and with the "Do NOT load recipes on startup" setting ticked an unread recipe book stays unread.
-
-```text
-ISXOgreEQ2.Craft:Open
-```
-
-### `Pause`
-
-`ISXOgreEQ2.Craft:Pause[on|off]`
-
-Pauses or resumes crafting: off resumes, and on, any other word or no argument pauses. A craft already begun finishes and nothing new starts while paused, and a pause made with no flow running is dropped when the next flow starts.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `on\|off` | string | `on` | off resumes; on, any other word, or nothing pauses. |
-
-```text
-ISXOgreEQ2.Craft:Pause[on]
-```
-
-### `Queue`
-
-`ISXOgreEQ2.Craft:Queue[]`
-
-Prints each row of the craft setup queue to the console as quantity, recipe name and recipe ID, or setup queue is empty. It changes nothing.
-
-```text
-ISXOgreEQ2.Craft:Queue
-```
-
-### `Reload`
-
-`ISXOgreEQ2.Craft:Reload`
-
-Writes any setting changed in the last second, then reloads the craft settings from disk and the craft data files (devices, merchants, recipe books and reaction arts), printing what the data files loaded.
-
-```text
-ISXOgreEQ2.Craft:Reload
-```
-
-### `Save`
-
-`ISXOgreEQ2.Craft:Save`
-
-Writes changed craft settings to disk now instead of waiting for the automatic save, and prints settings saved or settings NOT saved (saved also when nothing had changed and nothing was written). It refuses to write over a settings file that could not be read.
-
-```text
-ISXOgreEQ2.Craft:Save
-```
-
-### `Scan`
-
-`ISXOgreEQ2.Craft:Scan`
-
-Re-reads your recipe book from the start, opening the book so the client lists every recipe, and restarts a scan already in progress. Out of the world it does nothing and prints nothing.
-
-```text
-ISXOgreEQ2.Craft:Scan
-```
-
-### `ScribeRecipe`
-
-`ISXOgreEQ2.Craft:ScribeRecipe[name|all=all]`
-
-Scribes recipe scrolls from your bags one at a time, then opens and closes the tradeskill book so the new recipes are listed. A name scribes only scrolls whose full item name matches it in any case (a name with a comma arrives whole), nothing matching prints a line, and a call while scribing adds the new scrolls to the run (the same as OgreBotAPI.Craft:ScribeRecipe).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `name\|all` | string | `all` | The scroll's full item name in any case, or all for every scribeable scroll in your bags. Left empty it scribes all. |
-
-```text
-ISXOgreEQ2.Craft:ScribeRecipe[all]
-```
-
-### `Set`
-
-`ISXOgreEQ2.Craft:Set[key,value]`
-
-Changes one craft setting by its key and prints the new value; it is saved by itself about a second later. Both arguments are required, and a key that is not a craft setting (any case is accepted) prints a warning and saves nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `key` | string |  | The setting's key, the panel control's id such as checkbox_craft_scriberecipes. |
-| `value` | string |  | The new value, stored as given (TRUE or FALSE for a checkbox). |
-
-```text
-ISXOgreEQ2.Craft:Set[checkbox_craft_scriberecipes,TRUE]
-```
-
-### `Start`
-
-`ISXOgreEQ2.Craft:Start`
-
-Starts crafting the setup queue, the same as `ogre craft start` and OgreBotAPI.Craft:Start (without the for-who). It is refused with a console line and LastError when you are not in the world, a run is already going, or the setup queue is empty, and a refused start changes nothing.
-
-```text
-ISXOgreEQ2.Craft:Start
-```
-
-### `StartLLL`
-
-`ISXOgreEQ2.Craft:StartLLL`
-
-Starts low level leveling, a loop that crafts low-level recipes round after round and stops when your tradeskill level is 9, or 19 or higher - the same as `ogre craft lll` and OgreBotAPI.Craft:StartLLL. It is refused when you are not in the world or a run is already going.
-
-```text
-ISXOgreEQ2.Craft:StartLLL
-```
-
-### `StartQuest`
-
-`ISXOgreEQ2.Craft:StartQuest[]`
-
-Crafts the recipe steps of the quest selected in your journal, one of each per pass, until no craftable step is left; it keeps to that quest even if you select another one mid-run. It is refused when no quest is selected, a crafting flow is already running, or you are not in the world, and is the same as OgreBotAPI.Craft:StartQuest.
-
-```text
-ISXOgreEQ2.Craft:StartQuest
-```
-
-### `StartTinker`
-
-`ISXOgreEQ2.Craft:StartTinker`
-
-Starts auto tinkering, a loop that crafts tinkering recipes round after round and ends when you have no tinkering skill or it is at its maximum - the same as `ogre craft tinker` and OgreBotAPI.Craft:StartTinker. It is refused when you are not in the world or a run is already going.
-
-```text
-ISXOgreEQ2.Craft:StartTinker
-```
-
-### `StartWrits`
-
-`ISXOgreEQ2.Craft:StartWrits`
-
-Starts a writs (rush order) run for as many writs as the writ count setting (default 10), the same as `ogre craft writs` and OgreBotAPI.Craft:StartWrits. It is refused below tradeskill level 20, when you are not in the world, or when a run is already going.
-
-```text
-ISXOgreEQ2.Craft:StartWrits
-```
-
-### `Status`
-
-`ISXOgreEQ2.Craft:Status[]`
-
-Prints the crafting state to the console: craft lite on or off, the flow, the status text, crafted of total, the number of recipes read from your book, and the last error when there is one. It changes nothing.
-
-```text
-ISXOgreEQ2.Craft:Status
-```
-
-### `Stop`
-
-`ISXOgreEQ2.Craft:Stop`
-
-Stops the running crafting run and drops a pause, printing "craft: stopping (Craft:Stop)." to the console, while the panel stays open (End closes it). With no run going it drops a pause and prints that nothing is running, the same as `ogre craft stop`.
-
-```text
-ISXOgreEQ2.Craft:Stop
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/CraftGm.md
-
-# ISXOgreEQ2.CraftGm
-
-## Methods
-
-### `Close`
-
-`ISXOgreEQ2.CraftGm:Close`
-
-The same as :End: closing this window never leaves a run going. It takes no arguments.
-
-```text
-ISXOgreEQ2.CraftGm:Close
-```
-
-### `End`
-
-`ISXOgreEQ2.CraftGm:End`
-
-Stops a run and closes the window, the same as `ogre end craftgm` and the window's X. It takes no arguments.
-
-```text
-ISXOgreEQ2.CraftGm:End
-```
-
-### `Open`
-
-`ISXOgreEQ2.CraftGm:Open[words]`
-
-Opens the Craft Grandmasters window and does nothing else, the same as bare `ogre craftgm`. A word it cannot read prints why and the usage, and nothing changes.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `words` | string |  | A level range such as 131-135 or all, to seed the boxes, and depot or nodepot for the Scroll Depot box, one argument each. Optional. |
-
-```text
-ISXOgreEQ2.CraftGm:Open
-```
-
-### `Queue`
-
-`ISXOgreEQ2.CraftGm:Queue[words]`
-
-Opens the window, seeds it the same way, scans, then replaces the Ogre Craft queue with the Grandmaster recipes and stops - nothing is crafted, the Scroll Depot is never used, and the Craft window opens on the queue.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `words` | string |  | A level range, one argument. Optional. depot is refused: Queue never pulls from the Scroll Depot. |
-
-```text
-ISXOgreEQ2.CraftGm:Queue[131-135]
-```
-
-### `Scan`
-
-`ISXOgreEQ2.CraftGm:Scan[words]`
-
-Opens the window, seeds it the same way, and scans. It queues nothing and crafts nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `words` | string |  | A level range and depot or nodepot, one argument each. Optional. |
-
-```text
-ISXOgreEQ2.CraftGm:Scan[131-135,depot]
-```
-
-### `Start`
-
-`ISXOgreEQ2.CraftGm:Start[words]`
-
-Opens the window, seeds it the same way, then scans, queues and crafts.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `words` | string |  | A level range and depot or nodepot, one argument each. Optional. |
-
-```text
-ISXOgreEQ2.CraftGm:Start[all,nodepot]
-```
-
-### `Status`
-
-`ISXOgreEQ2.CraftGm:Status`
-
-Prints the state, filter, queue and Scroll Depot counters to the console. It takes no arguments.
-
-```text
-ISXOgreEQ2.CraftGm:Status
-```
-
-### `Stop`
-
-`ISXOgreEQ2.CraftGm:Stop`
-
-Stops a run and leaves the window as it is, so you can see what happened. It takes no arguments.
-
-```text
-ISXOgreEQ2.CraftGm:Stop
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/CraftingMats.md
-
-# ISXOgreEQ2.CraftingMats
-
-## Members
-
-### `Keys`
-
-`${ISXOgreEQ2.CraftingMats.Keys}`
-
-The keys of the loaded lists, comma separated - each key is also the flag that picks that list in Get and Plan (the shipped ones are cd, ka, mm, pop and vov). Re-reads the list files first if any changed on disk.
-
-**Returns:** string: the loaded list keys joined with ", "; "" when none loaded
-
-```text
-echo ${ISXOgreEQ2.CraftingMats.Keys}
-```
-
-### `Lists`
-
-`${ISXOgreEQ2.CraftingMats.Lists}`
-
-How many crafting-mats lists are loaded: the shipped ones plus your own from OgreSave/EQ2/CraftingMats/custom. Reading it first re-reads the list files if any changed on disk; any load warnings are in Warnings, and Get, Plan and Reload print them.
-
-**Returns:** int: number of loaded lists; 0 when no list files were found
-
-```text
-echo ${ISXOgreEQ2.CraftingMats.Lists}
-```
-
-### `Warnings`
-
-`${ISXOgreEQ2.CraftingMats.Warnings}`
-
-The warnings the last load of the list files produced, such as an unreadable file; Get, Plan and Reload also print them each time they run. Re-reads the list files first if any changed on disk.
-
-**Returns:** string: the warnings joined with " \| "; "" when the load was clean
-
-```text
-echo ${ISXOgreEQ2.CraftingMats.Warnings}
-```
-
-## Methods
-
-### `End`
-
-`ISXOgreEQ2.CraftingMats:End`
-
-Stops a depot withdraw that a crafting-mats run started (only that one) and closes the editor window; unsaved edits are kept for the next Open. This is what `ogre end craftingmats` and the window's X do.
-
-```text
-ISXOgreEQ2.CraftingMats:End
-```
-
-### `Get`
-
-`ISXOgreEQ2.CraftingMats:Get[flags...]`
-
-Works out the mats for the chosen lists and categories, prints any list-file warnings and the plan, then starts pulling them from the Harvesting Supply Depot and buying any fuel at the Guild Fuel Merchant on the pulse after the call returns (the same as `ogre craftingmats -<flags>`). No flags pulls the Visions of Vetrovia signature line; nothing is pulled when not in world, when another depot errand is running, or when only unknown words were given, and the run stops if no depot is within 11 of you.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `flags...` | string |  | Any mix, dash optional, any case: a list key (-vov, -cd, -mm, -pop, -ka or your own list's key), -sig / -s, -daily / -d, -weekly / -w, -plan to print only, help. A list with no category uses its own signature line (daily + weekly for Kunark's Ascending), a category with no list uses Visions of Vetrovia, and unknown words are ignored with one warning. |
-
-```text
-ISXOgreEQ2.CraftingMats:Get[-vov,-daily,-weekly]
-```
-
-### `Help`
-
-`ISXOgreEQ2.CraftingMats:Help`
-
-Prints the `ogre craftingmats` usage to the console: the list and category flags, the defaults, the script calls and where to put your own lists so updates never overwrite them.
-
-```text
-ISXOgreEQ2.CraftingMats:Help
-```
-
-### `Open`
-
-`ISXOgreEQ2.CraftingMats:Open`
-
-Opens the Crafting Mats list editor window, where you change a list and save it to your own custom file (the same as bare `ogre craftingmats`). Calling it while the window is open changes nothing, and without the Ogre UI desktop it prints a warning instead.
-
-```text
-ISXOgreEQ2.CraftingMats:Open
-```
-
-### `Plan`
-
-`ISXOgreEQ2.CraftingMats:Plan[flags...]`
-
-Prints any list-file warnings and the shopping list Get would use - the mats to pull from the depot and the fuel to buy - and touches neither the depot nor the merchant. Takes the same flags as Get; no flags plans the Visions of Vetrovia signature line.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `flags...` | string |  | Any mix, dash optional, any case: a list key (-vov, -cd, -mm, -pop, -ka or your own list's key), -sig / -s, -daily / -d, -weekly / -w, -plan to print only, help. A list with no category uses its own signature line (daily + weekly for Kunark's Ascending), a category with no list uses Visions of Vetrovia, and unknown words are ignored with one warning. |
-
-```text
-ISXOgreEQ2.CraftingMats:Plan[-ka]
-```
-
-### `Reload`
-
-`ISXOgreEQ2.CraftingMats:Reload`
-
-Re-reads every list file from disk now, prints any warnings the load produced, then "craftingmats: reloaded -" with the list count and keys. Rarely needed: the lists are re-read by themselves whenever a list file changes.
-
-```text
-ISXOgreEQ2.CraftingMats:Reload
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/DepotTransfer.md
-
-# ISXOgreEQ2.DepotTransfer
-
-## Members
-
-### `Running`
-
-`${ISXOgreEQ2.DepotTransfer.Running}`
-
-TRUE while a house-to-guild-hall, guild-hall-to-house or small-to-large depot transfer is running. Only one transfer runs at a time; starting another is refused with a busy warning.
-
-**Returns:** bool: TRUE while a depot transfer is running; FALSE when idle.
-
-```text
-echo ${ISXOgreEQ2.DepotTransfer.Running}
-```
-
-### `Status`
-
-`${ISXOgreEQ2.DepotTransfer.Status}`
-
-The running transfer's current depot type, its place in the list and how many withdrawals have been made, or "idle". It is the same text `${ISXOgreEQ2.DepotTransfer}` returns.
-
-**Returns:** string: "idle", or "&lt;type> (n/total, k pulled)" where type is harvest, ammo, adorn, food, lore, potion, collectible, fuel or scroll.
-
-```text
-echo ${ISXOgreEQ2.DepotTransfer.Status}
-```
-
-## Methods
-
-### `GHToHouse`
-
-`ISXOgreEQ2.DepotTransfer:GHToHouse[flags...]`
-
-The engine behind `ogre ghtohouse`: must start in your guild hall, then withdraws each chosen guild hall depot and deposits it into the matching personal house depot, travelling back and forth until that depot is empty (at most 40 trips per type). If a house depot says it cannot hold any more, the rest goes back into the guild hall depot and that type is skipped; each house depot must be within 8 m of where you arrive in the house.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `flags...` | string |  | -all (the eight shared depot types, not scroll), or any of -harvest/-h, -ammo, -adorn, -food, -lore, -potion, -collect/-collectible/-c, -fuel, each with a -no twin (-noharvest/-nh, -nocollect/-nocollectible/-nc, -nofuel ...); read left to right so `-all -nofuel` is all but fuel; a bare word is the house owner to enter (default your own name); an unknown flag is warned about and ignored; at least one depot type must end up selected or the call is refused; -scroll adds the scroll depot, which -all does not include |
-
-```text
-ISXOgreEQ2.DepotTransfer:GHToHouse[-harvest,-scroll]
-```
-
-### `HouseToGH`
-
-`ISXOgreEQ2.DepotTransfer:HouseToGH[flags...]`
-
-The engine behind `ogre housetogh`: empties the chosen personal house depots into the matching guild hall depots, travelling between the guild hall and the house as often as needed (at most 40 trips per depot type), and pulling Superior Rune items one at a time. Started in the guild hall it first deposits what you carry there; each guild hall depot must be within 11 m of where you arrive, and a missing door or depot stops the run with a console warning.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `flags...` | string |  | -all (the eight shared depot types, not scroll), or any of -harvest/-h, -ammo, -adorn, -food, -lore, -potion, -collect/-collectible/-c, -fuel, each with a -no twin (-noharvest/-nh, -nocollect/-nocollectible/-nc, -nofuel ...); read left to right so `-all -nofuel` is all but fuel; a bare word is the house owner to enter (default your own name); an unknown flag is warned about and ignored; at least one depot type must end up selected or the call is refused; -scroll is warned about as unknown here (there is no house scroll depot) |
-
-```text
-ISXOgreEQ2.DepotTransfer:HouseToGH[-all,-nofuel]
-```
-
-### `SmallToLarge`
-
-`ISXOgreEQ2.DepotTransfer:SmallToLarge[flags...]`
-
-The engine behind `ogre smalldepottobigdepot`: in your guild hall, withdraws one depot type from "&lt;type> Depot" and deposits it into "&lt;type> Depot (Large)" (within 11 m), repeating until the small depot is empty. It is refused outside a guild hall or for an unknown type; with the do-not-deposit option it fills your bags once and stops.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `flags...` | string | `-harvest` | one depot type: -harvest, -adorn/-adornment, -ammo, -scroll/-spell, -collectible/-collectable, -food/-drink, -fuel, -lore/-legend or -potion/-poison/-totem (the last one given wins); TRUE, 1 or -donotdeposit only fills your bags, FALSE or 0 turns that off again; any other word refuses the call |
-
-```text
-ISXOgreEQ2.DepotTransfer:SmallToLarge[-adorn]
-```
-
-### `Stop`
-
-`ISXOgreEQ2.DepotTransfer:Stop`
-
-Stops the running depot transfer and prints "depot transfer: stopped."; does nothing when idle. You stay where the transfer had got to, and items already withdrawn stay in your bags.
-
-```text
-ISXOgreEQ2.DepotTransfer:Stop
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Det.md
-
-# ISXOgreEQ2.Det
-
-## Members
-
-### `DetrimentalInfo`
-
-`${ISXOgreEQ2.Det.DetrimentalInfo[mainIconID,backdropIconID,-actorID,-maxEffects,field]}`
-
-One field of a detrimental effect matched by its icon pair: on you (no -actorID, or your own ID) it reads the bot's detrimental tracker, which refreshes about every 500 ms, and for any other actor it walks that actor's effect list live, the first 10 effects unless -maxEffects says otherwise. Numeric fields (exists, id, mainiconid, backdropiconid, currentincrements, duration, maxduration, iseffectinfoavailable) come back as a number - 0 when not found, duration in whole seconds, and always 0 for duration on another actor - while any other field name (Name, Description, Type...) reads the game's effect info, a server request, and the read is NULL out of the world or with fewer than two arguments.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `mainIconID` | int |  | the effect's MainIconID |
-| `backdropIconID` | int |  | the effect's BackDropIconID |
-| `-actorID` | switch | `0 (you)` | -actorID &lt;id>: read this actor's effects instead of yours |
-| `-maxEffects` | switch | `10` | -maxEffects &lt;n>: how many of another actor's effects to walk; 0 walks them all; not used for you |
-| `field` | string | `exists` | the field to return; the last word that is not a switch wins. A read changes nothing: ISXOgreEQ2.Det:DetrimentalCancel is the way to cancel |
-
-**Returns:** int64 or string: exists is 1 or 0; id, icon ids, currentincrements, duration and maxduration are numbers (0 when not found); any other field is a string (empty when not found).
-
-```text
-echo ${ISXOgreEQ2.Det.DetrimentalInfo[176,313,-actorID,${Target.ID},currentincrements]}
-```
-
-### `DetrimentalInfo_JSON`
-
-`${ISXOgreEQ2.Det.DetrimentalInfo_JSON[mainIconID,backdropIconID,-actorID,-maxEffects,-ExtraFields]}`
-
-A detrimental effect as JSON (ID, BackDropIconID, MainIconID, CurrentIncrements, Duration, MaxDuration): with no icon pair (or 0,0) a JSON array of every detrimental on you (or of another actor's first effects with -actorID), and with an icon pair that one effect as an object, {} when not found. The switches are read in any position and the first two other arguments are the icon pair; Duration and MaxDuration are always 0 for another actor, and the read is NULL out of the world.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `mainIconID` | int | `0` | the effect's MainIconID; 0 with backdropIconID 0 lists every effect |
-| `backdropIconID` | int | `0` | the effect's BackDropIconID; with fewer than two icon arguments there is no pair (0,0) |
-| `-actorID` | switch | `0 (you)` | -actorID &lt;id>: read this actor's effects instead of yours |
-| `-maxEffects` | switch | `10` | -maxEffects &lt;n>: how many of another actor's effects to walk; 0 walks them all; not used for you |
-| `-ExtraFields` | switch | `off` | -ExtraFields: add Name, Description, Type, UsesRemaining, NumEffectStrings and EffectStrings to a matched effect (a server request); not applied to the whole list |
-
-**Returns:** string: a JSON array (every effect) or a JSON object (one matched effect, {} when not found).
-
-```text
-echo ${ISXOgreEQ2.Det.DetrimentalInfo_JSON}
-```
-
-## Methods
-
-### `DetrimentalCacheClear`
-
-`ISXOgreEQ2.Det:DetrimentalCacheClear`
-
-Empties the bot's detrimental tracker, so its next scan sees every detrimental still on you as new. That fires OgreEvent_OnDetrimentalAdded again for each of them and echoes a +det line for each.
-
-```text
-ISXOgreEQ2.Det:DetrimentalCacheClear
-```
-
-### `DetrimentalCancel`
-
-`ISXOgreEQ2.Det:DetrimentalCancel[mainIconID,backdropIconID]`
-
-Cancels the detrimental effect on you with this icon pair, immediately, and echoes a cancel line to the console when it finds it. It says nothing when no such effect is on you; OgreBotAPI.Cures:CancelDetrimental is the same cancel with a for-who and a not-found message.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `mainIconID` | int |  | the effect's MainIconID |
-| `backdropIconID` | int |  | the effect's BackDropIconID |
-
-```text
-ISXOgreEQ2.Det:DetrimentalCancel[176,313]
-```
-
-### `Dump`
-
-`ISXOgreEQ2.Det:Dump[mode,-noinfo]`
-
-The `ogre dets` console dump: lists every detrimental on you from the tracker (dets, the default), your maintained spells and their targets (m), or your target's effects (target), one line each. By default it also reads each detrimental's Name and Description, a server request per effect, which -noinfo skips; out of the world it only prints a warning.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `mode` | string | `dets` | dets (or det, d), m (or maintained), target (or t); -h, -help or ? as the first word prints usage |
-| `-noinfo` | switch | `off` | skip the Name and Description reads; -info turns them back on |
-
-```text
-ISXOgreEQ2.Det:Dump[dets,-noinfo]
-```
-
-### `Set_DetrimentalScanTime`
-
-`ISXOgreEQ2.Det:Set_DetrimentalScanTime[ms]`
-
-Sets how often, in milliseconds, the bot's detrimental tracker rescans your detrimentals (500 by default); every reader of the tracker sees the change. A value outside 100 to 5000 is refused with a console warning and the interval stays as it was, and the setting is not saved.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `ms` | int |  | the scan interval in milliseconds, 100 to 5000 |
-
-```text
-ISXOgreEQ2.Det:Set_DetrimentalScanTime[250]
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/EffectTracker.md
-
-# ISXOgreEQ2.EffectTracker
-
-## Methods
-
-### `Bench`
-
-`ISXOgreEQ2.EffectTracker:Bench`
-
-Times the reads of the open examine window and prints the result.
-
-```text
-ISXOgreEQ2.EffectTracker:Bench
-```
-
-### `Close`
-
-`ISXOgreEQ2.EffectTracker:Close`
-
-Closes the window and leaves the captures as they are. :End disarms them too.
-
-```text
-ISXOgreEQ2.EffectTracker:Close
-```
-
-### `CloseWindow`
-
-`ISXOgreEQ2.EffectTracker:CloseWindow[word]`
-
-Closes the top examine window. They stack, so all closes the whole stack, up to 12.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | all closes every one. Optional. |
-
-```text
-ISXOgreEQ2.EffectTracker:CloseWindow[all]
-```
-
-### `Demo`
-
-`ISXOgreEQ2.EffectTracker:Demo`
-
-Fills the window with sample data and opens it, for looking at the layout. Nothing is saved.
-
-```text
-ISXOgreEQ2.EffectTracker:Demo
-```
-
-### `Describe`
-
-`ISXOgreEQ2.EffectTracker:Describe[state]`
-
-Turns the Description capture on or off and prints the status. On, each new effect costs one server read, once ever; off, only Description is lost.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `state` | string |  | on or off. Optional: anything but off, or nothing, turns it on. |
-
-```text
-ISXOgreEQ2.EffectTracker:Describe[off]
-```
-
-### `End`
-
-`ISXOgreEQ2.EffectTracker:End`
-
-Disarms both captures, which saves them, and closes the window, the same as `ogre end effecttracker` and the window's X.
-
-```text
-ISXOgreEQ2.EffectTracker:End
-```
-
-### `Merge`
-
-`ISXOgreEQ2.EffectTracker:Merge`
-
-Merges this zone's temporary capture files into the dataset and prints the result.
-
-```text
-ISXOgreEQ2.EffectTracker:Merge
-```
-
-### `Npc`
-
-`ISXOgreEQ2.EffectTracker:Npc[state]`
-
-Arms or disarms the NPC effect capture and prints the status.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `state` | string |  | on or off. Optional: anything but off, or nothing, turns it on. |
-
-```text
-ISXOgreEQ2.EffectTracker:Npc[on]
-```
-
-### `Off`
-
-`ISXOgreEQ2.EffectTracker:Off`
-
-Disarms both captures and prints the status. The window stays up.
-
-```text
-ISXOgreEQ2.EffectTracker:Off
-```
-
-### `On`
-
-`ISXOgreEQ2.EffectTracker:On`
-
-Arms the player capture and prints the status.
-
-```text
-ISXOgreEQ2.EffectTracker:On
-```
-
-### `Open`
-
-`ISXOgreEQ2.EffectTracker:Open`
-
-Opens the Effect Tracker window, the same as bare `ogre effecttracker`.
-
-```text
-ISXOgreEQ2.EffectTracker:Open
-```
-
-### `Probe`
-
-`ISXOgreEQ2.EffectTracker:Probe`
-
-Prints what the open examine window reports to the console and leaves the window open.
-
-```text
-ISXOgreEQ2.EffectTracker:Probe
-```
-
-### `Reload`
-
-`ISXOgreEQ2.EffectTracker:Reload`
-
-Discards what is in memory and reads the dataset from disk again.
-
-```text
-ISXOgreEQ2.EffectTracker:Reload
-```
-
-### `Status`
-
-`ISXOgreEQ2.EffectTracker:Status`
-
-Prints what is armed and what has been captured to the console.
-
-```text
-ISXOgreEQ2.EffectTracker:Status
-```
-
-### `Trace`
-
-`ISXOgreEQ2.EffectTracker:Trace[state]`
-
-Turns tracing on or off: with it on, every admit, fire and drain decision goes to the log.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `state` | string |  | on or off. Optional: anything but off, or nothing, turns it on. |
-
-```text
-ISXOgreEQ2.EffectTracker:Trace[on]
-```
-
-### `UiDiag`
-
-`ISXOgreEQ2.EffectTracker:UiDiag[word]`
-
-Asks the panel what state it is in and prints the answer to the console.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | expand also expands a row first. Optional. |
-
-```text
-ISXOgreEQ2.EffectTracker:UiDiag[expand]
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Encounter.md
-
-# ISXOgreEQ2.Encounter
-
-## Members
-
-### `ActiveCount`
-
-`${ISXOgreEQ2.Encounter.ActiveCount}`
-
-The number of encounters that are setting up or running right now.
-
-**Returns:** int: encounters in setup or active; 0 when none.
-
-```text
-echo ${ISXOgreEQ2.Encounter.ActiveCount}
-```
-
-### `Current`
-
-`${ISXOgreEQ2.Encounter.Current}`
-
-The encounters setting up or running right now, as a JSON array. Each entry has primary (the first named mob), state ("setup" or "active"), named (every named mob), expansion and zone.
-
-**Returns:** string: a JSON array of the active encounters; "[]" when none.
-
-```text
-echo ${ISXOgreEQ2.Encounter.Current}
-```
-
-### `IsActive`
-
-`${ISXOgreEQ2.Encounter.IsActive[mob]}`
-
-Whether any loaded encounter naming that mob is setting up or running. The mob name is matched ignoring case, whatever zone you are in.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `mob` | string |  | The named mob's name. |
-
-**Returns:** bool: TRUE when that mob's encounter is in setup or active; FALSE when it is not, when no encounter owns that name, or when no name is given.
-
-```text
-echo ${ISXOgreEQ2.Encounter.IsActive[${Target.Name}]}
-```
-
-### `Loaded`
-
-`${ISXOgreEQ2.Encounter.Loaded}`
-
-The number of encounter files loaded, across every zone. It changes when a reload or a zone-in picks up new or edited files.
-
-**Returns:** int: the number of loaded encounters.
-
-```text
-echo ${ISXOgreEQ2.Encounter.Loaded}
-```
-
-### `Sequences`
-
-`${ISXOgreEQ2.Encounter.Sequences}`
-
-Every live encounter sequence as a JSON array, so you can see which step a fight is waiting on. Each entry names its encounter and holds either its condition rules or the list it is running (setup, a trigger and so on) with the current step.
-
-**Returns:** string: a JSON array of live sequences; "[]" when none.
-
-```text
-echo ${ISXOgreEQ2.Encounter.Sequences}
-```
-
-### `Validation`
-
-`${ISXOgreEQ2.Encounter.Validation}`
-
-The answer of the last Encounter:Validate, as JSON: ok (true when the file would load), errors and warnings (how many), fileErrors and ruleErrors (the errors split: a file error stops the file from loading, a rule error does not), and issues - one for each line it printed, with the list, the rule and the step it belongs to (counted from 1), the message, and whether it is only a warning. Empty until Encounter:Validate has run.
-
-**Returns:** string: JSON, for example {"ok":true,"errors":0,"warnings":0,"fileErrors":0,"ruleErrors":0,"issues":[]}; "" before the first Encounter:Validate.
-
-```text
-echo ${ISXOgreEQ2.Encounter.Validation}
-```
-
-More: [developer/zone-files/builder.md](../../zone-files/builder.md)
-
-## Methods
-
-### `Debug`
-
-`ISXOgreEQ2.Encounter:Debug[switch,value]`
-
-Turns the console echo of encounter messages (comms) or step changes (steps) on or off, then prints both settings; with no switch it only prints them - the same as `ogre encounter debug`. Both are always written to the log; an unknown switch or a missing on/off prints a warning and changes nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `switch` | string | `""` | comms or steps; blank just prints the current settings. |
-| `value` | string | `""` | on or off; needed when switch is given. |
-
-```text
-ISXOgreEQ2.Encounter:Debug[steps,on]
-```
-
-### `Fire`
-
-`ISXOgreEQ2.Encounter:Fire[mob]`
-
-Sets up for an encounter on the next pulse: the fight of the named mob given, or with no name the nearest or engaged named in this zone; a setup already running is started again. It is OgreBotAPI.Bot:SetUpFor without the for-who, and it is ignored with a warning when Enable Raid Setups (raid zones) or Enable Heroic Setups (other zones) is off, or when no encounter owns that name.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `mob` | string | `""` | The named mob whose encounter to set up; blank picks the nearest or engaged named in this zone. |
-
-```text
-ISXOgreEQ2.Encounter:Fire[${Target.Name}]
-```
-
-### `Help`
-
-`ISXOgreEQ2.Encounter:Help`
-
-Prints the `ogre encounter` words (reload, debug and sequences) with one line each to the console, the same as typing a bare `ogre encounter`.
-
-```text
-ISXOgreEQ2.Encounter:Help
-```
-
-### `List`
-
-`ISXOgreEQ2.Encounter:List`
-
-Prints this zone's encounter coding to the console: one line per fight with its named mobs, (DISABLED) when switched off, and its file. It always answers, even "No encounter coding for this zone", and is OgreBotAPI.Encounter:List without the for-who.
-
-```text
-ISXOgreEQ2.Encounter:List
-```
-
-### `Reload`
-
-`ISXOgreEQ2.Encounter:Reload`
-
-Re-reads every encounter file from disk in the background and swaps the new set in when it is done, which ends every encounter setup and sequence in progress - the same as `ogre encounter reload`. It prints one line at once and a second with the loaded, scanned and error counts when the swap lands.
-
-```text
-ISXOgreEQ2.Encounter:Reload
-```
-
-### `Sequences`
-
-`ISXOgreEQ2.Encounter:Sequences`
-
-Prints the Sequences JSON to the console, or "(none live)" when nothing is running - the same as `ogre encounter sequences`.
-
-```text
-ISXOgreEQ2.Encounter:Sequences
-```
-
-### `Validate`
-
-`ISXOgreEQ2.Encounter:Validate[root,path]`
-
-Checks one fight file by the same rules the game uses when it loads fight files, and changes nothing: a file on disk by its root and path (the same as `ogre encounter validate`), or the base64 text of a fight file's JSON. It prints whether the file would load and each problem, and keeps the answer for Encounter.Validation.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `root` | string |  | The root the fight file is in: default or custom. With no path, this one argument is read as the base64 text of a fight file's JSON, checked as a new file of your own. |
-| `path` | string | `none` | The fight file's path inside that root, ending in .json. A path with spaces may be quoted or written as several words. |
-
-```text
-ISXOgreEQ2.Encounter:Validate[custom,"My Zone/My Mob.json"]
-```
-
-More: [developer/zone-files/builder.md](../../zone-files/builder.md)
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/EncounterRecorder.md
-
-# ISXOgreEQ2.EncounterRecorder
-
-## Methods
-
-### `BuildPages`
-
-`ISXOgreEQ2.EncounterRecorder:BuildPages[zone,rebuild]`
-
-Builds the readable pages from every recording on this PC, the window's Build pages button; it needs Node.js. It returns at once, and the window and the console say how the build ended.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `zone` | string | `none` | The word zone: only this zone's recordings. Leave it out for all of them. |
-| `rebuild` | string | `none` | The word rebuild: every pull is read and every page made again. Leave it out to make only what changed. |
-
-```text
-ISXOgreEQ2.EncounterRecorder:BuildPages
-```
-
-### `End`
-
-`ISXOgreEQ2.EncounterRecorder:End`
-
-Stops everything - recording, an open fight's file and a page build this session started - and closes the window, the same as `ogre end er` and the window's X.
-
-```text
-ISXOgreEQ2.EncounterRecorder:End
-```
-
-### `EveryDet`
-
-`ISXOgreEQ2.EncounterRecorder:EveryDet[state]`
-
-Whether every det is examined, not one for each pair of icons - for dets that share their icons. Saved for every box of this PC.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `state` | string | `none` | on or off. Leave it out to be told what it is now. |
-
-```text
-ISXOgreEQ2.EncounterRecorder:EveryDet["on"]
-```
-
-### `Help`
-
-`ISXOgreEQ2.EncounterRecorder:Help`
-
-Prints the words of `ogre er` to the console.
-
-```text
-ISXOgreEQ2.EncounterRecorder:Help
-```
-
-### `Mark`
-
-`ISXOgreEQ2.EncounterRecorder:Mark[text]`
-
-Writes a note on the fight's timeline, the same as `ogre er mark <text>`. Recording must be on.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `text` | string | `none` | The note. Several arguments are joined with spaces. |
-
-```text
-ISXOgreEQ2.EncounterRecorder:Mark["boss at 50%"]
-```
-
-### `NpcEffects`
-
-`ISXOgreEQ2.EncounterRecorder:NpcEffects[state]`
-
-Whether this session reads the names of effects on NPCs, saved for this session on this PC. The session is1 reads them unless switched off; no other session does unless switched on.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `state` | string | `none` | on or off. Leave it out to be told what it is now. |
-
-```text
-ISXOgreEQ2.EncounterRecorder:NpcEffects["on"]
-```
-
-### `Off`
-
-`ISXOgreEQ2.EncounterRecorder:Off`
-
-Stops recording, the same as `ogre er off`: an open fight's file is ended. The window stays open.
-
-```text
-ISXOgreEQ2.EncounterRecorder:Off
-```
-
-### `OffForWho`
-
-`ISXOgreEQ2.EncounterRecorder:OffForWho`
-
-Sends `off` to every box the MCP For Who window names, the same way as :OnForWho.
-
-```text
-ISXOgreEQ2.EncounterRecorder:OffForWho
-```
-
-### `On`
-
-`ISXOgreEQ2.EncounterRecorder:On`
-
-Records every fight by itself from the pull on and opens the window, the same as `ogre er on`. It is never on by itself: each box is switched on after every login, and out of the world nothing happens.
-
-```text
-ISXOgreEQ2.EncounterRecorder:On
-```
-
-### `OnForWho`
-
-`ISXOgreEQ2.EncounterRecorder:OnForWho`
-
-Sends `on` to every box the MCP For Who window names, over oc or IRC as that window says. This box switches on only when the For Who names it too.
-
-```text
-ISXOgreEQ2.EncounterRecorder:OnForWho
-```
-
-### `Open`
-
-`ISXOgreEQ2.EncounterRecorder:Open`
-
-Opens the Encounter Recorder window, the same as bare `ogre er`.
-
-```text
-ISXOgreEQ2.EncounterRecorder:Open
-```
-
-### `Pets`
-
-`ISXOgreEQ2.EncounterRecorder:Pets[state]`
-
-Whether rows are written for pets, saved for every box of this PC. Off unless switched on.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `state` | string | `none` | on or off. Leave it out to be told what it is now. |
-
-```text
-ISXOgreEQ2.EncounterRecorder:Pets["on"]
-```
-
-### `RecordTrash`
-
-`ISXOgreEQ2.EncounterRecorder:RecordTrash[state]`
-
-"Record trash pulls": whether a fight with no named is written too, saved for every box of this PC. Off unless switched on, and it takes hold with the next fight.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `state` | string | `none` | on or off. Leave it out to be told what it is now. |
-
-```text
-ISXOgreEQ2.EncounterRecorder:RecordTrash["on"]
-```
-
-### `Start`
-
-`ISXOgreEQ2.EncounterRecorder:Start`
-
-Begins a fight's file by hand, for an event that never puts you in combat; it ends on :Stop. Recording must be on.
-
-```text
-ISXOgreEQ2.EncounterRecorder:Start
-```
-
-### `Status`
-
-`ISXOgreEQ2.EncounterRecorder:Status`
-
-Prints what it is doing, what it has written and its switches to the console, the same as `ogre er status`.
-
-```text
-ISXOgreEQ2.EncounterRecorder:Status
-```
-
-### `Stop`
-
-`ISXOgreEQ2.EncounterRecorder:Stop`
-
-Ends the open fight's file that :Start began, the same as `ogre er stop`.
-
-```text
-ISXOgreEQ2.EncounterRecorder:Stop
-```
-
-### `UploadFights`
-
-`ISXOgreEQ2.EncounterRecorder:UploadFights[state]`
-
-The switch "Upload each finished fight", saved for every box of this PC: each box sends its own file to the raid's Encounters page a few seconds after the fight ends. On unless switched off; now sends this toon's files the raid does not have yet.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `state` | string | `none` | on, off, or now. Leave it out to be told what it is now. |
-
-```text
-ISXOgreEQ2.EncounterRecorder:UploadFights["now"]
-```
-
-### `UploadRaid`
-
-`ISXOgreEQ2.EncounterRecorder:UploadRaid[slug]`
-
-The raid whose Encounters page gets the recordings, saved for every box of this PC. With no raid named nothing is sent.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `slug` | string | `none` | The last part of the raid page's address (lower-case letters, digits and -), or none for no raid. Leave it out to be told the raid. |
-
-```text
-ISXOgreEQ2.EncounterRecorder:UploadRaid["my-raid"]
-```
-
-### `UploadRaids`
-
-`ISXOgreEQ2.EncounterRecorder:UploadRaids`
-
-Asks the site for the raids this PC may send to, the window's Refresh. The answer comes a moment later, in the console and as a list under the window's raid field.
-
-```text
-ISXOgreEQ2.EncounterRecorder:UploadRaids
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Events.md
-
-# ISXOgreEQ2.Events
-
-## Members
-
-### `Count`
-
-`${ISXOgreEQ2.Events.Count}`
-
-How many native game events the extension listens to, currently 14, numbered from 0 for the event argument of Received, Dispatched, Subscribers, EventName and NativeName.
-
-**Returns:** int: the number of events (14 today)
-
-```text
-echo ${ISXOgreEQ2.Events.Count}
-```
-
-### `Dispatched`
-
-`${ISXOgreEQ2.Events.Dispatched[<event>]}`
-
-How many arrivals of this game event have been handed out to the extension's features since it loaded, or the total for all events when the argument is left out. It trails Received only by what is still Pending, and an unknown event gives NULL.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `<event>` | string |  | The event's 0-based number or its name, such as ActorSpawned; leave it out for the total across all events |
-
-**Returns:** int64: arrivals handed out for that event since load (or for all events); NULL for an unknown event
-
-```text
-echo ${ISXOgreEQ2.Events.Dispatched[ActorSpawned]}
-```
-
-### `Dropped`
-
-`${ISXOgreEQ2.Events.Dropped}`
-
-Total game events thrown away since the extension loaded, because more than 4096 were waiting at once (oldest dropped first) or the event was not recognised. It never resets.
-
-**Returns:** int64: events dropped since load
-
-```text
-echo ${ISXOgreEQ2.Events.Dropped}
-```
-
-### `EventName`
-
-`${ISXOgreEQ2.Events.EventName[<event>]}`
-
-The extension's name for a game event, such as IncomingChatText, looked up by its 0-based number or its name. A missing or unknown event gives NULL.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `<event>` | string |  | The event's 0-based number (0 to Count minus 1) or its name |
-
-**Returns:** string: the event's name; NULL for a missing or unknown event
-
-```text
-echo ${ISXOgreEQ2.Events.EventName[0]}
-```
-
-### `NativeName`
-
-`${ISXOgreEQ2.Events.NativeName[<event>]}`
-
-The ISXEQ2 event a game event is read from, such as EQ2_onIncomingChatText, which is also the name a script attaches its own atom to. A missing or unknown event gives NULL.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `<event>` | string |  | The event's 0-based number (0 to Count minus 1) or its name, such as IncomingChatText |
-
-**Returns:** string: the ISXEQ2 event name; NULL for a missing or unknown event
-
-```text
-echo ${ISXOgreEQ2.Events.NativeName[IncomingChatText]}
-```
-
-### `Pending`
-
-`${ISXOgreEQ2.Events.Pending}`
-
-How many received game events are waiting to be handed to the extension's features; they are handed out every pulse, so this is normally 0. At most 4096 can wait, and beyond that the oldest are dropped and counted in Dropped.
-
-**Returns:** int: events waiting to be handed out right now
-
-```text
-echo ${ISXOgreEQ2.Events.Pending}
-```
-
-### `Received`
-
-`${ISXOgreEQ2.Events.Received[<event>]}`
-
-How many times this game event has arrived since the extension loaded, or the total for all events when the argument is left out. The event is its 0-based number or its name in any case (IncomingChatText, ActorSpawned and so on), and an unknown event gives NULL.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `<event>` | string |  | The event's 0-based number or its name, such as IncomingChatText; leave it out for the total across all events |
-
-**Returns:** int64: arrivals of that event since load (or of all events); NULL for an unknown event
-
-```text
-echo ${ISXOgreEQ2.Events.Received[IncomingChatText]}
-```
-
-### `Stats`
-
-`${ISXOgreEQ2.Events.Stats}`
-
-One summary line, such as attached=yes events=14 pending=0 dropped=0 recv=5120 disp=5120, with recv and disp totalled across all events. Echoing ${ISXOgreEQ2.Events} prints the same line after the word Events.
-
-**Returns:** string: the summary line
-
-```text
-echo ${ISXOgreEQ2.Events.Stats}
-```
-
-### `StatsJSON`
-
-`${ISXOgreEQ2.Events.StatsJSON}`
-
-The full event table as one JSON object: attached, count, pending, dropped, and an events array giving each event's i, label, native, received, dispatched and subscribers.
-
-**Returns:** string: a JSON object
-
-```text
-echo ${ISXOgreEQ2.Events.StatsJSON}
-```
-
-### `Subscribers`
-
-`${ISXOgreEQ2.Events.Subscribers[<event>]}`
-
-How many of the extension's own features are listening to this game event (such as the chat and spawn handling behind OgreBotAPI.Events), or the total when the argument is left out. Atoms a script attaches to the ISXEQ2 event itself are not counted, and an unknown event gives NULL.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `<event>` | string |  | The event's 0-based number or its name, such as FinishedZoning; leave it out for the total across all events |
-
-**Returns:** int: listeners on that event (or on all events); NULL for an unknown event
-
-```text
-echo ${ISXOgreEQ2.Events.Subscribers[FinishedZoning]}
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Experiment.md
-
-# ISXOgreEQ2.Experiment
-
-## Methods
-
-### `Boost`
-
-`ISXOgreEQ2.Experiment:Boost[flag,count,...]`
-
-Starts boosting the item already selected on the tradeskill window's Experiment tab, picking each queued stat and clicking Begin and the confirm dialog for every boost; it also turns on the crafting reaction handling. It refuses with a console line when you are not in the world, lack the Experiment AA, a run is already going or no stat is queued, and words it does not know are echoed and skipped.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `flag` | string |  | the stat to boost: -p, -pot or -potency for potency, -cb or -critbonus for crit bonus, or -&lt;stat> for any other stat label the game offers |
-| `count` | int |  | how many boosts of that stat to queue |
-| `...` | string |  | more flag, count pairs, run in the order given |
-
-```text
-ISXOgreEQ2.Experiment:Boost[-p,3,-cb,2]
-```
-
-### `Items`
-
-`ISXOgreEQ2.Experiment:Items`
-
-Lists the numbered item rows on the Experiment tab's item page to the console, briefly enlarging the tradeskill window to read them and then putting it back. It prints a warning instead when you are not in the world, lack the Experiment AA, a run is in progress or no list is showing.
-
-```text
-ISXOgreEQ2.Experiment:Items
-```
-
-### `Run`
-
-`ISXOgreEQ2.Experiment:Run[row,flag,count,...]`
-
-Boosts the item on row `row` of the Experiment item list (the numbers Items prints) with the same flags as Boost. A missing row, a row number out of range or no queued stat is refused with a console line and nothing starts.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `row` | int |  | the item row number from Experiment:Items, starting at 1 |
-| `flag` | string |  | the stat to boost: -p, -pot or -potency, -cb or -critbonus, or -&lt;stat> for any other stat label |
-| `count` | int |  | how many boosts of that stat to queue |
-| `...` | string |  | more flag, count pairs, run in the order given |
-
-```text
-ISXOgreEQ2.Experiment:Run[2,-p,5]
-```
-
-### `Status`
-
-`ISXOgreEQ2.Experiment:Status`
-
-Prints the tradeskill experiment helper's state to the console: running or not, its last status, whether you have the Experiment AA, items done and skipped, boosts made, the last error and the usage lines. It is what a bare `ogre experiment` runs.
-
-```text
-ISXOgreEQ2.Experiment:Status
-```
-
-### `Stop`
-
-`ISXOgreEQ2.Experiment:Stop`
-
-Stops a running experiment and gives the tradeskill window back its size (the same as `ogre end experiment`). When nothing is running it only prints "experiment: not running" to the console.
-
-```text
-ISXOgreEQ2.Experiment:Stop
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Export.md
-
-# ISXOgreEQ2.Export
-
-## Members
-
-### `Busy`
-
-`${ISXOgreEQ2.Export.Busy}`
-
-TRUE from the moment an ability export starts until its file is written or the export is stopped. ISXOgreEQ2.Export:Abilities returns at once and runs in the background, so poll this to know when it is done.
-
-**Returns:** bool: TRUE while an ability export is running; FALSE when none is.
-
-```text
-echo ${ISXOgreEQ2.Export.Busy}
-```
-
-### `Processed`
-
-`${ISXOgreEQ2.Export.Processed}`
-
-How many abilities the running export has processed so far - the count its progress window shows. Reads 0 when no export is running.
-
-**Returns:** int: abilities processed so far by the running export; 0 when idle.
-
-```text
-echo ${ISXOgreEQ2.Export.Processed}
-```
-
-### `Total`
-
-`${ISXOgreEQ2.Export.Total}`
-
-How many abilities the running export will process in all. Reads 0 when no export is running.
-
-**Returns:** int: abilities the running export will process; 0 when idle.
-
-```text
-echo ${ISXOgreEQ2.Export.Total}
-```
-
-## Methods
-
-### `Abilities`
-
-`ISXOgreEQ2.Export:Abilities[flag...]`
-
-Starts the ability export in the background and returns at once: it reads each ability's game info one ability at a time (a server request per ability) and writes OgreSave/EQ2/OgreBot/AbilityExports/&lt;Server>_&lt;Name>_&lt;SubClass>.json, the file OgreBotAPI.Abilities loads. With no flags it is the standard export (no passives, no tradeskill, merged into the existing file); a call while one is running is ignored with a console line, and when it finishes OgreBot reloads its abilities unless -noreloadbot or -nosave was given.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `flag...` | string |  | optional flags in any order: -passive (include passives), -tradeskill (tradeskill export to the crafting XML files), -nodesc, -minlevel &lt;n>, -maxlevel &lt;n>, -j / -a / -e / -m / -gm / -ancient (lowest tier to keep), -new (fresh file, no merge), -na (only abilities not already in the file), -nosave (dry run, nothing written), -noreloadbot; a word that starts with - and is none of these is refused with one line and nothing starts; any other word is an ability ID or name to export only those (a name is looked up by name, a server request) |
-
-```text
-ISXOgreEQ2.Export:Abilities[-passive]
-```
-
-### `Config`
-
-`ISXOgreEQ2.Export:Config[word...]`
-
-The `ogre export` command: with no words it opens the Ability Export options panel, or brings it back if a run hid it. With words it runs, starts or stops the export - see the parameter for each.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word...` | string |  | optional words, any order. The export's own flags, or an ability name or ID, run the export now with exactly those, as Abilities does (a flag that takes a value is followed by it; the panel's saved options are not used or changed). -start runs it now with the panel's options, refused while one is running; -default uses the default options for this call only, without saving them; stop stops a running export (these three: any case, leading dash optional). A dash word that is no flag is named on the console and nothing runs. |
-
-```text
-ISXOgreEQ2.Export:Config[stop]
-```
-
-### `End`
-
-`ISXOgreEQ2.Export:End`
-
-Stops a running ability export (nothing is written, and abilities are not reloaded) and closes the export options window - the same as `ogre end export` or either window's X. When nothing is running and nothing is open it does nothing and says nothing.
-
-```text
-ISXOgreEQ2.Export:End
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/ForWhoGroups.md
-
-# ISXOgreEQ2.ForWhoGroups
-
-## Methods
-
-### `Close`
-
-`ISXOgreEQ2.ForWhoGroups:Close`
-
-Closes the ForWho Groups editor, the same as `ogre end forwhogroups`.
-
-```text
-ISXOgreEQ2.ForWhoGroups:Close
-```
-
-### `List`
-
-`ISXOgreEQ2.ForWhoGroups:List`
-
-Prints your ForWho groups and their members to the console, the same as bare `ogre forwhogroups`.
-
-```text
-ISXOgreEQ2.ForWhoGroups:List
-```
-
-### `Open`
-
-`ISXOgreEQ2.ForWhoGroups:Open`
-
-Opens the ForWho Groups editor.
-
-```text
-ISXOgreEQ2.ForWhoGroups:Open
-```
-
-### `Reload`
-
-`ISXOgreEQ2.ForWhoGroups:Reload`
-
-Re-reads the group files, for a file you edited by hand.
-
-```text
-ISXOgreEQ2.ForWhoGroups:Reload
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Game.md
-
-# ISXOgreEQ2.Game
-
-## Members
-
-### `Busy`
-
-`${ISXOgreEQ2.Game.Busy}`
-
-Whether a login or camp started by ISXOgreEQ2.Game:Login or :Camp is still running. It goes FALSE when the flow finishes, times out or is aborted.
-
-**Returns:** bool: TRUE while a login or camp is in progress; FALSE when idle.
-
-```text
-echo ${ISXOgreEQ2.Game.Busy}
-```
-
-### `State`
-
-`${ISXOgreEQ2.Game.State}`
-
-The step the login or camp flow is on, as a short phrase such as login: wait for login screen or camp: wait for camp to complete. It reads idle when nothing is running.
-
-**Returns:** string: the current login/camp step; idle when nothing is running.
-
-```text
-echo ${ISXOgreEQ2.Game.State}
-```
-
-## Methods
-
-### `Abort`
-
-`ISXOgreEQ2.Game:Abort`
-
-Stops a login or camp that ISXOgreEQ2.Game:Login or :Camp started, resumes the bot if the camp had paused it, and prints aborted. Does nothing when nothing is running.
-
-```text
-ISXOgreEQ2.Game:Abort
-```
-
-### `Camp`
-
-`ISXOgreEQ2.Game:Camp[mode]`
-
-Camps out the current character, pausing the bot first and retrying the camp once if it fails; a failed camp resumes the bot if it was running. It refuses with a console line when you are not in the world or are in combat, and with no word it camps to the login screen and then closes the InnerSpace session.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `mode` | string | `""` | where to stop: charselect (or cs, select) camps to character select and stays; login (or loginscene, loginscreen) camps to the login screen and stays; empty or any other word camps to the login screen and closes the session |
-
-```text
-ISXOgreEQ2.Game:Camp[charselect]
-```
-
-### `ConvertAccounts`
-
-`ISXOgreEQ2.Game:ConvertAccounts[overwrite]`
-
-Copies every account and character from the legacy OldBot file EQ2OgreCommon/DoNotShareWithOthers/EQ2Chars.xml into the account store OgreSavePrivate/EQ2/Accounts.json, and prints how many it wrote. If the store already holds data it refuses with a console line unless you pass overwrite; the XML file is left untouched.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `overwrite` | string | `""` | overwrite, force or TRUE to replace an existing account store; anything else, or nothing, keeps it |
-
-```text
-ISXOgreEQ2.Game:ConvertAccounts
-```
-
-### `Login`
-
-`ISXOgreEQ2.Game:Login[character]`
-
-Logs the named character in from the saved account store, on its only or default server unless -s,&lt;server> follows the name, and as whatever class it was unless -c,&lt;class> does: it fills the login screen, clicks Connect, picks the character at character select if it stops there (first 10 slots only), and when that list does not hold it enters the world on the first listed character the account can play and camps to the login screen to log in from there, waiting up to 180 s to reach the world. It runs over the next frames with progress on the console; it stops with a message when no name is given, the character is locked, every listed character is locked, you are already in as that character, or no saved login exists for it, and if you are in the world on another character it first camps that one (not in combat, bot paused for the camp).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `character` | string |  | the character to log in; its account, password and server come from the saved account store |
-
-```text
-ISXOgreEQ2.Game:Login[${Me.Name}]
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/GetQuest.md
-
-# ISXOgreEQ2.GetQuest
-
-## Methods
-
-### `Help`
-
-`ISXOgreEQ2.GetQuest:Help`
-
-Prints the `ogre getquest` usage lines (start, list, reload, status, stop) to the console, with the reminder that you must stand next to the NPC because it does not walk.
-
-```text
-ISXOgreEQ2.GetQuest:Help
-```
-
-### `List`
-
-`ISXOgreEQ2.GetQuest:List`
-
-Prints every loaded quest row: the quest name, the NPC to hail, the wanted step and the zones it is for, with rows that were never checked against the live game marked [UNVERIFIED]. Prints a warning when no rows are loaded.
-
-```text
-ISXOgreEQ2.GetQuest:List
-```
-
-### `Reload`
-
-`ISXOgreEQ2.GetQuest:Reload`
-
-Re-reads the quest rows from the shipped files (Scripts/Ogre/EQ2/GetQuest/default) and your own (Scripts/OgreSave/EQ2/GetQuest/custom) and prints how many loaded. It is refused with a warning while a run is active.
-
-```text
-ISXOgreEQ2.GetQuest:Reload
-```
-
-### `Start`
-
-`ISXOgreEQ2.GetQuest:Start`
-
-For the zone you are in (`ogre getquest`), hails the configured NPC and takes its quest, then deletes it from your journal and takes it again until it lands on the wanted step or the row's attempt cap (50 by default) runs out; it never walks, so stand within 15 units of the NPC first. It runs on the bot's action queue and refuses with one line while already running, out of the world, or when no row exists for the zone; it turns on the Do Not Accept Quests setting at the start and puts it back when the run ends, and a round that fails (NPC out of range, no conversation) prints why and ends the run; only a wrong step takes another round.
-
-```text
-ISXOgreEQ2.GetQuest:Start
-```
-
-### `Status`
-
-`ISXOgreEQ2.GetQuest:Status`
-
-Prints whether a quest reroll is running or idle, how many rows are loaded, your zone, the last result, and the session's run, success and failure counts.
-
-```text
-ISXOgreEQ2.GetQuest:Status
-```
-
-### `Stop`
-
-`ISXOgreEQ2.GetQuest:Stop`
-
-Aborts a running quest reroll, restores the Do Not Accept Quests setting and prints 'getquest: aborted (auto-accept restored).', and a round already under way stops at its next step. When nothing is running it prints 'getquest: not running.' instead.
-
-```text
-ISXOgreEQ2.GetQuest:Stop
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/HarvestLite.md
-
-# ISXOgreEQ2.HarvestLite
-
-## Methods
-
-### `Interval`
-
-`ISXOgreEQ2.HarvestLite:Interval[ms]`
-
-Sets how often the light harvester runs a pass, in milliseconds (250 to 10000, default 500), and prints the new value; it is not saved. A missing, non-numeric or out-of-range value is refused with a warning and nothing changes.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `ms` | int |  | milliseconds between passes, 250 to 10000 |
-
-```text
-ISXOgreEQ2.HarvestLite:Interval[1000]
-```
-
-### `Off`
-
-`ISXOgreEQ2.HarvestLite:Off`
-
-Turns the light harvester off (`ogre end hl`): no more scans or harvests from the next frame, and it prints 'harvestlite: off'. Your current target is left as it is.
-
-```text
-ISXOgreEQ2.HarvestLite:Off
-```
-
-### `On`
-
-`ISXOgreEQ2.HarvestLite:On`
-
-Turns the light harvester on (`ogre hl`; it starts off and the switch is not saved): every 500 ms it double-clicks your target when that is a resource node within reach (5 units plus both model sizes), and when you have no target, are not moving or casting and have no loot window open it targets the nearest node in reach through the bot's targeting, paused or not. It never walks to a node, drops the node while you are in combat with something within 15 units targeting you, and prints 'harvestlite: ON'.
-
-```text
-ISXOgreEQ2.HarvestLite:On
-```
-
-### `Status`
-
-`ISXOgreEQ2.HarvestLite:Status`
-
-Prints the light harvester's state: on or off, the pass interval, the reach, threat and scan radius, its pass, scan, harvest, target and back-off counts, whether a combat back-off is holding, and what it last did.
-
-```text
-ISXOgreEQ2.HarvestLite:Status
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Heartstone.md
-
-# ISXOgreEQ2.Heartstone
-
-## Methods
-
-### `Now`
-
-`ISXOgreEQ2.Heartstone:Now`
-
-Makes the next Rekindle Bond attempt happen right away instead of waiting out the 15 to 30 minute timer, or looks for a Heartstone now if none has been found yet. It is refused with a warning while the helper is off, and an attempt still does nothing unless you are within 6 units of the Heartstone.
-
-```text
-ISXOgreEQ2.Heartstone:Now
-```
-
-### `Off`
-
-`ISXOgreEQ2.Heartstone:Off`
-
-Turns the Heartstone helper off (`ogre end heartstone`): no more scans or rekindles, and it prints 'heartstone: disabled'. This is not saved, so the helper is on again after the extension reloads.
-
-```text
-ISXOgreEQ2.Heartstone:Off
-```
-
-### `On`
-
-`ISXOgreEQ2.Heartstone:On`
-
-Turns the Heartstone helper back on, prints 'heartstone: ENABLED' and looks again for a Heartstone within 200 units about 3 seconds later. The helper is on by default and works whether or not OgreBot is running: after each zone-in it looks for a Heartstone and, once found, uses Rekindle Bond on it at a random 15 to 30 minute interval, waiting while you are dead or camping out and skipping that turn when you are more than 6 units away.
-
-```text
-ISXOgreEQ2.Heartstone:On
-```
-
-### `Status`
-
-`ISXOgreEQ2.Heartstone:Status`
-
-Prints the guild-hall Heartstone helper's state (`ogre heartstone`): on or off, whether it has found a Heartstone in this zone, the 6-unit reach, the 15 to 30 minute wait, and its scan, attempt and rekindle counts.
-
-```text
-ISXOgreEQ2.Heartstone:Status
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/HideEffects.md
-
-# ISXOgreEQ2.HideEffects
-
-## Methods
-
-### `Clear`
-
-`ISXOgreEQ2.HideEffects:Clear`
-
-Un-hides every hidden effect on this client.
-
-```text
-ISXOgreEQ2.HideEffects:Clear
-```
-
-### `Delete`
-
-`ISXOgreEQ2.HideEffects:Delete[id]`
-
-Un-hides one effect by its id. With no id, or one that is not a positive number, it prints a line and changes nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `id` | int64 |  | The effect id, as the game's hidden list shows it. |
-
-```text
-ISXOgreEQ2.HideEffects:Delete[123456]
-```
-
-### `End`
-
-`ISXOgreEQ2.HideEffects:End`
-
-Stops a run and closes the panel, the same as `ogre end hideeffects` and the panel's X. What is already hidden stays hidden.
-
-```text
-ISXOgreEQ2.HideEffects:End
-```
-
-### `List`
-
-`ISXOgreEQ2.HideEffects:List`
-
-Asks the game to print its list of hidden effects in the EQ2 chat window.
-
-```text
-ISXOgreEQ2.HideEffects:List
-```
-
-### `Open`
-
-`ISXOgreEQ2.HideEffects:Open`
-
-Opens the Hide Effects panel.
-
-```text
-ISXOgreEQ2.HideEffects:Open
-```
-
-### `Reload`
-
-`ISXOgreEQ2.HideEffects:Reload`
-
-Re-reads the effect list from disk, off the pulse.
-
-```text
-ISXOgreEQ2.HideEffects:Reload
-```
-
-### `Reset`
-
-`ISXOgreEQ2.HideEffects:Reset`
-
-Removes your custom additions to the effect list.
-
-```text
-ISXOgreEQ2.HideEffects:Reset
-```
-
-### `Run`
-
-`ISXOgreEQ2.HideEffects:Run`
-
-Runs the hide pass now: walks your effects and hides everything the list claims for your class, the same as bare `ogre hideeffects`.
-
-```text
-ISXOgreEQ2.HideEffects:Run
-```
-
-### `Status`
-
-`ISXOgreEQ2.HideEffects:Status`
-
-Prints what is loaded, what applies to this character and how the last run went to the console. It makes no server call.
-
-```text
-ISXOgreEQ2.HideEffects:Status
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/HUDs.md
-
-# ISXOgreEQ2.HUDs
-
-## Members
-
-### `Diag`
-
-`${ISXOgreEQ2.HUDs.Diag}`
-
-One diagnostic line about the on-screen HUD overlay: whether it is open, which HUD parts are switched on, whether you are in a raid, whether the group or raid part is the one showing, how many updates it has sent and whether the UI host is up. Reading it does one game read and changes nothing.
-
-**Returns:** string: space-separated key=value pairs describing the HUD overlay's state.
-
-```text
-echo ${ISXOgreEQ2.HUDs.Diag}
-```
-
-## Methods
-
-### `Authorized`
-
-`ISXOgreEQ2.HUDs:Authorized[names]`
-
-Replaces the list of character names the HUD's nearest-player alert ignores with one comma-separated list; names match in any case. No argument, or an empty one, clears the list (your group and raid never set the alert off anyway).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `names` | string | `""` | character names separated by commas, no spaces |
-
-```text
-ISXOgreEQ2.HUDs:Authorized["Bob,Alice"]
-```
-
-### `Close`
-
-`ISXOgreEQ2.HUDs:Close`
-
-Closes the on-screen HUD overlay and leaves the switched-on parts as they are. Setting a raid message line or switching a HUD part on later opens it again.
-
-```text
-ISXOgreEQ2.HUDs:Close
-```
-
-### `Open`
-
-`ISXOgreEQ2.HUDs:Open`
-
-Opens the on-screen HUD overlay - a click-through layer that shows the nearest NPC, group or raid member distances and the raid message lines, for the parts that are switched on. If its files cannot be read or the UI host is not up it stays closed and only the log says why.
-
-```text
-ISXOgreEQ2.HUDs:Open
-```
-
-### `Set`
-
-`ISXOgreEQ2.HUDs:Set[key,value]`
-
-Sets one HUD overlay setting by key: a part on or off, a display option, or a position. Switching the npc, group, raid or raidopts part on opens the overlay if it is closed, switching one off never closes it, and an unknown key is ignored.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `key` | string |  | parts (on/off): npc, group, raid, raidopts; options (on/off): hidename, hidecasting, grouphidename, grouphidecasting, raidonly; positions and spacing (numbers): npcx, npcy, groupx, groupy, groupinc, raidx, raidy, raidinc, raidspacer, raidgap, raidoptx, raidopty, raidoptinc; namewidth and groupnamewidth (1-40, the raid and group name column width). Case does not matter |
-| `value` | string |  | 1, TRUE or on to switch on (anything else is off), or the number for a position key |
-
-```text
-ISXOgreEQ2.HUDs:Set[group,TRUE]
-```
-
-### `SetOption`
-
-`ISXOgreEQ2.HUDs:SetOption[slot,text,displaySecs,removeSecs,minUpdateSecs]`
-
-Writes one raid message line on the HUD overlay, with an optional countdown after the text, and removes it after removeSecs; minUpdateSecs then makes the line ignore further writes for that long. A non-empty text opens the overlay if it is closed and empty text blanks the line; a slot outside 1-10 is ignored, and a call without a slot and text prints one usage line.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `slot` | int |  | which raid message line, 1 to 10 |
-| `text` | string |  | the text to show; empty blanks the line |
-| `displaySecs` | int | `0` | seconds of countdown shown after the text; 0 shows no countdown |
-| `removeSecs` | int | `30` | seconds until the line is removed; 0 or less means 30 |
-| `minUpdateSecs` | int | `0` | seconds the line ignores further writes (an empty write still clears it); 0 or less means no lock |
-
-```text
-ISXOgreEQ2.HUDs:SetOption[1,"Next add in:",20,25]
-```
-
-### `Test`
-
-`ISXOgreEQ2.HUDs:Test[on]`
-
-TRUE loads five demo raid message lines (10 s countdown, gone after 15 s) at once, opening the overlay if it is closed; FALSE, or no argument, clears all ten lines if the demo was loaded. A second TRUE does nothing until a FALSE in between.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `on` | bool | `FALSE` | 1, TRUE or on loads the demo lines; anything else clears them |
-
-```text
-ISXOgreEQ2.HUDs:Test[TRUE]
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/IC.md
-
-# ISXOgreEQ2.IC
-
-## Members
-
-### `FileArgs`
-
-`${ISXOgreEQ2.IC.FileArgs}`
-
-The IC File Args text from the IC window (or set with IC:SetFileArgs or the -fileArgs option). A running zone also sees it in its values as options.fileArgs.
-
-**Returns:** string: the IC File Args text; "" when none.
-
-```text
-echo ${ISXOgreEQ2.IC.FileArgs}
-```
-
-### `FileOption`
-
-`${ISXOgreEQ2.IC.FileOption[n]}`
-
-Whether IC File Option n (1, 2 or 3) is ticked in the IC window; what each one means is up to the zone file. Any n outside 1-3 reads NULL.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `n` | int |  | which IC File Option, 1 to 3 |
-
-**Returns:** bool: TRUE when that option is ticked; FALSE when not; NULL for n outside 1-3.
-
-```text
-echo ${ISXOgreEQ2.IC.FileOption[1]}
-```
-
-### `FileOptionLabel`
-
-`${ISXOgreEQ2.IC.FileOptionLabel[n]}`
-
-The text the IC window shows for IC File Option n: a label set with IC:SetFileOptionLabel, else the zone file's own label (the running file, else the one selected in the window), else "IC File Option n". Any n outside 1-3 reads NULL.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `n` | int |  | which IC File Option, 1 to 3 |
-
-**Returns:** string: the option's label as shown; NULL for n outside 1-3.
-
-```text
-echo ${ISXOgreEQ2.IC.FileOptionLabel[2]}
-```
-
-### `Loaded`
-
-`${ISXOgreEQ2.IC.Loaded}`
-
-The number of zone files IC has loaded. It reads 0 until IC first reads its folders, which happens on Reload or the first IC call that needs them (reading this member does not load them).
-
-**Returns:** int: how many zone files are loaded; 0 before the first load.
-
-```text
-echo ${ISXOgreEQ2.IC.Loaded}
-```
-
-### `MaxWait`
-
-`${ISXOgreEQ2.IC.MaxWait}`
-
-Max wait per zone, in seconds (default 3600, saved with the IC settings); 0 waits forever. A zone script still running past it is scored failed (the script itself is not ended) and a steps zone is stopped, and time spent with IC paused or staying in zone until a zone is ready does not count.
-
-**Returns:** int: seconds a zone may run; 0 means no limit.
-
-```text
-echo ${ISXOgreEQ2.IC.MaxWait}
-```
-
-### `Note`
-
-`${ISXOgreEQ2.IC.Note}`
-
-Why the current or last run ended, such as "reported complete", a failure reason or "by user" after a stop. It is cleared when a new run starts.
-
-**Returns:** string: the end reason of the last run; "" while a run is going or before any.
-
-```text
-echo ${ISXOgreEQ2.IC.Note}
-```
-
-### `Paused`
-
-`${ISXOgreEQ2.IC.Paused}`
-
-Whether IC's own pause is on (set by Pause, the IC window, a halt at end of zone or a no-trade shiny). This is not OgreBot's pause.
-
-**Returns:** bool: TRUE while IC is paused; FALSE otherwise.
-
-```text
-echo ${ISXOgreEQ2.IC.Paused}
-```
-
-### `RunId`
-
-`${ISXOgreEQ2.IC.RunId}`
-
-The id of the current or last run, a short hex text that is new each time a zone file starts. The run's values are also saved as OgreSave/EQ2/IC/runs/&lt;RunId>.json; each run start deletes the ones over 7 days old.
-
-**Returns:** string: the current or last run's id; "" before any zone has started.
-
-```text
-echo ${ISXOgreEQ2.IC.RunId}
-```
-
-### `Running`
-
-`${ISXOgreEQ2.IC.Running}`
-
-Whether a run is in flight: TRUE while IC is zoning in, launching a zone script or running a zone. FALSE when idle, done or failed.
-
-**Returns:** bool: TRUE while a run is zoning in, launching or running; FALSE otherwise.
-
-```text
-echo ${ISXOgreEQ2.IC.Running}
-```
-
-### `RunState`
-
-`${ISXOgreEQ2.IC.RunState}`
-
-Where the current or last run stands, as a word: idle, zoning in, launching, running, done or failed.
-
-**Returns:** string: "idle", "zoning in", "launching", "running", "done" or "failed".
-
-```text
-echo ${ISXOgreEQ2.IC.RunState}
-```
-
-### `State`
-
-`${ISXOgreEQ2.IC.State}`
-
-IC's whole state as JSON text: zone files loaded and skipped, its folders, both pauses, the run (state, id, zone, script, step, verdict, max wait), the list and the lockout table. A bare ${ISXOgreEQ2.IC} returns the same text.
-
-**Returns:** string: IC's state as one JSON object.
-
-```text
-echo ${ISXOgreEQ2.IC.State}
-```
-
-### `Validation`
-
-`${ISXOgreEQ2.IC.Validation}`
-
-The answer of the last IC:Validate, as JSON: ok (true when the file would load), errors and warnings (how many), and issues - one for each line it printed, with the list and the step it belongs to (counted from 1), the message, and whether it is only a warning. Empty until IC:Validate has run.
-
-**Returns:** string: JSON, for example {"ok":true,"errors":0,"warnings":0,"issues":[]}; "" before the first IC:Validate.
-
-```text
-echo ${ISXOgreEQ2.IC.Validation}
-```
-
-More: [developer/zone-files/builder.md](../../zone-files/builder.md)
-
-### `Value`
-
-`${ISXOgreEQ2.IC.Value[key]}`
-
-The run's values that IC publishes for the zone file to read (zone, options, run, list, group and more): bare, the whole document as JSON text; with a key, one dotted key such as zone.fullName or run.completed.1 (arrays count from 1, keys are case-sensitive). True/false values read TRUE or FALSE, objects and arrays read as JSON text, an absent key reads NULL and a key that holds empty text reads empty.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `key` | string |  | a dotted key into the values, such as zone.fullName or options.fileArgs; leave it off for the whole document |
-
-**Returns:** string: the whole values document as JSON, or one value as text; NULL before any run, for an absent key, or for a key that holds empty text.
-
-```text
-echo ${ISXOgreEQ2.IC.Value[zone.fullName]}
-```
-
-### `Verdict`
-
-`${ISXOgreEQ2.IC.Verdict}`
-
-The run's verdict: idle (nothing has run), pending (a run is in flight), completed, completedWithFailures (a steps zone ended but a step did not do its job) or failed. A skipped zone and a stopped zone script run read completed, while a stopped steps zone or a stopped zone-in reads failed.
-
-**Returns:** string: "idle", "pending", "completed", "completedWithFailures" or "failed".
-
-```text
-echo ${ISXOgreEQ2.IC.Verdict}
-```
-
-### `Zone`
-
-`${ISXOgreEQ2.IC.Zone}`
-
-The full zone name (with its difficulty) of the current or last run. It is set when a zone file starts, so while IC is still zoning in it names the last zone.
-
-**Returns:** string: the run's full zone name; "" before any zone has started.
-
-```text
-echo ${ISXOgreEQ2.IC.Zone}
-```
-
-### `ZoneEnd`
-
-`${ISXOgreEQ2.IC.ZoneEnd}`
-
-Where a script zone's zone end stands after it called IC:ZoneEnd: none (not asked), busy (calling the group to the guild hall or staying in the zone), halted (halt at end of zone, waiting for Resume), zoneOut (zone out now), calledGH (the group is in the guild hall, so do not zone out) or ghFailed (the call failed; end the zone as usual). It goes back to none when a new run starts or the run is stopped.
-
-**Returns:** string: "none", "busy", "halted", "zoneOut", "calledGH" or "ghFailed".
-
-```text
-echo ${ISXOgreEQ2.IC.ZoneEnd}
-```
-
-## Methods
-
-### `Check`
-
-`ISXOgreEQ2.IC:Check[zone]`
-
-Prints which zone files claim a zone (exact or prefix match) and whether the zone is available according to the lockout table; no zone means the one you are in. When the table is out of date it asks for a fresh read and says to ask again shortly, except while IC is paused, you are out of the world or a read is already pending, when it only says the table is not fresh.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `zone` | string |  | the zone name to check; leave it off for your current zone |
-
-```text
-ISXOgreEQ2.IC:Check["${Zone.Name}"]
-```
-
-### `Complete`
-
-`ISXOgreEQ2.IC:Complete[note]`
-
-For a zone run by a script: marks the run completed, so it is scored COMPLETED when the script exits, while a script that exits without calling this is scored FAILED. It does not end the run, prints nothing, does nothing when no run is in flight, and a steps zone, which completes itself, refuses it with one line.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `note` | string |  | optional text kept as the run's note; empty gives "reported complete" |
-
-```text
-ISXOgreEQ2.IC:Complete["all nameds killed"]
-```
-
-### `End`
-
-`ISXOgreEQ2.IC:End`
-
-Closes IC out, the same as the IC window's X and `ogre end ic`: the window closes, IC's pause clears, and a running zone and list stop as with Stop. Unlike Stop it does not cancel end-of-list actions already under way and says nothing when nothing is running.
-
-```text
-ISXOgreEQ2.IC:End
-```
-
-### `Fail`
-
-`ISXOgreEQ2.IC:Fail[reason]`
-
-Ends the current run at once as FAILED with the reason, printed on the console; a zone script keeps running, a steps zone stops at its current step without its exit steps, and a zone-in stops its route. Does nothing when no run is in flight.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `reason` | string |  | why it failed; empty gives "the script reported failure", or on a steps zone "IC:Fail was called with no reason" |
-
-```text
-ISXOgreEQ2.IC:Fail["group member missing"]
-```
-
-### `List`
-
-`ISXOgreEQ2.IC:List[filter]`
-
-Prints every loaded zone file (folder, path, zone, difficulties, and [delegates] for one that hands off to another file or a script) and a count. A filter keeps only files whose zone or path contains it, any case, with its words joined by a space.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `filter` | string |  | text to match in the zone name or file path; leave it off to list all |
-
-```text
-ISXOgreEQ2.IC:List[Zobboz]
-```
-
-### `Open`
-
-`ISXOgreEQ2.IC:Open`
-
-Opens the IC window, the same as `ogre ic`. Already open does nothing, and it warns when the UI host is not available.
-
-```text
-ISXOgreEQ2.IC:Open
-```
-
-### `Options`
-
-`ISXOgreEQ2.IC:Options[switches...]`
-
-Sets IC options by switch: -&lt;option> turns a tick-box on and -&lt;option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -maxWait=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `switches...` | string |  | one or more option switches, each starting with - |
-
-```text
-ISXOgreEQ2.IC:Options[-loop,-skipShinies=off,-maxWait=5400]
-```
-
-### `Pause`
-
-`ISXOgreEQ2.IC:Pause`
-
-Turns on IC's own pause, which stops IC moving the zone and the list along while OgreBot, and any fight already under way, keep going. Prints "IC PAUSED" when it changes, and time paused does not count against the max wait.
-
-```text
-ISXOgreEQ2.IC:Pause
-```
-
-### `Queue`
-
-`ISXOgreEQ2.IC:Queue[action,args...]`
-
-Edits the IC list: add,&lt;tier>,&lt;path>, add,&lt;tier>,&lt;zone name> or add,&lt;zone name> adds a zone file, startat,&lt;row>,&lt;N> makes that row start at step N (N of 1 or less clears it), and clear empties the list. No action, or any other word, prints the list, and add or startat without their arguments is refused.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `action` | string |  | add, startat or clear; anything else or nothing prints the list |
-| `args...` | string |  | the action's arguments: a tier and path or a zone name for add, a row and step number for startat |
-
-```text
-ISXOgreEQ2.IC:Queue[add,default,"Rage of Cthurath/_04_Zon_Zobboz_The_Graftwerk.json"]
-```
-
-### `Refresh`
-
-`ISXOgreEQ2.IC:Refresh`
-
-Marks IC's cached zone lockout table out of date, so the next check reads it from the game again. Prints "lock table invalidated - it re-seeds on the next check".
-
-```text
-ISXOgreEQ2.IC:Refresh
-```
-
-### `Reload`
-
-`ISXOgreEQ2.IC:Reload`
-
-Re-reads every zone file from IC's folders and prints "N zone(s) from M file(s) - X skipped, Y warning(s)". Same as the IC window's Reload and `ogre ic reload`.
-
-```text
-ISXOgreEQ2.IC:Reload
-```
-
-### `Resume`
-
-`ISXOgreEQ2.IC:Resume`
-
-Clears IC's own pause and prints "IC resumed" when it changes. It is also how you go on after a halt at end of zone or a pause for a no-trade shiny.
-
-```text
-ISXOgreEQ2.IC:Resume
-```
-
-### `Run`
-
-`ISXOgreEQ2.IC:Run[tier,relPath]`
-
-Starts one zone file (not the list): when you are not in its zone and the travel data knows the way, IC first takes the group there (into the file's only variant - a file with several must be queued with one), then a zone that hands off to a script launches it with no arguments (the script reads ${ISXOgreEQ2.IC.Value}) and a steps zone runs its own steps. It refuses with a console line when you are not in the world, a run is already in flight, IC is paused, OgreBot has no profile loaded, the file is missing, not valid or disabled, or it names several variants and you are not in its zone.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `tier` | string |  | which zone file folder: default (the shipped files) or custom (your own, under OgreSave/EQ2/IC/custom) |
-| `relPath` | string |  | the zone file's path inside that folder; further arguments are joined to it with a space |
-
-```text
-ISXOgreEQ2.IC:Run[default,"Rage of Cthurath/_04_Zon_Zobboz_The_Graftwerk.json"]
-```
-
-### `RunList`
-
-`ISXOgreEQ2.IC:RunList[row]`
-
-Starts the queued list from a row (1-based, default the top); a row the queue does not have, or one that is not a number, prints "no row N (the queue has M)" and starts nothing. It refuses with a console line when you are not in the world, a run or the end-of-list actions are still going, or the queue is empty.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `row` | int | `1` | the list row to start at, counting from 1 |
-
-```text
-ISXOgreEQ2.IC:RunList[2]
-```
-
-### `SetFileArgs`
-
-`ISXOgreEQ2.IC:SetFileArgs[text]`
-
-Sets the IC File Args text and saves it; no argument clears it. Only the first argument is used, so quote text that holds commas.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `text` | string |  | the new IC File Args text; empty clears it |
-
-```text
-ISXOgreEQ2.IC:SetFileArgs["fast loot"]
-```
-
-### `SetFileOptionLabel`
-
-`ISXOgreEQ2.IC:SetFileOptionLabel[n,text]`
-
-Sets the text the IC window shows for IC File Option n (1-3); empty text goes back to the zone file's own label or "IC File Option n". The label is cleared when the next zone starts, and n outside 1-3 prints a warning.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `n` | int |  | which IC File Option, 1 to 3 |
-| `text` | string |  | the label to show; empty restores the default |
-
-```text
-ISXOgreEQ2.IC:SetFileOptionLabel[1,"Kill the optional named"]
-```
-
-### `SetMaxWait`
-
-`ISXOgreEQ2.IC:SetMaxWait[seconds]`
-
-Sets Max wait per zone in seconds and saves it; 0 waits forever. A fraction rounds up, a number below 0 becomes 1 and a huge one is held at the largest value, while text that is not a number (or no argument) changes nothing, each with a console line.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `seconds` | number |  | seconds a zone may run; 0 means no limit |
-
-```text
-ISXOgreEQ2.IC:SetMaxWait[5400]
-```
-
-### `Status`
-
-`ISXOgreEQ2.IC:Status`
-
-Prints IC's report on the console: zone files loaded and their folders, both pauses, the lockout table, the run, its verdict and max wait, the current step, the list and the options that are on. Same as `ogre ic status`.
-
-```text
-ISXOgreEQ2.IC:Status
-```
-
-### `Stop`
-
-`ISXOgreEQ2.IC:Stop`
-
-Stops the run and the list where they stand and clears IC's pause: a zone script is no longer tracked but is NOT ended, and a steps zone stops at its current step without running its exit steps. With nothing running it cancels end-of-list actions still under way, or prints "nothing is running" (same as the IC window's End and `ogre ic stop`).
-
-```text
-ISXOgreEQ2.IC:Stop
-```
-
-### `Validate`
-
-`ISXOgreEQ2.IC:Validate[tier,path]`
-
-Checks one zone file by the same rules the Instance Controller uses when it loads zone files, and changes nothing: a file on disk by its tier and path (the same as `ogre ic validate`), or the base64 text of a zone file's JSON. It prints whether the file would load and each problem, and keeps the answer for IC.Validation.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `tier` | string |  | The root the zone file is in: default or custom. With no path, this one argument is read as the base64 text of a zone file's JSON. |
-| `path` | string | `none` | The zone file's path inside that root, ending in .json. |
-
-```text
-ISXOgreEQ2.IC:Validate[custom,"My_Zone.json"]
-```
-
-More: [developer/zone-files/builder.md](../../zone-files/builder.md)
-
-### `Value`
-
-`ISXOgreEQ2.IC:Value[key]`
-
-Prints the run's values on the console: no key prints the whole document and the path of its saved copy, a dotted key prints one value, "" (empty) for empty text, or "NULL (absent)". Before any run it prints "no values - nothing has run yet"; a script reads values with ${ISXOgreEQ2.IC.Value[key]} instead.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `key` | string |  | a dotted key such as zone.fullName; leave it off to print the whole document |
-
-```text
-ISXOgreEQ2.IC:Value[zone.fullName]
-```
-
-### `Wipe`
-
-`ISXOgreEQ2.IC:Wipe`
-
-Declares a wipe now: a steps zone that is running its enter or steps list stops and runs its wipe recovery. Out of the world, or with no such zone running, it prints why and does nothing.
-
-```text
-ISXOgreEQ2.IC:Wipe
-```
-
-### `ZoneEnd`
-
-`ISXOgreEQ2.IC:ZoneEnd`
-
-Called by a zone script where it would zone out: IC runs the zone end a steps zone gets (halt at end of zone, then Call to GH after each zone or Stay in zone until a zone is ready, as ticked), and the script then reads ${ISXOgreEQ2.IC.ZoneEnd} until it is not busy or halted. With no zone script running, or on a steps zone, it prints a warning and does nothing.
-
-```text
-ISXOgreEQ2.IC:ZoneEnd
-```

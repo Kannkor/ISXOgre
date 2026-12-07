@@ -1,2876 +1,2664 @@
-# OgreBot for EverQuest II - documentation, Developers (part 13 of 14)
+# OgreBot for EverQuest II - documentation, Developers (part 13 of 15)
 
 OgreBot is in beta testing. For OgreBot Classic see https://kannkor.github.io/ISXOgre/EQ2/
-This file is ONE PIECE of the documentation: Developers (part 13 of 14) - Developers - API reference - Commands.
+This file is ONE PIECE of the documentation: Developers (part 13 of 15) - Developers - API reference - Commands.
 The entire documentation in one document: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-full.txt
 Index of every page and of every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms.txt
 
 
 ---
 
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/commands/console-c.md
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/commands/ogre.md
 
-# Console commands: C
+# `ogre` commands
 
-## `-CallGH`
+## `abilitydetails`
 
-`-CallGH <who>`
+`ogre abilitydetails [name or id]`
 
-Also: `-CallToGH`
+Show every field your ability export holds for an ability, with a search
 
-Calls to guild hall if not already in one.
-
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `<name or id>` | text | the window opens with nothing picked | An ability's name or ID: a base name picks the rank the bot uses, a rank's full name or an ID picks exactly that rank, and the search box is filled in with it. |
 
-Runs: `OgreBotAPI.Movement:CallGH`
-
 ```text
-oc !c -CallGH igw:${Me.Name}
+ogre abilitydetails Kick
 ```
+
+## `account`
 
-## `-campspot`
+`ogre account`
 
-`-campspot <who> <mindistance> <maxdistance>`
+Show this session's account and access level
 
-Also: `-cs-set-cs`, `-cs`
+```text
+ogre account
+```
 
-Sets campspot.
+## `ae`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `mindistance` | float | `2` | Min. Distance |
-| `maxdistance` | float | `200` | Max. Distance |
+`ogre ae [-nogui] [-targets <n>] [-list]`
 
-Runs: `OgreBotAPI.CampSpot:SetHere`
+Also: `ogre abilityefficiency`
 
+Your abilities' damage / (cast + recovery), at 1 to n targets: a window, or -nogui for the report file
+
 ```text
-oc !c -campspot igw:${Me.Name} 2 200
+ogre ae
 ```
 
-## `-CampToDesktop`
+## `afk`
 
-`-CampToDesktop <who> <loginonly>`
+`ogre afk [0|on|off]`
 
-Also: `-Camp`
+Also: `ogre antiafk`
 
-Camps to the login screen, then closes the session unless loginonly is TRUE. Refused while in combat.
+Keep the session alive (bare = silent; 0 = noisy; off = stop)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `loginonly` | string | `FALSE` |  |
+| `0` | word | bare `ogre afk` turns it on silent | Turn the keepalive on in noisy mode: it prints a line each time it sends its /who all (every 10 to 15 minutes). |
+| `on` | word |  | Turn the keepalive on and keep the silent or noisy choice it already has. |
+| `off` | word |  | Stop the keepalive (the same as `ogre end afk`); invite accepting is not changed. |
+| `invites` | word | off at load | `invites on` or `invites off`: auto-accept group invites from names on your characters list; separate from the keepalive. |
 
-Runs: `OgreBotAPI.Bot:CampToDesktop`
-
 ```text
-oc !c -CampToDesktop igw:${Me.Name} FALSE
+ogre afk off
 ```
 
-## `-CancelCasting`
+## `analysis`
 
-`-CancelCasting <who> <args>`
+`ogre analysis [scan|monitor|taps|export|import|end]`
 
-Also: `-Cancel_Casting`
+Also: `ogre anal`
 
-Cancels the ability you are casting unless it is one of the ability names you list. -HOAbility, -HOAbilityUI and -CastTime &lt;seconds> narrow when it cancels, -CastAbility, -CastAbilityOnPlayer and -CastHOAbilityIconID queue a cast first, and any other -word cancels nothing.
+Watch actors, record what changes and when, and diff two of them
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `args` | rest |  |  |
+| `scan` | word | bare `ogre analysis` opens the window | Scan the zone's actors; add `<member>=<value>` terms (`<member><<value>` and `<member>><value>` too) to keep only matching ones, none reuses the window's terms or scans everything. |
+| `monitor` | word |  | `monitor on\|off\|clear\|list`, or `monitor add <id\|target\|cursor>` / `monitor remove <id>`: pick the actors to watch and record their changes. |
+| `taps` | word |  | `taps on` or `taps off`: log the choice and reward windows that appear (any word but off turns them on). |
+| `export` | word |  | `export [<name>]`: save what was recorded to a file. |
+| `import` | word |  | `import <name\|path>`: load a saved session back in. |
+| `end` | word |  | Stop sampling, the taps and any scan, then close the window (the same as `ogre end analysis`). |
+| `panel` | word |  | Open the window. |
+| `close` | word |  | Close the window only; recording goes on. |
+| `status` | word |  | Print what is monitored, the sample count, the scan and the taps. |
+| `rate` | word |  | `rate <ms>`: how often monitored actors are sampled, 100 to 10000 ms. |
+| `sessions` | word |  | List the saved sessions you can import. |
+
+```text
+ogre analysis monitor add target
+```
+
+## `assist`
 
-Runs: `OgreBotAPI.Abilities:CancelCasting`
+`ogre assist`
 
+Show who this toon is assisting right now, and why
+
 ```text
-oc !c -CancelCasting igw:${Me.Name} "Bulwark of Order"
+ogre assist
 ```
 
-## `-cancelcastnoexport`
+## `atb`
 
-`-cancelcastnoexport <who> <abilityname>`
+`ogre atb`
 
-Also: `-ccstnoexport`, `-castnoexport`, `-CastAbilitynoexport`, `-cast_abilitynoexport`
+Also: `ogre autotargetbalance`
 
-Queues the named ability (a name or an id) only if the toon knows it and it is off cooldown, and silently does nothing otherwise. Despite the name it does not cancel the current cast.
+Open OgreBot at the AutoTarget tab (Balance generator)
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `abilityname` | string | `Nothing` |  |
+```text
+ogre atb
+```
+
+## `autologin`
+
+`ogre autologin`
 
-Runs: `OgreBotAPI.Abilities:CastNoExport`
+Open the auto-login config panel
 
 ```text
-oc !c -cancelcastnoexport igw:${Me.Name} Kick
+ogre autologin
 ```
 
-## `-CancelDetrimental`
+## `bgrender`
 
-`-CancelDetrimental <who> <mainid> <backdropid>`
+`ogre bgrender [on|off|draw <ms>|hz <n>|force on|off|hold <name>|release <name>|clear]`
 
-Cancels the detrimental effect on you whose main icon id and backdrop icon id match the two values. Both 0 does nothing, and no match prints a console line.
+Skip drawing while this client is in the background (once a second; full drawing when active)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `mainid` | string | `0` |  |
-| `backdropid` | string | `0` |  |
+| `on` | word | off at load; bare `ogre bgrender` prints the status | Turn background render skipping on. |
+| `off` | word |  | Turn it off - full drawing again (the same as `ogre end bgrender`). |
+| `draw` | word |  | Set how often a background client still draws a frame, the `<ms>` after it. |
+| `<ms>` | number | 1000 | The background draw interval in milliseconds; 0 means never draw in the background. |
+| `hz` | word |  | Set the background loop cap, the `<n>` after it. |
+| `<n>` | number | 100 | Loops per second while in the background; 0 means no cap. |
+| `hold` | word |  | `hold <name>`: keep every frame drawn until that name is released (for scripts that need the screen drawn). |
+| `release` | word |  | `release <name>`: drop that hold. |
+| `clear` | word |  | Drop every hold. |
 
-Runs: `OgreBotAPI.Cures:CancelDetrimental`
+```text
+ogre bgrender on
+```
+
+## `bot`
+
+`ogre bot [<toon>] [-s <server>] [-c <class>]`
+
+Load OgreBot (logs &lt;toon> in first if given, on that server and as that class if given)
+
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `<toon>` | name | OgreBot loads on the character you are on now | Log this character in first, then load OgreBot. |
+| `-s` | flag |  | Log in on the server named next (`-server` works too); needed when the character is on more than one server and none is the default. |
+| `<server>` | name | the character's default server | The server for `-s`; `ogre login -?` lists the short forms. |
+| `-c` | flag |  | Log in as the class named next (`-class` works too). |
+| `<class>` | name | whatever class it was | The class for `-c`. |
 
 ```text
-oc !c -CancelDetrimental igw:${Me.Name} 612 317
+ogre bot Mytoon
 ```
 
-## `-CancelGroupWaterBreathing`
+## `buycrate`
 
-`-CancelGroupWaterBreathing <who>`
+`ogre buycrate [-r|-h|-all]`
 
-Cancels this class's group water-breathing effect if it is running. A class without one does nothing.
+Buy this zone's heroic/raid crates (-r raid, -h heroic, -all)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `-r` | flag | with no flag both crates are bought | Buy only the raid crate (`-raid` works too). |
+| `-h` | flag |  | Buy only the heroic crate (`-heroic` works too). |
+| `-all` | flag | on | Buy both the heroic and the raid crate. |
 
-Runs: `OgreBotAPI.Abilities:CancelGroupWaterBreathing`
+```text
+ogre buycrate -r
+```
+
+## `buyfuel`
+
+`ogre buyfuel [amount]`
+
+Buy the EXAMINED fuel up to &lt;amount> in the guild fuel depot
+
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `<amount>` | number | 90000 | Buy the examined fuel until the guild Fuel Depot holds this many. |
 
 ```text
-oc !c -CancelGroupWaterBreathing igw:${Me.Name}
+ogre buyfuel 50000
 ```
 
-## `-CancelMaintained`
+## `buyoverseermissions`
 
-`-CancelMaintained <who> <abilityname> <args>`
+`ogre buyoverseermissions [flags] | stop | status`
 
-Also: `-Cancel_Maintained`, `-CancelMaintainedForWho`, `-Cancel_MaintainedForWho`
+Also: `ogre bom`
 
-Cancel Maintained ability
+Buy Overseer missions from the Administrator agent
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who acts - leave blank to use the For Who window. |
-| `abilityname` | string | `DefaultAbilityHere` | Ability to cancel |
-| `args` | rest |  |  |
+| `-season` | flag | bare = the options on this character's Overseer Buy tab | `-season <n>`: only missions of season 1 to 7 (`-s` works too). |
+| `-colour` | flag | any colour | `-colour <name>`: only Blue, Yellow, Purple or Green missions (`-c` / `-color` work too). |
+| `-num` | flag | 10 | `-num <n>`: how many different missions to buy (`-n` works too). |
+| `-amount` | flag | 10 | `-amount <n>`: how many of each to buy, at most 20 (`-a` works too). |
+| `-replenishonly` | flag | off | Only top up missions you already have (`-r` / `-ro` work too). |
+| `-noscribe` | flag | scribe is on | Do not scribe the bought missions (`-scribe` turns it back on). |
+| `-destroy` | flag | off | Destroy the copies left over after scribing (`-nodestroy` turns it off). |
+| `-gettogh` | flag | off | Go to the guild hall when the run finishes (`-gh`; `-nogettogh` / `-nogh` turn it off). |
+| `stop` | word |  | Stop a running buy (`abort` works too). |
+| `status` | word |  | Print how the buy run is going. |
 
-Runs: `OgreBotAPI.Abilities:CancelMaintainedFor`, `OgreBotAPI.Abilities:CancelMaintainedFor`
-
 ```text
-oc !c -CancelMaintained igw:${Me.Name} "Spirit of the Wolf"
+ogre buyoverseermissions -num 5 -amount 2
 ```
 
-## `-CancelOnCast`
+## `camp`
 
-`-CancelOnCast <who> <abilityname>`
+`ogre camp [charselect]`
 
-Fires the Cancel On Cast rows as if you had just cast this ability. Example: -CancelOnCast igw:${Me.Name} "Kick"
+Camp out to login+exit ('charselect' stays at char select)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `abilityname` | string |  | The ability name to trigger on. |
-
-Runs: `OgreBotAPI.Abilities:CancelOnCast`
+| `charselect` | word | camps to the login screen, then exits the game | Camp to character select and stay there (`cs` / `select` work too). |
 
 ```text
-oc !c -CancelOnCast igw:${Me.Name} Kick
+ogre camp charselect
 ```
 
-## `-Cast_Interrupt`
+## `chatcmd`
 
-`-Cast_Interrupt <who> <mobnameid> <calledfrom>`
+`ogre chatcmd [off|status|debug [on|off]|reloadauth|test <chattype> <speaker> [message]]`
 
-Also: `-CastInterrupt`
+Run the commands your own characters send you in chat
 
-Casts an interrupt the toon has ready at the given mob (an exact name or an actor id), first cancelling its current cast unless that is already an interrupt. It echoes when the mob is not found or no interrupt is ready.
-
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `mobnameid` | string |  |  |
-| `calledfrom` | string | `OgreConsole_Cast_Interrupt` |  |
-
-Runs: `OgreBotAPI.Abilities:CastInterrupt`
+| `off` | word | bare `ogre chatcmd` turns it on | Stop running commands sent to you in chat (the same as `ogre end chatcmd`). |
+| `status` | word |  | Print whether it is on, how many names it trusts, and how many lines it ran or rejected. |
+| `reloadauth` | word |  | Re-read the names of your own characters whose chat lines it will obey. |
 
 ```text
-oc !c -Cast_Interrupt igw:${Me.Name} ${Target.ID} MyScript
+ogre chatcmd status
 ```
 
-## `-CastAbility`
+## `cm`
 
-`-CastAbility <who> <abilityname>`
+`ogre cm [-small|-large]`
 
-Also: `-cancelcast`, `-ccst`, `-cast`, `-cast_ability`
+Also: `ogre collection`, `ogre collections`
 
-Casts an ability at your current target, by name or id.
+Add collectibles from your collectible depot to your collections
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `abilityname` | string | `Nothing` | Spell to be cast |
+| `-small` | flag | the nearest Collectible Depot, else your Personal Collectible Stash | Use the Collectible Depot (the small one) only. |
+| `-large` | flag |  | Use the Collectible Depot (Large) only. |
+| `-inventory` | flag | off | Add the collectibles in your bags instead of a depot (`1` / `-1` work too). |
 
-Runs: `OgreBotAPI.Abilities:Cast`
-
 ```text
-oc !c -CastAbility igw:${Me.Name} Kick
+ogre cm -large
 ```
 
-## `-CastAbilityInSeconds`
+## `codexinspect`
 
-`-CastAbilityInSeconds <who> <abilityname> <seconds>`
+`ogre codexinspect <Name[,Name...]|reset>`
 
-Casts the named ability after a delay, through the same checks as -CastAbility when the time is up. A bare number is seconds, a suffix such as 500ms is honoured, and a blank ability name only echoes an error.
+Inspect group/raid members and upload their gear to eq2codex.com
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `abilityname` | string | `Nothing` |  |
-| `seconds` | string | `1` |  |
-
-Runs: `OgreBotAPI.Abilities:CastInSeconds`
+| `<Name[,Name...]>` | text | bare prints the status and the usage | Inspect these group or raid members (names split by commas) and upload their gear to eq2codex.com. |
+| `reset` | word |  | Reset your active raid on eq2codex.com. |
+| `status` | word |  | Print how the upload pass is going (`?` works too). |
 
 ```text
-oc !c -CastAbilityInSeconds igw:${Me.Name} Kick 5
+ogre codexinspect Alpha,Bravo
 ```
 
-## `-CastAbilityNoChecks`
+## `codextoon`
 
-`-CastAbilityNoChecks <who> <abilityname>`
+`ogre codextoon [status]`
 
-Tells [Bots] to cast a specific [ability]. Note - Abilities must be base names. Kick will work. Kick III will not. Note - This does NO checks about the ability. It just clicks it.
+Upload your own gear/stat snapshot to eq2codex.com
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `abilityname` | string | `Nothing` | Spell to be cast |
+| `status` | word | bare uploads your own gear and stats now | Print the upload status instead of uploading (`?` works too). |
 
-Runs: `OgreBotAPI.Abilities:CastNoChecks`
+```text
+ogre codextoon
+```
+
+## `commandpacks`
+
+`ogre commandpacks`
+
+Also: `ogre packs`
+
+Re-read the console's commands, including command packs (Scripts/OgreExternal)
 
 ```text
-oc !c -CastAbilityNoChecks igw:${Me.Name} Kick
+ogre commandpacks
 ```
 
-## `-CastAbilityOnNPC`
+## `commands`
 
-`-CastAbilityOnNPC <who> <abilityname> <mobnameid>`
+`ogre commands`
 
-Also: `-castonnpc`, `-castonmob`
+Also: `ogre help`
 
-Tells [Bots] to cast a specific [ability] on an [NPC]. Note - Abilities must be base names. Kick will work. Kick III will not.
+Open the Commands panel: every ogre command, searchable and runnable
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `abilityname` | string | `Nothing` | Spell to be cast |
-| `mobnameid` | string | `0` | NPC ID or NPC Name. \${Target.ID} will work fine |
+```text
+ogre commands
+```
 
-Runs: `OgreBotAPI.Abilities:CastOnNPC`
+## `console`
 
+`ogre console`
+
+Also: `ogre oc`, `ogre ogreconsole`
+
+Open the OgreConsole window
+
 ```text
-oc !c -CastAbilityOnNPC igw:${Me.Name} Kick ${Target.ID}
+ogre console
 ```
 
-## `-CastAbilityOnPlayer`
+## `contentbuilder`
 
-`-CastAbilityOnPlayer <who> <abilityname> <onplayer>`
+`ogre contentbuilder [<tier> <path>]`
 
-Also: `-cancelcaston`, `-ccaston`, `-caston`, `-cast_ability_on_player`
+Also: `ogre icbuilder`
 
-Tells [Bots] to cast a specific [ability]. Note - Abilities must be base names. Kick will work. Kick III will not.
+Build and edit Instance Controller zone files and fight files as boxes: every step and its options, checked as you go
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `abilityname` | string | `Nothing` | Spell to be cast |
-| `onplayer` | string | `${Me.Name}` | Cast spell on this player |
-
-Runs: `OgreBotAPI.Abilities:CastOnPlayer`
+| `<tier>` | text | opens the window | The root the zone file is in: default or custom. Leave it and the path out to open the window as it was. |
+| `<path>` | text | none | The zone file's path inside that root, ending in .json; the rest of the line, spaces and all. |
 
 ```text
-oc !c -CastAbilityOnPlayer igw:${Me.Name} "Spirit of the Wolf" ${Me.Name}
+ogre contentbuilder custom mine/My_Zone.json
 ```
 
-## `-CastAbilityOnPlayerInSeconds`
+## `craft`
 
-`-CastAbilityOnPlayerInSeconds <who> <abilityname> <onplayer> <seconds>`
+`ogre craft [status|start|writs|tinker|lll|stop|end|minimize|scan|add|set|shop|?]`
 
-Casts the ability on the named player after a delay, through the same checks as -CastAbilityOnPlayer when the time is up. A bare number is seconds, and a blank player (or DoesNotExist) means the toon that sent the command.
+Also: `ogre craft2`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `abilityname` | string | `Nothing` |  |
-| `onplayer` | string | `${Me.Name}` |  |
-| `seconds` | string | `1` |  |
+Open the crafting panel
 
-Runs: `OgreBotAPI.Abilities:CastOnPlayerInSeconds`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `status` | word | bare `ogre craft` opens the panel and turns on craft reactions | Print what crafting is doing, how many are crafted and the last error. |
+| `start` | word |  | Craft what is in the queue. |
+| `writs` | word |  | Run the writ flow. |
+| `tinker` | word |  | Run auto tinkering. |
+| `lll` | word |  | Run low level leveling. |
+| `stop` | word |  | Stop the run; the panel stays open. |
+| `end` | word |  | Stop everything and close the window (the same as `ogre end craft`). |
+| `minimize` | word |  | Roll the window up to its title bar; crafting goes on, bare `ogre craft` brings it back. |
+| `scan` | word |  | Re-read your recipe book. |
+| `add` | word |  | `add <recipe name\|id\|lastknownrecipe> [<quantity>]`: put a recipe in the queue; a trailing whole number is the quantity (default 1), lastknownrecipe is the last one you scribed. |
+| `set` | word |  | `set <key> <value>`: change one craft setting (saved a second later). |
+| `shop` | word |  | `shop books`, `shop sell <name>...` or `shop destroy <name>...`: run one merchant errand by hand (not while a craft runs). |
+| `?` | word |  | Print the word list (`help` works too). |
+| `pause` | word |  | `pause` or `pause on` pauses the run; `pause off` resumes it. |
+| `clear` | word |  | Empty the queue. |
+| `queue` | word |  | List what is in the queue. |
+| `quest` | word |  | Craft the recipe steps of your current quest until none is left. |
+| `save` | word |  | Save the craft settings now. |
+| `reload` | word |  | Re-read the craft settings and the data files. |
 
 ```text
-oc !c -CastAbilityOnPlayerInSeconds igw:${Me.Name} "Spirit of the Wolf" ${Group[1].Name} 10
+ogre craft writs
 ```
 
-## `-CastAbilityOnPlayerNoChecks`
+## `craftgm`
 
-`-CastAbilityOnPlayerNoChecks <who> <abilityname> <onplayer> <calledfrom>`
+`ogre craftgm [<range>] | scan [<range>] | start [<range>] | queue [<range>] | status | stop | end | close  [depot|nodepot]`
 
-Queues the ability on the named player without the readiness checks -CastAbilityOnPlayer makes, though the player must still be present. A blank player (or DoesNotExist) means yourself, and an ability the toon does not know does nothing.
+Open the Grandmaster crafting panel ((Master) scrolls -> (Grandmaster) crafts)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `abilityname` | string | `Nothing` |  |
-| `onplayer` | string | `DoesNotExist` |  |
-| `calledfrom` | string | `OgreBotAPI` |  |
-
-Runs: `OgreBotAPI.Abilities:CastOnPlayerNoChecks`
+| `<range>` | text | bare opens the panel and does nothing else | A level (`131`), a range (`131-135` or `131 135`), or `all`; on its own it opens the panel with the range filled in and scans nothing. |
+| `scan` | word |  | `scan [<range>]`: open the panel and find the (Master) scrolls to craft, crafting nothing. |
+| `start` | word |  | `start [<range>]`: open the panel and scan, queue and craft the (Grandmaster) recipes. |
+| `queue` | word |  | `queue [<range>]`: scan and replace the Craft queue with the (Grandmaster) recipes, then stop; never uses the Scroll Depot. |
+| `status` | word |  | Print the state; does not touch the panel. |
+| `stop` | word |  | Stop a run; the panel stays as it is. |
+| `end` | word |  | Stop a run and close the panel (the same as `ogre end craftgm`). |
+| `close` | word |  | The same as end. |
+| `depot` | word | as last set (off to start) | Also pull scrolls from the Scroll Depot; sticks, and works with any word that takes a range. |
+| `nodepot` | word |  | Use your bags only (`bagsonly` works too); sticks. |
 
 ```text
-oc !c -CastAbilityOnPlayerNoChecks igw:${Me.Name} "Spirit of the Wolf" ${Group[1].Name} MyScript
+ogre craftgm start 131-135 depot
 ```
 
-## `-CastBulwarkImmediately`
+## `craftingmats`
 
-`-CastBulwarkImmediately <who>`
+`ogre craftingmats [-<expansion> -<category> ...] | ogre craftingmats plan|help|end`
 
-Casts Bulwark of Order right now: it queues the cast at high priority, cancels any other cast in the way and tries once more a second later if it has not gone off. If the ability is not in the toon's export or not ready, it casts nothing and warns everyone, at most once every 30 seconds.
+Also: `ogre cmats`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+Edit the crafting-mats lists; with flags, pull a craft's mats from the harvest depot
 
-Runs: `OgreBotAPI.Abilities:CastBulwark`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `-<expansion>` | flag | with only a category, Visions of Vetrovia | Which list to pull from: -vov, -cd, -mm, -pop or -ka (any list file's key); several may be given. |
+| `-<category>` | flag | the list's own line (signature; for -ka daily and weekly) | -sig (or -s), -daily (or -d) or -weekly (or -w). |
+| `plan` | word |  | `plan [-<expansion> -<category> ...]`: print the shopping list and stop, without the depot (`preview` and `-plan` work too). |
+| `help` | word |  | Print the usage (`?` works too). |
+| `end` | word |  | Stop a pull and close the editor (the same as `ogre end craftingmats`). |
+| `panel` | word | bare `ogre craftingmats` opens the editor | Open the list editor (`config` / `edit` work too). |
 
 ```text
-oc !c -CastBulwarkImmediately igw:${Me.Name}
+ogre craftingmats -vov -sig
 ```
-
-## `-CastGroupWaterBreathing`
 
-`-CastGroupWaterBreathing <who>`
+## `craftlite`
 
-Casts this class's group water-breathing ability through the normal cast path. A class without one, or a character whose ability export does not list it, does nothing (the reason goes to the log file).
+`ogre craftlite`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+Also: `ogre cl`
 
-Runs: `OgreBotAPI.Abilities:CastGroupWaterBreathing`
+Cast crafting reactions only (no panel, no queue)
 
 ```text
-oc !c -CastGroupWaterBreathing igw:${Me.Name}
+ogre craftlite
 ```
 
-## `-CastHOIconID`
+## `dets`
 
-`-CastHOIconID <who> <iconid> <calledfrom>`
+`ogre dets [m|target] [-noinfo]`
 
-Casts the toon's own ability that matches the given heroic opportunity icon id, through the same checks as -CastAbility. An icon id of -2 or blank does nothing, and so does an icon no owned ability matches right now.
+Also: `ogre detrimentals`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `iconid` | string | `-2` | The HO icon id to cast an ability for (a number, not an ability name); -2 casts nothing. |
-| `calledfrom` | string | `CastHOIconID` |  |
+Dump your detrimentals, with Name and Description (a server read each; -noinfo skips them)
 
-Runs: `OgreBotAPI.Abilities:CastHOIcon`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `m` | word | your own detrimentals | Dump your maintained effects instead (`maintained` works too). |
+| `target` | word |  | Dump your target's effects instead (`t` works too). |
+| `-noinfo` | flag | Name and Description are read (one server read each) | Skip the Name and Description - a cheap dump with the icon pair only. |
 
 ```text
-oc !c -CastHOIconID igw:${Me.Name} 3 MyScript
+ogre dets target -noinfo
 ```
 
-## `-CastRescue_AP`
+## `effecttracker`
 
-`-CastRescue_AP <who> <calledfrom> <args>`
+`ogre effecttracker [on|off|npc on|merge|status|end]`
 
-Casts a rescue at your NPC target: a threat-position-increase ability first, or a force-target ability when there is none (-NoForceTargets skips that step). -TargetID or -ActorID &lt;id> aims at that actor, other arguments narrow the ability query, and a console line says when nothing was found.
+Also: `ogre oet`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `calledfrom` | string | `OgreBotAPI:CastRescue` |  |
-| `args` | rest |  |  |
+Capture what every detrimental and NPC effect says it does, into the shared zone dataset
 
-Runs: `OgreBotAPI.Abilities:CastRescue`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `on` | word | bare opens the window | Start capturing your detrimental effects. |
+| `off` | word |  | Stop both captures (players and NPCs); the window stays open. |
+| `npc` | word |  | `npc on` or `npc off`: also capture NPC effects. |
+| `merge` | word |  | Merge every character's captures for the zone you are in into the zone's one dataset file. |
+| `status` | word |  | Print what is armed and how much was captured. |
+| `end` | word |  | Stop both captures and close the window (the same as `ogre end effecttracker`). |
+| `panel` | word |  | Open the window. |
+| `close` | word |  | Close the window only. |
+| `reload` | word |  | Re-read the capture files from disk; anything not yet saved is dropped. |
+| `describe` | word | on | `describe on` or `describe off`: read each new effect's info once from the server (off loses only the Description). |
+| `closewindow` | word |  | `closewindow [all]`: close one leftover examine window, or all of them. |
 
 ```text
-oc !c -CastRescue_AP ${Me.Name} CastRescue -NoForceTargets
+ogre effecttracker on
 ```
 
-## `-Champions_Zone_Resetter`
+## `encounter`
 
-`-Champions_Zone_Resetter <who> <zonename>`
+`ogre encounter [reload|debug comms|steps on|off|sequences]`
 
-Uses your Champion's Zone Lockout Reset item to reset the lockout of the named zone, picking it from the item's select window, and skips when the reset is on cooldown. Runs in the action queue, and prints a console line and stops when the item is not in your bags.
+Encounter authoring: reload the json from disk, toggle the debug echoes, list live sequences
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `zonename` | string | `DoesNotExist` |  |
+| `reload` | word | bare prints the word list | Re-read the encounter json from disk and swap it in; a line follows with the loaded, scanned and error counts. |
+| `debug` | word |  | `debug comms on\|off` or `debug steps on\|off`: console echo for comms or step changes; `debug` alone prints the current switches. |
+| `sequences` | word |  | List every live sequence: its step, how long it has been there and what holds it (`seq` works too). |
 
-Runs: `OgreBotAPI.Zone:ChampionsResetter`
-
 ```text
-oc !c -Champions_Zone_Resetter ${Me.Name} "${Zone.Name}"
+ogre encounter reload
 ```
 
-## `-ChangeBeltAdorn`
+## `encounterrecorder`
 
-`-ChangeBeltAdorn <who> <value> <unequip>`
+`ogre er [on | off | end | status | start | stop | mark <text> | pets | npceffects | everydet | trash | onforwho | offforwho | pages [zone] [rebuild] | upload [on|off|now] | raid <slug> | raids]`
 
-Changes your belt adorn. Valid options are stun stifle mez fear medic.
+Also: `ogre er`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `?` | Which adornment to put on the belt: Stun, Stifle, Mez, Fear or Medic. |
-| `unequip` | string | `TRUE` | Unequip belt |
+Record every fight as it happens: one folder per named, one per pull
 
-Runs: `OgreBotAPI.Inventory:ChangeBeltAdorn`
+## `examine`
 
+`ogre examine [on|off|reset]`
+
+Examine each NEW detrimental signature once and report it
+
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `on` | word | bare turns it on | Examine each new detrimental once and report its Name and Description (`start` works too). |
+| `off` | word |  | Stop examining (`stop` works too; the same as `ogre end examine`). |
+| `reset` | word |  | Forget the ones already seen, so each is examined again (`clear` works too). |
+| `status` | word |  | Print whether it is on and what it has seen. |
+
 ```text
-oc !c -ChangeBeltAdorn igw:${Me.Name} Stun TRUE
+ogre examine reset
 ```
 
-## `-ChangeCampSpot`
+## `experiment`
 
-`-ChangeCampSpot <who> <x> <y> <z>`
+`ogre experiment [-<stat> <n>]... | items | run <row> ...`
 
-Also: `-Change_CampSpot`, `-ccs`, `-ChangeCampSpotWho`, `-Change_Campspot_Who`, `-ccsw`, `-ccsfw`
+Also: `ogre experimentui`
 
-Relays a change to active campspots.
+Boost item stats on the tradeskill Experiment tab
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who acts - leave blank to use the For Who window. |
-| `x` | string |  | X, or the name of a point of interest in this zone |
-| `y` | string |  | YCord |
-| `z` | string |  | ZCord |
+| `-<stat>` | flag | bare prints the status and the usage | A stat to boost on the item already selected on the Experiment tab: -potency (or -p), -critbonus (or -cb), or any other option's label. |
+| `<n>` | number |  | How many times to boost the stat before it; a count of 0 or less adds nothing. |
+| `items` | word |  | List the item rows on the Experiment tab. |
+| `run` | word |  | `run <row> -<stat> <n> ...`: the same boost on item row `<row>` from `items`. |
+| `stop` | word |  | Stop and put the window size back (`off` works too; the same as `ogre end experiment`). |
+| `status` | word |  | Print the state and the usage. |
 
-Runs: `OgreBotAPI.CampSpot:SetLoc`
-
 ```text
-oc !c -ChangeCampSpot igw:${Me.Name} ${Me.X} ${Me.Y} ${Me.Z}
+ogre experiment -potency 3
 ```
 
-## `-ChangeCastStackListBoxItem`
+## `export`
 
-`-ChangeCastStackListBoxItem <who> <object> <value> <silentmode>`
+`ogre export [flags]`
 
-Also: `-ChangeCastStack`, `-CCastStack`, `-CCStack`
+Also: `ogre abilityexport`
 
-Changes a list box item on the CAST STACK tab only.
+Open the export panel; with export flags (-passive, -new, -maxlevel 130 ...) run the export now with them; -start runs the panel's options, -default the defaults
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `object` | string |  | Ability name |
-| `value` | string | `TRUE` | TRUE - FALSE or TOGGLE |
-| `silentmode` | bool | `FALSE` | Silent mode. TRUE or FALSE |
-
-Runs: `OgreBotAPI.CastStack:SetEntry`
+| `-default` | flag | the current saved options | Use the default options for this run only; the saved ones are not changed. |
+| `-start` | flag | bare opens the options panel | Run the export now, without the options panel. |
+| `-stop` | flag |  | Stop an export that is running. |
+| `<export flags>` | string |  | Any flag ISXOgreEQ2.Export:Abilities takes (-passive, -tradeskill, -NoAscension, -AscensionOnly, -nodesc, -j/-a/-e/-m/-gm/-ancient, -minlevel &lt;n>, -maxlevel &lt;n>, -new, -nonew, -NewAbilities, -nosave, -noreloadbot, -consolidate, -consolidateOnly, -clearcache, -path &lt;file>), or an ability name or ID: runs the export now with exactly these. |
 
 ```text
-oc !c -ChangeCastStackListBoxItem igw:${Me.Name} "Absorb Magic" TOGGLE FALSE
+ogre export -new -maxlevel 130
 ```
 
-## `-ChangeCastStackListBoxItemByTag`
+## `find`
 
-`-ChangeCastStackListBoxItemByTag <who> <object> <value> <partial> <silentmode>`
+`ogre find <name> [-rorr]`
 
-Also: `-ChangeCastStackByTag`, `-CCastStackByTag`, `-CCStackByTag`
+Watch for named actors and waypoint them when they spawn
 
-Changes a list box item on the CAST STACK tab only by custom Tags.
-
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `object` | string |  | Tag name |
-| `value` | string | `TRUE` | Status: (Enabled/Disabled) TRUE or FALSE or Toggle |
-| `partial` | bool | `FALSE` | Partial match: TRUE or FALSE (case sensitive) |
-| `silentmode` | bool | `FALSE` | Silent mode. TRUE or FALSE (case sensitive) |
+| `<name>` | name | bare prints the usage and the built-in options | Watch for actors with exactly this name (any case); each word is one name, and the list replaces the old one and does one scan now. |
+| `-rorr` | flag |  | Watch for the four Renewal of Ro researchers. |
+| `-add` | flag |  | `-add <name>`: add a name to the list. |
+| `-remove` | flag |  | `-remove <name>`: take a name off the list. |
+| `-clear` | flag |  | Empty the list. |
+| `-list` | flag |  | Print the list. |
+| `-on` | flag |  | Start watching. |
+| `-off` | flag |  | Stop watching (the same as `ogre end find`). |
+| `-scan` | flag |  | Look for the listed names now. |
+| `-status` | flag |  | Print whether it is watching and how many names. |
+| `-panel` | flag |  | Open the window. |
 
-Runs: `OgreBotAPI.CastStack:SetEntryByTag`
-
 ```text
-oc !c -ChangeCastStackListBoxItemByTag igw:${Me.Name} AE FALSE FALSE FALSE
+ogre find Gorenaire
 ```
 
-## `-ChangeLootOptions`
+## `forwhogroups`
 
-`-ChangeLootOptions <who> <args>`
+`ogre forwhogroups [list|panel|reload]`
 
-Changes loot options. Parameters after = Options you want. Such as LO or RR or FFA. See wiki for full possible parameters.
+Also: `ogre fwg`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `args` | rest |  |  |
+Name a set of toons once, then select them all with one *Team:&lt;group> for-who token
 
-Runs: `OgreBotAPI.Loot:SetOptions`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `list` | word | bare prints the groups | Print every group and its toons. |
+| `panel` | word |  | Open the editor where you name groups (`config` works too). |
+| `reload` | word |  | Re-read the groups from disk (`refresh` works too). |
+| `close` | word |  | Close the editor (the same as `ogre end forwhogroups`). |
 
 ```text
-oc !c -ChangeLootOptions ${Me.Name} RR T AN
+ogre forwhogroups panel
 ```
 
-## `-ChangeOgreBotUIOption`
+## `getquest`
 
-`-ChangeOgreBotUIOption <who> <args>`
+`ogre getquest [list|reload|status|off]`
 
-Changes an OgreBot option: a checkbox (TRUE / FALSE / TOGGLE), a text box, a dropdown or a slider (its value). Param 1 = For who. Param 2 = the option's name - in OgreBot, right-click the option and choose Copy &lt;name>. Param 3 = the value.
+Hail the configured NPC for this zone and pick up its quest (you must be standing next to them)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `args` | rest |  |  |
-
-Runs: `OgreBotAPI.Options:Set`
+| `list` | word | bare hails this zone's NPC and takes the quest | Print which areas are loaded and for which zones. |
+| `reload` | word |  | Re-read the data files (refused while a run is going). |
+| `status` | word |  | Print the run's state and counts. |
+| `off` | word |  | Stop a run (`stop` works too; the same as `ogre end getquest`). |
 
 ```text
-oc !c -ChangeOgreBotUIOption igw:${Me.Name} checkbox_autotarget_enabled TRUE
+ogre getquest status
 ```
 
-## `-ChangeZoneTo`
+## `ghtohouse`
 
-`-ChangeZoneTo <who> <value>`
+`ogre ghtohouse [flags]`
 
-Changes your zone # to someone elses in your group. Example: You are in Phantom Seas 2 and your group is in Phantom Seas 3.
+Move the guild-hall depots into your house ones (-all, -scroll, ...)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string |  | Toon name's zone to move to. Example: Bob. \${Me.Name} is acceptable also |
+| `-all` | flag | no depot = refused | Move all eight shared depots (harvest, ammo, adorn, food, lore, potion, collectible, fuel); not scroll. |
+| `-harvest` | flag |  | Move the harvest depot (`-h` works too). |
+| `-ammo` | flag |  | Move the ammo depot. |
+| `-adorn` | flag |  | Move the adornment depot. |
+| `-food` | flag |  | Move the food and drink depot. |
+| `-lore` | flag |  | Move the lore and legend depot. |
+| `-potion` | flag |  | Move the poison, potion and totem depot. |
+| `-collectible` | flag |  | Move the collectible depot (`-collect` / `-c` work too). |
+| `-fuel` | flag |  | Move the fuel depot. |
+| `-scroll` | flag |  | Move the scroll depot (only this direction has one). |
+| `-no<depot>` | flag |  | Turn one depot back off, e.g. `-nofuel` after `-all` (also `-nh`, `-nc`). |
+| `<owner>` | name | your own house | Whose house to deposit into. |
 
-Runs: `OgreBotAPI.Zone:ChangeZoneTo`
-
 ```text
-oc !c -ChangeZoneTo ${Me.Name} ${Group[1].Name}
+ogre ghtohouse -all -scroll
 ```
 
-## `-CheckGear`
+## `heartstone`
 
-`-CheckGear <who> <equalorunder>`
+`ogre heartstone [on|off|now]`
 
-Also: `-Gear`
+Also: `ogre hs`
 
-Reports gear conditions. Value to report. Will always report under 30. If you want it to report 90% or below use 90.
+Rekindle a guild-hall Heartstone (always-on; arms itself at zone-in)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `equalorunder` | string | `100` |  |
-
-Runs: `OgreBotAPI.Inventory:CheckGear`
+| `on` | word | on; bare prints the status | Turn the Heartstone rekindler on. |
+| `off` | word |  | Turn it off (the same as `ogre end heartstone`). |
+| `now` | word |  | Try a rekindle on the next pulse, or look for a Heartstone if it has not found one yet. |
 
 ```text
-oc !c -CheckGear igw:${Me.Name} 90
+ogre heartstone now
 ```
 
-## `-CheckKunarkAscendingRequirements`
+## `hideeffects`
 
-`-CheckKunarkAscendingRequirements <who>`
+`ogre hideeffects [panel|clear|end]`
 
-Will report back any quests that you are missing for Kunark Ascending signature request line requirements.
+Hide the listed junk effects on your character (plain `ogre hideeffects` runs it now)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `panel` | word | bare runs it now | Open the editor for the list of effects to hide (`config` works too). |
+| `clear` | word |  | Un-hide every effect the client is hiding. |
+| `end` | word |  | Stop a run and close the window (the same as `ogre end hideeffects`); hidden effects stay hidden. |
+| `run` | word |  | Hide the listed effects on your character now. |
+| `list` | word |  | Have the client print what it is hiding, in the EQ2 chat window. |
+| `delete` | word |  | `delete <id>`: un-hide one effect (`del` works too). |
+| `reload` | word |  | Re-read the effect list files. |
+| `reset` | word |  | Delete your own edits so the list is back to what shipped. |
+| `status` | word |  | Print what is loaded, what applies to this character and how the last run went. |
 
-Runs: `OgreBotAPI.Quest:CheckKunarkAscending`
-
 ```text
-oc !c -CheckKunarkAscendingRequirements igw:${Me.Name}
+ogre hideeffects panel
 ```
 
-## `-CheckMemberLevel`
+## `hl`
 
-`-CheckMemberLevel <who> <value>`
+`ogre hl [off|status|interval <ms>]`
 
-Reports EQ2's membership level. Such as Member or silver or free. Optional Parameter: Set to TRUE if you only want to see non-members.
+Also: `ogre harvestlite`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `FALSE` |  |
+Collect resource nodes already in reach (no walking)
 
-Runs: `OgreBotAPI.Roster:CheckMemberLevel`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `off` | word | bare turns it on | Stop collecting (the same as `ogre end hl`). |
+| `status` | word |  | Print whether it is on and what it has done. |
+| `interval` | word |  | Set how often it looks for nodes in reach, the `<ms>` after it. |
+| `<ms>` | number | 500 | The pass interval in milliseconds, 250 to 10000. |
 
 ```text
-oc !c -CheckMemberLevel igw:${Me.Name} FALSE
+ogre hl interval 1000
 ```
 
-## `-CheckMercenaryTraining`
+## `housetogh`
 
-`-CheckMercenaryTraining <who>`
+`ogre housetogh [flags]`
 
-Resumes your mercenary when it is not out, opens Persona, Mercenary and prints the training progress or starts training; in a full group it stops at once with a console line. Runs in the action queue, and a second press replaces the first.
+Move your house depots into the guild-hall ones (-all, -harvest, ...)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `-all` | flag | no depot = refused | Move all eight depots (harvest, ammo, adorn, food, lore, potion, collectible, fuel). |
+| `-harvest` | flag |  | Move the harvest depot (`-h` works too). |
+| `-ammo` | flag |  | Move the ammo depot. |
+| `-adorn` | flag |  | Move the adornment depot. |
+| `-food` | flag |  | Move the food and drink depot. |
+| `-lore` | flag |  | Move the lore and legend depot. |
+| `-potion` | flag |  | Move the poison, potion and totem depot. |
+| `-collectible` | flag |  | Move the collectible depot (`-collect` / `-c` work too). |
+| `-fuel` | flag |  | Move the fuel depot. |
+| `-no<depot>` | flag |  | Turn one depot back off, e.g. `-nofuel` after `-all` (also `-nh`, `-nc`). |
+| `<owner>` | name | your own house | Whose house to take from. |
 
-Runs: `OgreBotAPI.Consumables:CheckMercenaryTraining`
-
 ```text
-oc !c -CheckMercenaryTraining ${Me.Name}
+ogre housetogh -all -nofuel
 ```
 
-## `-CheckMountTraining`
+## `ic`
 
-`-CheckMountTraining <who>`
+`ogre ic [status|list|run|check|pause|end|options] | ogre ic -<option>[=off] ...`
 
-Opens Persona, Mounts and starts mount training when it is not running, answering the confirm popup. Runs in the action queue, and you must be on a mount (not a flight transport).
+Also: `ogre icx`, `ogre instancecontroller`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+Open the instance controller - run zones from a queue (doc 28)
 
-Runs: `OgreBotAPI.Consumables:CheckMountTraining`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `status` | word | bare opens the window | Print the run's state as text. |
+| `list` | word |  | `list [<filter>]`: every loaded zone file, or those whose zone or path holds the filter. |
+| `run` | word |  | `run <tier> <relative/path.json>`: run that one zone file (not the list); tier is default, test or custom. |
+| `check` | word |  | `check [<zone>]`: which files claim the zone (no zone = the one you are in) and whether it is available. |
+| `pause` | word |  | Pause the run. |
+| `end` | word |  | Close the instance controller out (the same as `ogre end ic` and the window's X). |
+| `options` | word |  | `options` lists every option; `options -<option>[=on\|off] ...` sets them. |
+| `-<option>` | flag | a bare -option means on | Set any option of the window, e.g. `-loop`, `-haltAtEnd=off`, `-maxwait=30`; several at once. |
+| `resume` | word |  | Resume a paused run. |
+| `stop` | word |  | End the run (the window's End button). |
+| `runlist` | word |  | `runlist [<row>]`: run the queue from the top, or from row `<row>`. |
+| `queue` | word |  | `queue` lists it; `queue add <zone name>`, `queue add <tier> <path.json>`, `queue startat <row> <N>` (start that row at step N) or `queue clear`. |
+| `wipe` | word |  | Declare a wipe now and start recovering. |
+| `reload` | word |  | Re-read the zone files (the window's Reload). |
+| `refresh` | word |  | Refresh the zone lock table. |
+| `panel` | word |  | Open the window. |
 
 ```text
-oc !c -CheckMountTraining ${Me.Name} FALSE
+ogre ic -loop -haltAtEnd=off
 ```
 
-## `-CheckResearch`
+## `im`
 
-`-CheckResearch <who> <value>`
+`ogre im [-depot -sell -destroy -tse -end] | depot|sell|destroy|tse|restock|trade <args> | chain | status | stop | close`
 
-Checks if your research of abilities is done. Only reports completed by default. Pass TRUE if you want to see how long remaining.
+Also: `ogre inventorymanager`
 
-| Parameter | Type | Default | Meaning |
+Inventory manager - the window is the session; runs depot/sell/destroy/tse/restock/trade
+
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `FALSE` | Report all values |
+| `-depot` | flag | bare opens the window | In a chain: deposit to depots. Chain flags run in order: -depot, -sell, -destroy, -tse, -restock, -trade. |
+| `-sell` | flag |  | In a chain: sell to the merchant. |
+| `-destroy` | flag |  | In a chain: destroy the listed items. |
+| `-tse` | flag |  | In a chain: consume items for tradeskill experience. |
+| `-end` | flag |  | Close the window once the chain is done. |
+| `depot` | word |  | `depot <depot flags>`: deposit into house or guild-hall depots; `ogre im help` lists the flags. |
+| `sell` | word |  | Sell; `sell preview\|list\|add\|remove\|status\|stop\|reload` too. |
+| `destroy` | word |  | Destroy the list, or `destroy <name>` for one item; `destroy preview\|list\|add\|remove\|status\|stop` too. |
+| `tse` | word |  | Consume items for tradeskill experience; `tse -stopafter <n>` stops after that many. |
+| `restock` | word |  | `restock [<profile>]` buys up to a profile; `restock list\|show <profile>\|preview\|stop` too. |
+| `trade` | word |  | Run the trade queue; `trade add <player> <qty\|all> <item>`, `trade list\|remove <n>\|clear\|preview`. |
+| `chain` | word |  | Show what each chain flag does. |
+| `status` | word |  | Print what the window and each mode is doing. |
+| `stop` | word |  | Stop whatever mode or chain is running. |
+| `close` | word |  | Close the window only. |
+| `end` | word |  | Stop and close the window (the same as `ogre end im`). |
+| `queue` | word |  | `queue <mode>`: run that mode when the current one finishes; `queue` alone shows what waits. |
+| `console` | word |  | `console [always\|running\|never\|clear]`: the activity log strip. |
+| `settings` | word |  | Print the saved options; `settings bag ...` and `settings tse <option> <value>` change them. |
+| `transmute` | word |  | `transmute <name>`: transmute that item. |
+| `reload` | word |  | Re-read the data files. |
+| `help` | word |  | Print the full usage (`?` works too). |
+
+```text
+ogre im -depot -sell -end
+```
+
+## `info`
+
+`ogre config`
+
+Also: `ogre options`, `ogre config`
 
-Runs: `OgreBotAPI.Util:CheckResearch`
+Open Ogre Options (account, UI scale, theme, per-game options)
 
 ```text
-oc !c -CheckResearch igw:${Me.Name} TRUE
+ogre config
 ```
 
-## `-CheckVersion`
+## `irc`
 
-`-CheckVersion <who> <compareversionto>`
+`ogre irc`
 
-Each session compares its version to the one you pass and reports the verdict to IRC. Leave the version blank to just report versions.
+Also: `ogre ogreirc`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `compareversionto` | string |  | Version to compare against. Blank = just report the version. |
+Connect to IRC (`ogre end irc` disconnects). `irc <message>` sends.
+
+```text
+ogre irc
+```
+
+## `keys`
+
+`ogre keys`
 
-Runs: `OgreBotAPI.Comms:ReportVersion`
+Also: `ogre keyboard`, `ogre kbd`
 
+Dump the keyboard state (Shift stuck? run it while it happens and send the lines)
+
 ```text
-oc !c -CheckVersion all
+ogre keys
 ```
 
-## `-ChoiceWindow`
+## `lag`
 
-`-ChoiceWindow <who> <value>`
+`ogre lag [report [s]|dump [s]|on|off|overhead|budget <ms> <ms>|minutes <1-60>|clear|close]`
 
-Clicks option N (default 1) on the yes/no choice window on screen. Nothing happens when none is open.
+Every frame of the last few minutes - what it cost and what ran in it; find and open the FPS dips
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | int64 | `1` |  |
+| `report` | word | bare opens the window | Print a report of the last `<s>` seconds: the FPS dips and what caused them. |
+| `<s>` | number | 60 for report; everything recorded for dump | How many seconds back report or dump looks. |
+| `dump` | word |  | Save the last `<s>` seconds of frames to a file (the save itself costs one frame). |
+| `on` | word | on | Record every frame (saved). |
+| `off` | word |  | Stop recording; frames already recorded are kept. |
+| `overhead` | word |  | Measure and print what the recorder itself costs. |
+| `budget` | word | 25 and 33.3 ms | `budget <ms> <ms>`: the two frame budgets the report counts against; the second must be above the first. |
+| `minutes` | word | 5 | `minutes <1-60>`: how many minutes of frames are kept; it starts again empty. |
+| `clear` | word |  | Throw away the recorded frames. |
+| `close` | word |  | Close the window (the same as `ogre end lag`). |
 
-Runs: `OgreBotAPI.Windows:Choice`
-
 ```text
-oc !c -ChoiceWindow igw:${Me.Name} 1
+ogre lag report 30
 ```
 
-## `-ClassInfo_ChangeValue`
+## `leveltransmuting`
 
-`-ClassInfo_ChangeValue <who> <member> <value>`
+`ogre leveltransmuting [on|off|status|end]`
 
-Overrides one class check (such as IsFighter) for this character, so the bot treats the class as having that value; auto removes the override. A member that is not a class name, or a value that is not TRUE, FALSE or auto, is refused with a console line, and the override is dropped when you switch characters.
+Also: `ogre lt`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `member` | string | `DoesNotExist` |  |
-| `value` | string | `FALSE` |  |
+Buy transmuter's stones from Barnaby, then transmute them, for transmuting skill-ups
 
-Runs: `OgreBotAPI.Roster:SetClassValue`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `on` | word | bare opens the panel | Start: buy transmuter's stones from Barnaby (travelling there if needed), transmute them, and repeat. |
+| `<count>` | number | 60 | For `on`: stones to hold per merchant visit, 1 to 800. |
+| `<rounds>` | number | 20 | For `on`: stop after this many rounds, 1 to 500; there is no unlimited mode. |
+| `off` | word |  | Stop the run. |
+| `status` | word |  | Print the run's phase and round count. |
+| `end` | word |  | Stop and close the panel (the same as `ogre end leveltransmuting`). |
+| `panel` | word |  | Open the panel (`gui` / `ui` work too). |
 
 ```text
-oc !c -ClassInfo_ChangeValue ${Me.Name} IsFighter TRUE
+ogre leveltransmuting on 60 20
 ```
 
-## `-Clear_Allow_HOICon`
+## `login`
 
-`-Clear_Allow_HOICon <who> <variablename>`
+`ogre login <toon> [-s <server>] [-c <class>]`
 
-Removes one HO icon id from the allow list.
+Log a character in (does not load OgreBot). 'ogre login -?' lists the server short forms
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `variablename` | int64 |  |  |
-
-Runs: `OgreBotAPI.HOs:ClearAllowIcon`
+| `<toon>` | name |  | The character to log in; nothing happens without it. |
+| `-s` | flag | the character's default row | Log in on this server, a full name or a short form such as `ab`; it matters only for a name on more than one server. |
+| `-c` | flag | logs in whatever class it was | Log in as this class; a character already in the world as another class camps and comes back as it. |
+| `-?` | flag |  | List the server short forms instead of logging in. |
 
 ```text
-oc !c -Clear_Allow_HOICon ${Me.Name} 12
+ogre login Mytoon -s ab
 ```
 
-## `-Clear_Allow_HOICons`
+## `mbc`
 
-`-Clear_Allow_HOICons <who>`
+`ogre mbc <from> <to>`
 
-Empties the HO icon allow list, so Heroic Opportunity abilities are no longer limited to it.
+Also: `ogre movebagcontents`
 
-| Parameter | Type | Default | Meaning |
+Move a bag's contents into another bag (bags 1-6)
+
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `<from>` | number |  | The bag (1-6) to empty. |
+| `<to>` | number |  | The bag (1-6) to move its items into. |
+
+```text
+ogre mbc 2 5
+```
+
+## `mcp`
 
-Runs: `OgreBotAPI.HOs:ClearAllowIcons`
+`ogre mcp`
 
+Also: `ogre ogremcp`
+
+Open the Master Control Panel
+
 ```text
-oc !c -Clear_Allow_HOICons ${Me.Name}
+ogre mcp
 ```
 
-## `-Clear_Disable_HOICon`
+## `merchant_craft`
 
-`-Clear_Disable_HOICon <who> <variablename>`
+`ogre mc [list | #<n>|<recipe> [count]]`
 
-Removes one HO icon id from the disable list.
+Also: `ogre mc`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `variablename` | int64 |  |  |
+Buy limited recipes from a merchant, then craft them
 
-Runs: `OgreBotAPI.HOs:ClearDisableIcon`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `list` | word |  | Scan the targeted merchant and number the limited recipes it sells. |
+| `<recipe>` | text |  | Part of a recipe name: each round buys it if you do not know it, scribes it, summons the station and crafts 3. |
+| `#<n>` | word |  | Use row `<n>` from the last `ogre mc list` instead of a name. |
+| `<count>` | number | 1 | After the recipe: how many rounds to run (1-999). |
+| `stop` | word |  | Abandon the run (the same as `ogre end mc`). |
+| `status` | word | this is what no word does | Say what it is doing and what the last scan found, then the usage. |
+| `help` | word |  | Show the usage. |
 
 ```text
-oc !c -Clear_Disable_HOICon ${Me.Name} 24
+ogre mc ferrite bracelet 4
 ```
 
-## `-Clear_Disable_HOICons`
+## `mesh`
 
-`-Clear_Disable_HOICons <who>`
+`ogre mesh <destination>`
 
-Empties the HO icon disable list.
+Also: `ogre ogretravelmesh`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+Travel to a destination across the zone-network mesh
 
-Runs: `OgreBotAPI.HOs:ClearDisableIcons`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `<destination>` | text |  | The zone to travel to; the whole rest of the line is one name, spaces and all. |
 
 ```text
-oc !c -Clear_Disable_HOICons ${Me.Name}
+ogre mesh Qeynos Harbor
 ```
 
-## `-clear_Internalvariable`
+## `migrate`
 
-`-clear_Internalvariable <who> <variablename>`
+`ogre migrate`
 
-Removes the named entry from the bot's internal variable store on this session.
+Review migration status and re-run any item
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `variablename` | string |  |  |
+```text
+ogre migrate
+```
 
-Runs: `OgreBotAPI.Vars:ClearInternal`
+## `move`
 
+`ogre move`
+
+NOT PORTED YET - comes with the new movement and navigation
+
 ```text
-oc !c -clear_Internalvariable ${Me.Name} PullCount
+ogre move
 ```
 
-## `-clear_Internalvariables`
+## `moveincombat`
 
-`-clear_Internalvariables <who>`
+`ogre moveincombat`
 
-Empties the bot's internal variable store on this session.
+NOT PORTED YET - comes with the new movement and navigation
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+```text
+ogre moveincombat
+```
+
+## `movent`
 
-Runs: `OgreBotAPI.Vars:ClearAllInternal`
+`ogre movent`
 
+NOT PORTED YET - comes with the new movement and navigation
+
 ```text
-oc !c -clear_Internalvariables ${Me.Name}
+ogre movent
 ```
 
-## `-clear_variable`
+## `nav`
 
-`-clear_variable <who> <variablename>`
+`ogre nav -loc \"x,y,z\" [flags]`
 
-Removes the named entry from the script variable store on this session.
+Also: `ogre navigate`
 
-| Parameter | Type | Default | Meaning |
+Walk somewhere over the baked navmesh (`ogre nav -help` for the flags)
+
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `variablename` | string |  |  |
+| `-loc` | flag |  | Walk to these coordinates: x,y,z as one quoted word or three words (Y is up). |
+| `-precision` | flag |  | Stop within this many units of the spot; it stays set for the session. |
+| `-fly` | flag | auto: flies only on a long detour | Fly this trip. |
+| `-nofly` | flag | auto: flies only on a long detour | Never fly this trip. |
+| `-nodoors` | flag | doors are opened | Do not open doors on the way. |
+| `-doors` | flag |  | Open doors on the way again. |
+| `-on` | flag |  | Let nav move this character. |
+| `-off` | flag |  | Stop nav from moving this character at all. |
+| `-set` | flag |  | Change one nav setting: `-set <key> <value>` (arrive, lookmax, avoid, doortries and more). `-set` alone lists the keys. |
+| `-reset` | flag |  | Put every nav setting back to its default, or only `<key>` when you name one. |
+| `-panel` | flag |  | Open the nav window now and on every trip. |
+| `-nopanel` | flag |  | Close the nav window and stop it opening on each trip. |
+| `stop` | word |  | Stop the trip; the nav window stays open. |
+| `end` | word |  | Stop the trip and close the nav window (the same as `ogre end nav`). |
+| `status` | word |  | Say what nav is doing, which mesh is loaded and any setting you changed. |
+| `panel` | word |  | Open the nav window. |
+| `help` | word | this is what no word does | Show the flags. |
+
+```text
+ogre nav -loc "100,20,-300" -precision 3
+```
+
+## `navlib`
+
+`ogre navlib`
 
-Runs: `OgreBotAPI.Vars:Clear`
+NOT PORTED YET - comes with the new navigation
 
 ```text
-oc !c -clear_variable igw:${Me.Name} Phase
+ogre navlib
 ```
 
-## `-clear_variables`
+## `npccast`
 
-`-clear_variables <who>`
+`ogre npccast [monitor [target|named|all|off|copy]|status|zone|capture|reload|import|end]`
 
-Empties the script variable store on this session.
+Also: `ogre npccastmonitoring`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+Log what mobs cast (spell name + ability id) to copy or send; watch named mobs' casts - interrupt them or run your own commands
 
-Runs: `OgreBotAPI.Vars:ClearAll`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `monitor` | word |  | Start the cast monitor: each cast is logged with mob, spell name, ability id and cast time, ready to copy. |
+| `target` | word | the monitor's default | After `monitor`: watch your target and its target (these casts come with the spell name). |
+| `named` | word |  | After `monitor`: also watch every named mob nearby. |
+| `all` | word |  | After `monitor`: also watch every NPC nearby. |
+| `off` | word |  | After `monitor`: stop the monitor (it saves its list). |
+| `copy` | word |  | After `monitor`: put the logged casts on the clipboard. |
+| `watch` | word |  | Add a mob to the watch list: `watch <mob name>`, every word after it is the name. |
+| `unwatch` | word |  | Take a mob off the watch list: `unwatch <mob name>`. |
+| `clear` | word |  | Clear the watches you added; the zone's and the fights' own stay. |
+| `radius` | word |  | Set the scan radius for this zone: `radius <n>`. |
+| `status` | word |  | Show the scan counters, the watch list and what is being cast now. |
+| `zone` | word |  | Show the cast data loaded for this zone. |
+| `capture` | word |  | Add the spell your target is casting right now to your own copy of this zone's file. |
+| `reload` | word |  | Re-read this zone's cast files. |
+| `import` | word |  | Copy the shipped OgreBot Classic custom cast files into your own folder, never over a file you already have. |
+| `end` | word |  | Stop the monitor and close the window (the same as `ogre end npccast`); the watch list keeps running. |
 
 ```text
-oc !c -clear_variables igw:${Me.Name}
+ogre npccast monitor named
 ```
+
+## `oau`
 
-## `-ClearNoOffensiveOn`
+`ogre oau [minLevel]`
 
-`-ClearNoOffensiveOn <who>`
+Also: `ogre abilityupgrades`, `ogre ogreabilityupgrades`
 
-Empties the no-offensive mob name list. The -SetNoOffensive switch is not changed.
+Report which Scroll Depot scrolls upgrade an ability you know
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `<minLevel>` | number | 121 | Ignore scrolls below this level (1-1000). |
+
+```text
+ogre oau 125
+```
 
-Runs: `OgreBotAPI.Combat:ClearNoOffensive`
+## `osa`
 
+`ogre osa`
+
+Open the On-Screen Assistant
+
 ```text
-oc !c -ClearNoOffensiveOn igw:${Me.Name}
+ogre osa
 ```
 
-## `-CloseExamineWindow`
+## `overflow`
 
-`-CloseExamineWindow <who>`
+`ogre overflow`
 
-Clicks the Close button of the item examine window.
+Move overflow-window items into your bags
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+```text
+ogre overflow
+```
+
+## `overseer`
+
+`ogre overseer [status|stop]`
 
-Runs: `OgreBotAPI.Windows:CloseExamine`
+Run the daily Overseer missions
 
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `run` | word | this is what no word does | Run the daily Overseer missions now. |
+| `stop` | word |  | Stop the run (the same as `ogre end overseer`). |
+| `status` | word |  | Say what the run is doing, how many it started and finished, and when the next run may start. |
+
 ```text
-oc !c -CloseExamineWindow ${Me.Name}
+ogre overseer status
 ```
 
-## `-CloseWindow`
+## `patch`
 
-`-CloseWindow <who>`
+`ogre patch [status|revert-ext]`
 
-Also: `-ClsWdn`
+Also: `ogre patcher`, `ogre update`
 
-Close Window. Closes the top most window in the game.
+Check for and apply updates (status: the release you are on; revert-ext: undo a core self-update)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `status` | word |  | Say which release you are on. |
+| `revert-ext` | word |  | Undo a core self-update. |
+| `mesh` | word |  | The navmesh download setting; with no word after it, a summary of the meshes. |
+| `all` | word |  | After `mesh`: every mesh downloads in the background. |
+| `ondemand` | word |  | After `mesh`: a zone's mesh downloads when you need it. |
+| `off` | word |  | After `mesh`: no meshes download. |
+| `ignore` | word |  | The files the patcher never writes; with no word after it, the list. |
+| `add` | word |  | After `ignore`: add `<path>` to that list. |
+| `remove` | word |  | After `ignore`: take `<path>` off that list. |
+| `list` | word |  | After `ignore`: show the list. |
+| `<path>` | text |  | After `ignore add` or `ignore remove`: a path from the InnerSpace folder, such as Scripts/Ogre/EQ2/x.json. |
+
+```text
+ogre patch mesh ondemand
+```
+
+## `paths`
 
-Runs: `OgreBotAPI.Windows:Close`
+`ogre paths [<path>]`
 
+This zone's points of interest and saved paths: add them, order them, walk them, import OgreBot Classic's
+
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `<path>` | text | opens the window | Open the window on this saved path of the current zone; the whole rest of the line is one name. |
+
 ```text
-oc !c -CloseWindow igw:${Me.Name}
+ogre paths Bank Run
 ```
 
-## `-Come2Me`
+## `perf`
 
-`-Come2Me <who> <moveto> <precision>`
+`ogre perf [seconds] [nothreads] | stop | status`
 
-Also: `-ComeTome`
+Also: `ogre fps`
 
-Tells [Bots] to move to a specific [player].
+Measure the frame rate and what uses each frame - run it while it lags and paste the report
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to move - leave blank to use the For Who window. |
-| `moveto` | string | `${Me.Name}` | Player to move to (the destination toon) |
-| `precision` | float | `3` | Precision |
+| `<seconds>` | number | 10 | How long to measure (3-120 seconds); the report prints when it ends. |
+| `nothreads` | word | the thread sampler runs | Measure without the thread sampler. |
+| `stop` | word |  | Stop early and print the report now, or cancel one that has not started (the same as `ogre end perf`). |
+| `status` | word |  | Say whether it is measuring and how long is left. |
 
-Runs: `OgreBotAPI.Movement:Come2Me`
-
 ```text
-oc !c -Come2Me igw:${Me.Name} ${Me.Name} 3
+ogre perf 30
 ```
 
-## `-CompareQuest`
+## `persona`
 
-`-CompareQuest <who> <questname> <sender>`
+`ogre persona [<class>]`
 
-Asks the boxes named whether they are on the same step of a quest as you. Only the box that sends the line asks.
+Change this character's class, or with no class open the window to say which profile file each class uses on this PC; one character's own setting is on OgreBot's Persona tab
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who is asked - leave blank to use the For Who window. all asks your group. |
-| `questname` | string |  | The quest to compare. Quote a name with spaces. IE: "A Quest Name" |
-| `sender` | string | `${Me.Name}` | The box that asks. Leave this out: it is the box that sent the line. |
-
-Runs: `OgreBotAPI.Quest:CompareUpdate`
+| `<class>` | name | opens the Persona window | Change this character to that class; it camps and comes back as it (you must be in the world). |
 
 ```text
-oc !c -CompareQuest all "The Quest Name"
+ogre persona ranger
 ```
 
-## `-Consume_Familiars`
+## `potcb`
 
-`-Consume_Familiars <who>`
+`ogre potcb [on|off|status|reset|interval <ms>|end]`
 
-Adds Familiars to collection if possible otherwise consumes for experience.
+Also: `ogre cbpot`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+Track Potency / Crit Bonus / Fervor during fights - min, max, average and time at cap
 
-Runs: `OgreBotAPI.Inventory:ConsumeFamiliars`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `on` | word |  | Start sampling. |
+| `off` | word |  | Stop sampling and close the window. |
+| `status` | word |  | Print every figure to the console. |
+| `reset` | word |  | Clear the history and keep sampling. |
+| `interval` | word |  | Set how often it samples; with no number, say the current one. |
+| `<ms>` | number | 200 | After `interval`: the time between samples, 50-10000 ms. |
+| `end` | word |  | Stop sampling and always close the window (the same as `ogre end potcb`). |
+| `help` | word |  | Show the usage. |
 
 ```text
-oc !c -Consume_Familiars igw:${Me.Name}
+ogre potcb interval 500
 ```
 
-## `-Consume_Status_Ingots`
+## `pulse`
 
-`-Consume_Status_Ingots <who> <value>`
+`ogre pulse [report|on|off|reset|ceiling <us>|slice <section> <us>|jobtest on|off]`
 
-Also: `-Consume_Status_Ignots`
+Also: `ogre pulsebudget`
 
-Consumes Ingots.
+Tune the per-frame time slice each resumable section gets
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `99999` | How Many to consume |
+| `report` | word |  | Print the budget report: every resumable section, its number and its slice. |
+| `on` | word |  | Turn the shared frame ceiling on and reset the counters. |
+| `off` | word |  | Turn the shared frame ceiling off; each section keeps its own slice. |
+| `reset` | word |  | Reset the counters. |
+| `ceiling` | word |  | Set the shared frame ceiling to `<us>` microseconds (0 = none). |
+| `slice` | word |  | Set one section's time per frame: `slice <section> <us>` (0 = finish it in one frame). |
+| `<section>` | text |  | After `slice`: a section's name or its number from `ogre pulse report`. |
+| `<us>` | number |  | After `ceiling` or `slice`: the time in microseconds. |
+| `close` | word |  | Close the Pulse Budget window; the budget keeps running. |
 
-Runs: `OgreBotAPI.Inventory:ConsumeStatusIngots`
-
 ```text
-oc !c -Consume_Status_Ingots igw:${Me.Name} 10
+ogre pulse ceiling 2000
 ```
 
-## `-Consume_Status_Tokens`
+## `pulseprof`
 
-`-Consume_Status_Tokens <who> <value>`
+`ogre pulseprof [report [n] [reads]|reset|on|off|overhead|scans [n|reset|on|off]]`
 
-Consumes Status Tokens.
+Frame time and native reads per pulse subsystem
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `99999` | How Many to consume |
+| `report` | word |  | Print the top subsystems by frame time. |
+| `<n>` | number | 20 | After `report` or `scans`: how many rows to print. |
+| `reads` | word |  | After `report <n>`: break the rows down by native reads instead of time. |
+| `reset` | word |  | Reset the counters. |
+| `on` | word |  | Start profiling, counters reset. |
+| `off` | word |  | Stop profiling; the counters freeze (the same as `ogre end pulseprof`). |
+| `overhead` | word |  | Measure what the profiler itself costs. |
+| `scans` | word |  | Report actor lookups by call site; `scans on`, `scans off` and `scans reset` switch or clear that count. |
 
-Runs: `OgreBotAPI.Inventory:ConsumeStatusTokens`
-
 ```text
-oc !c -Consume_Status_Tokens igw:${Me.Name} 10
+ogre pulseprof report 10 reads
 ```
 
-## `-ConsumeItems_ProcessList_AP`
+## `pushover`
 
-`-ConsumeItems_ProcessList_AP <who> <args>`
+`ogre pushover <message> [-title T] [-priority N] | status|reload`
 
-Uses the items on your profile's Consume Items tab, top to bottom, skipping disabled rows, in-combat-only rows out of combat, items on their snack timer and items not ready; it stops after the first item used unless -all is given. -fc ignores the in-combat-only marks and the in-combat throttle, and -st ignores the snack timers.
+Send a push notification through Pushover.net
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `args` | rest |  |  |
-
-Runs: `OgreBotAPI.Inventory:ConsumeList`
+| `<message>` | text |  | The text to send; every word that is not a flag is part of the message. |
+| `-title` | flag | the title in your Pushover settings | The notification's title (the next word). |
+| `-priority` | flag | the priority in your Pushover settings | The priority, -2 to 2; 2 is an emergency that repeats until seen. |
+| `-sound` | flag | the sound in your Pushover settings | The sound to play (the next word). |
+| `-device` | flag | the device in your Pushover settings | Send to this one device (the next word). |
+| `-retry` | flag | the retry in your Pushover settings | For priority 2: how often to repeat it, in seconds. |
+| `-expire` | flag | the expire in your Pushover settings | For priority 2: when to stop repeating it, in seconds. |
+| `status` | word | this is what no word does | Say whether Pushover is set up, and the usage; with more words after it, the whole line is a message. |
+| `reload` | word |  | Re-read your Pushover settings; with more words after it, the whole line is a message. |
 
 ```text
-oc !c -ConsumeItems_ProcessList_AP igw:${Me.Name} -all -st
+ogre pushover Raid is ready -title EQ2 -priority 1
 ```
 
-## `-ConversationBubble`
+## `quest`
 
-`-ConversationBubble <who> <num>`
+`ogre quest [1]`
 
-Also: `-Conversation_Bubble`
+Also: `ogre questhelper`, `ogre qh`
 
-After hailing you can use this to converse with an NPC.
+Watch for quest NPCs and dialogs and do the clicking (1 = always take reply 1)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `num` | string | `1` | chat option to choose |
+| `on` | word | this is what no word does | Start watching for quest NPCs and dialogs; `on 1` is the same as `1`. |
+| `1` | word |  | Start watching and always take reply 1. |
+| `off` | word |  | Stop (the same as `ogre end quest`). |
+| `status` | word |  | Show its state, counters and what it last did. |
+| `list` | word |  | Show what the reply table holds. |
+| `reload` | word |  | Re-read the reply table. |
+| `help` | word |  | Show the usage. |
 
-Runs: `OgreBotAPI.Comms:ConversationBubble`
-
 ```text
-oc !c -ConversationBubble igw:${Me.Name} 1
+ogre quest 1
 ```
 
-## `-countdown`
+## `questcompare`
 
-`-countdown <who> <time>`
+`ogre questcompare`
 
-Starts the in-game group countdown for the given number of seconds. Only a grouped group leader does it, everyone else does nothing, and a time of 0 or over 30 echoes an error instead.
+Also: `ogre qc`, `ogre compare`
 
-| Parameter | Type | Default | Meaning |
+Show whether your group is on the same step of a quest as you (`ogre end questcompare` closes it)
+
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `time` | string | `1` |  |
+| `close` | word |  | Close the window (also `off`, or `ogre end questcompare`). |
+
+```text
+ogre questcompare
+```
+
+## `quiver`
 
-Runs: `OgreBotAPI.Combat:Countdown`
+`ogre quiver`
 
+Refill your quiver/pouch from your bags, then the ammo depot
+
 ```text
-oc !c -countdown ${Me.Name} 10
+ogre quiver
 ```
 
-## `-CoV`
+## `radar`
 
-`-CoV <who> <traveloption> <toonoption> <allowsamezone>`
+`ogre radar [on|off|<verb>]`
 
-Uses Call of the Veteran.
+Also: `ogre r`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `traveloption` | string | `Teleport` | TravelOption. Teleport or Summon |
-| `toonoption` | string | `ToonName` | Toon to interact with |
-| `allowsamezone` | string | `FALSE` | Allow Same zone |
+Show what is around you - nearby actors on a panel (`ogre end radar` to stop)
 
-Runs: `OgreBotAPI.Consumables:CoV`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `on` | word | this is what no word does | Start scanning and open the panel. |
+| `off` | word |  | Stop scanning and close the panel (the same as `ogre end radar`). |
+| `toggle` | word |  | Turn it on if it is off, off if it is on. |
+| `panel` | word |  | Open or close only the panel: `panel on` or `panel off`; scanning is not changed. |
+| `click` | word |  | `click on` lets the mouse pass through the panel to the game; `click off` makes the panel take it again. |
+| `settings` | word |  | Open the settings drawer, even when the panel lets the mouse through. |
+| `uireset` | word |  | Put the panel's look back to its defaults when you cannot reach it (press Save in the drawer to keep it). |
+| `radius` | word |  | The display radius, 5-500 game units; with no number, say the current one. |
+| `rate` | word |  | Refreshes per second, 0-60; with no number, say the current one. |
+| `cap` | word |  | Draw only the nearest `<n>` blips, 0-5000 (0 = all); with no number, say the current one. |
+| `<n>` | number |  | After `radius`, `rate` or `cap`: the new value. |
+| `status` | word |  | Show the radar's settings and state. |
+| `help` | word |  | List the radar's words. |
 
 ```text
-oc !c -CoV ${Me.Name} Summon ${Group[1].Name} FALSE
+ogre radar radius 100
 ```
 
-## `-Crouch`
+## `refine`
 
-`-Crouch <who>`
+`ogre refine [start|stop|plan|raw|rare|bags|rewards]`
 
-Presses the crouch key once.
+Refine the Raw/Rare resources in your carried bags
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `status` | word | this is what no word does | Show its state, settings and the usage. |
+| `start` | word |  | Refine once over the chosen bags. |
+| `stop` | word |  | Stop the run (the same as `ogre end refine`). |
+| `plan` | word |  | A dry run: list what would be refined and what is skipped; nothing is refined. |
+| `raw` | word | on | Refine Raw resources: `raw on` or `raw off`. |
+| `rare` | word | off | Refine Rare resources: `rare on` or `rare off`. |
+| `rewards` | word | off | Accept reward windows during a run: `rewards on` or `rewards off`. It accepts any reward window, a quest's too. |
+| `on` | word |  | After `raw`, `rare` or `rewards`: turn it on. |
+| `off` | word |  | After `raw`, `rare` or `rewards`: turn it off. |
+| `bags` | word | bags 1 and 2 | Which carried bags to refine: bag numbers (1,2,3 or 1 2 3), `all` or `none`. |
+| `reload` | word |  | Re-read the resource table. |
+
+```text
+ogre refine bags 1,2,3
+```
+
+## `reloadbot`
 
-Runs: `OgreBotAPI.Movement:Crouch`
+`ogre reloadbot`
 
+Reload OgreBot if it is running (does nothing if it is not)
+
 ```text
-oc !c -Crouch igw:${Me.Name}
+ogre reloadbot
 ```
 
-## `-CS_ClearAll`
+## `replenishnames`
 
-`-CS_ClearAll <who>`
+`ogre replenishnames [show|reload]`
 
-Clears Campspot data
+Also: `ogre staples`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+The fallback food/drink/potion names the *_Replenish depot verbs use - yours, in a file
 
-Runs: `OgreBotAPI.CampSpot:ClearAll`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `show` | word | this is what no word does | Print the fallback potion, food and drink names in use. |
+| `reload` | word |  | Re-read your names file, then print them. |
 
 ```text
-oc !c -CS_ClearAll igw:${Me.Name}
+ogre replenishnames reload
 ```
 
-## `-CS_ClearCampSpot`
+## `safefall`
 
-`-CS_ClearCampSpot <who>`
+`ogre safefall [on|off|panel|end]`
 
-Clears Campspot location only
+Also: `ogre levelsafefall`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+Level Safe Fall: fly up, drop, remount, repeat
 
-Runs: `OgreBotAPI.CampSpot:ClearCampSpot`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `status` | word | this is what no word does | Show the trainer's state and the usage. |
+| `on` | word |  | Start: mount, climb, dismount, fall, repeat. |
+| `<ticks>` | number | 30 | After `on`: the flight time in tenths of a second (5-600); it grows by 5 every 100 rounds. |
+| `off` | word |  | Stop the trainer. |
+| `panel` | word |  | Open the Safe Fall window. |
+| `end` | word |  | Stop and close the window (the same as `ogre end safefall`). |
+| `help` | word |  | Show the usage. |
 
 ```text
-oc !c -CS_ClearCampSpot igw:${Me.Name}
+ogre safefall on 40
 ```
 
-## `-CS_ClearRelative`
+## `sessions`
 
-`-CS_ClearRelative <who>`
+`ogre sessions [on|off]`
 
-Clears Relative data
+The uplink's session watch: on/off until the uplink restarts (the saved switch is in ogre config); bare: list every session it hears
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.CampSpot:ClearRelative`
+| `on` | word |  | Turn the uplink's session watch on until the uplink restarts. |
+| `off` | word |  | Turn it off until the uplink restarts. |
 
 ```text
-oc !c -CS_ClearRelative igw:${Me.Name}
+ogre sessions on
 ```
 
-## `-CS_Resume`
+## `smalldepottobigdepot`
 
-`-CS_Resume <who>`
+`ogre smalldepottobigdepot [-type]`
 
-Turns the camp spot a nav trip interrupted back on
+Also: `ogre sd2bd`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+Empty a guild-hall depot into its (Large) twin
 
-Runs: `OgreBotAPI.CampSpot:Resume`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `-harvest` | flag | this is the default type | Empty the Harvesting Supply Depot into its (Large) twin. |
+| `-adorn` | flag |  | Empty the Adornment Depot instead. |
+| `-ammo` | flag |  | Empty the ammo depot instead. |
+| `-scroll` | flag |  | Empty the Scroll Depot instead. |
+| `-collectible` | flag |  | Empty the collectible depot instead. |
+| `-food` | flag |  | Empty the Food & Drink Depot instead. |
+| `-fuel` | flag |  | Empty the fuel depot instead. |
+| `-lore` | flag |  | Empty the Lore & Legend Depot instead. |
+| `-potion` | flag |  | Empty the Poison, Potion, & Totem Depot instead. |
+| `-donotdeposit` | flag | deposits | When your bags fill, stop instead of putting them into the large depot. |
 
 ```text
-oc !c -CS_Resume igw:${Me.Name}
+ogre smalldepottobigdepot -adorn
 ```
 
-## `-CS_Set_ChangeCampSpot`
+## `smartloot`
 
-`-CS_Set_ChangeCampSpot <who> <x> <y> <z>`
+`ogre smartloot`
 
-Changes the base campspot.
+Also: `ogre sl`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `x` | string | `${Me.X}` | X, or the name of a point of interest in this zone |
-| `y` | string | `${Me.Y}` | Y |
-| `z` | string | `${Me.Z}` | Z |
+Open the SmartLoot quota editor
+
+```text
+ogre smartloot
+```
+
+## `tags`
 
-Runs: `OgreBotAPI.CampSpot:SetLoc`
+`ogre tags`
 
+Also: `ogre tagtimers`
+
+Open the Tag Timers window: every Embargo and Allow tag on this character
+
 ```text
-oc !c -CS_Set_ChangeCampSpot igw:${Me.Name} ${Me.X} ${Me.Y} ${Me.Z}
+ogre tags
 ```
 
-## `-CS_Set_ChangeCampSpotBy`
+## `taskrunner`
 
-`-CS_Set_ChangeCampSpotBy <who> <x> <y> <z>`
+`ogre taskrunner [-list <list>|run <list>|start|stop|end|status|panel|lists]`
 
-Also: `-ccsbw`, `-ccsbfw`, `-ccsbyforwho`, `-ccsb`, `-ChangeCampSpotBy`, `-cs-set-ccs-by`
+Also: `ogre tr`, `ogre packpony`, `ogre pony`
 
-Changes the base campspot by.
+Cycle characters through their scheduled chores
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `x` | string | `0` | X |
-| `y` | string | `0` | Y |
-| `z` | string | `0` | Z |
-
-Runs: `OgreBotAPI.CampSpot:NudgeBy`
+| `-list` | flag |  | Start this session on a list: `-list <list>` (the classic spelling of `run`). |
+| `run` | word |  | Start this session on a list: `run <list>`. |
+| `<list>` | name |  | After `-list`, `run` or `plan`: the list's name. |
+| `once` | word | the list's own setting | After the list: go through it once. |
+| `loop` | word | the list's own setting | After the list: keep going round it. |
+| `stagger` | word | the stagger setting | After the list: turn stagger on for this run. |
+| `nostagger` | word | the stagger setting | After the list: turn stagger off for this run. |
+| `start` | word |  | Cycle every configured character; only when no lists are set up. |
+| `stop` | word |  | Stop the run; the window stays open. |
+| `end` | word |  | Stop the run and close the window (the same as `ogre end taskrunner`). |
+| `status` | word |  | Print the run's state. |
+| `close` | word |  | Close the Lists window. |
+| `lists` | word |  | Show the lists and their characters. |
+| `reload` | word |  | Re-read the task files (refused while a character is mid-batch). |
+| `plan` | word | this session's list | Show what is due, character by character; nothing runs. |
+| `now` | word |  | Check what is due right away instead of waiting. |
+| `clear` | word | every character | Clear error and back-off records: all, one `<toon>`, or one `<task>` of that character. |
+| `<toon>` | name |  | After `clear`: the character. |
+| `<task>` | name |  | After `clear <toon>`: the task. |
 
 ```text
-oc !c -CS_Set_ChangeCampSpotBy igw:${Me.Name} 5 0 -5
+ogre taskrunner run mylist loop
 ```
 
-## `-CS_Set_ChangeRelativeCampSpotBy`
+## `tempadorns`
 
-`-CS_Set_ChangeRelativeCampSpotBy <who> <x> <y> <z>`
+`ogre tempadorns [<profile> | list | end]`
 
-Changes the relative campspot by.
+Pick the temporary adornment for each gear piece and save it as a profile; `ogre tempadorns <profile>` applies one
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `x` | string | `0` | X delta to ADD to the relative campspot (0 = no change) |
-| `y` | string | `0` | Y/height delta to add (0 = no change) |
-| `z` | string | `0` | Z delta to add (0 = no change) |
+| `<profile>` | name | opens the window | Apply this saved profile: each gear piece it names gets its temporary adornment. |
+| `list` | word |  | Print the saved profiles. |
+| `end` | word |  | Close the window (the same as `ogre end tempadorns`). |
 
-Runs: `OgreBotAPI.CampSpot:SetRelativeBy`
-
 ```text
-oc !c -CS_Set_ChangeRelativeCampSpotBy igw:${Me.Name} 0 0 10
+ogre tempadorns CBOC
 ```
+
+## `tour`
+
+`ogre tour`
 
-## `-CS_Set_Formation_Circle`
+Open the new-user tour
 
-`-CS_Set_Formation_Circle <who> <distance> <x> <y> <z> <userelativecs>`
+```text
+ogre tour
+```
 
-Also: `-cs-circle`
+## `trackshiny`
 
-Creates a circle.
+`ogre trackshiny [colour]`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `distance` | float | `7` | Distance from center. Example: 7 |
-| `x` | string | `${Me.X}` | X Position of Center, or the name of a point of interest in this zone. \${Me.X} is acceptable |
-| `y` | string | `${Me.Y}` | Y Position of Center. \${Me.Y} is acceptable |
-| `z` | string | `${Me.Z}` | Z Position of Center. \${Me.Z} is acceptable |
-| `userelativecs` | bool | `FALSE` | Use Relative campspot instead of campspot: TRUE or FALSE. |
+Watch for a coloured shiny and waypoint it
 
-Runs: `OgreBotAPI.CampSpot:SetFormation`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `<colour>` | name | Purple | Watch the whole zone for shinies of this colour and waypoint them: White, Green, Purple, Red, BlueShimmer or Blue. |
+| `-off` | flag |  | Stop watching (also `ogre end trackshiny`). |
+| `-colours` | flag |  | List the colours. |
+| `-interval` | flag |  | How often to look, in ms (250-30000): `-interval <ms>`. |
+| `-status` | flag |  | Show what it is watching for and what it found. |
+| `-panel` | flag |  | Open the Watcher window. |
 
 ```text
-oc !c -CS_Set_Formation_Circle igw:${Me.Name} 7 ${Me.X} ${Me.Y} ${Me.Z} FALSE
+ogre trackshiny Blue
 ```
 
-## `-CS_Set_Formation_MonkeyInMiddle`
+## `trade`
 
-`-CS_Set_Formation_MonkeyInMiddle <who> <distance> <x> <y> <z> <middleman> <userelativecs>`
+`ogre trade [count]`
 
-Also: `-cs-monkey`
+Also: `ogre tradeit`
 
-Creates a circle with one person in the middle.
+Trade the EXAMINED item to your target (default 12 stacks)
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `distance` | float | `7` | Distance from center. Example: 7 |
-| `x` | string | `${Me.X}` | X Position of Center, or the name of a point of interest in this zone. \${Me.X} is acceptable |
-| `y` | string | `${Me.Y}` | Y Position of Center. \${Me.Y} is acceptable |
-| `z` | string | `${Me.Z}` | Z Position of Center. \${Me.Z} is acceptable |
-| `middleman` | string | `${Me.Name}` | Who will be in the middle. \${Me.Name} is acceptable |
-| `userelativecs` | bool | `FALSE` | Use Relative campspot instead of campspot: TRUE or FALSE. |
+| `<count>` | number | 12 | How many stacks of the examined item to put in the trade with your target. |
 
-Runs: `OgreBotAPI.CampSpot:SetFormation`
-
 ```text
-oc !c -CS_Set_Formation_MonkeyInMiddle igw:${Me.Name} 7 ${Me.X} ${Me.Y} ${Me.Z} ${Me.Name} FALSE
+ogre trade 5
 ```
 
-## `-CS_Set_Formation_MonkeyInMiddleRaid`
+## `travel`
 
-`-CS_Set_Formation_MonkeyInMiddleRaid <who> <middleforwho> <distance> <x> <y> <z> <circlespots> <userelativecs>`
+`ogre travel [fast|spire|druid|bell|map|end]`
 
-Also: `-cs-monkeyRaid`
+Also: `ogre travelhelper`
 
-Gives each matched toon its own spot on a ring of circlespots spots (default 5, placed by raid order) at distance (default 7) around x y z, while the toons middleforwho matches stand on the centre. userelativecs TRUE sets the relative campspot instead of the base one, and nothing is set (a console line says so) while OgreBot is not open.
+Open the Travel Helper: list a fast-travel, spire, druid-ring or bell map's destinations and send the group to one
 
-| Parameter | Type | Default | Meaning |
+| Word | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `middleforwho` | string |  |  |
-| `distance` | float | `7` |  |
-| `x` | string | `${Me.X}` | X, or the name of a point of interest in this zone |
-| `y` | string | `${Me.Y}` |  |
-| `z` | string | `${Me.Z}` |  |
-| `circlespots` | string | `5` |  |
-| `userelativecs` | bool | `FALSE` |  |
+| `fast` | word |  | Open the window and list the fast-travel destinations. |
+| `spire` | word |  | Open the window and list the wizard spire destinations. |
+| `druid` | word |  | Open the window and list the druid ring destinations. |
+| `bell` | word |  | Open the window and list the bell destinations. |
+| `map` | word |  | Open the window and list the destinations of the travel map you have open. |
+| `end` | word |  | Stop a list and close the window (the same as `ogre end travel`). |
+| `help` | word |  | Show the usage. |
 
-Runs: `OgreBotAPI.CampSpot:SetFormation`
-
 ```text
-oc !c -CS_Set_Formation_MonkeyInMiddleRaid all igw:${Me.Name} 15 ${Me.X} ${Me.Y} ${Me.Z} 5 FALSE
+ogre travel spire
 ```
 
-## `-CS_Set_HowClose`
+## `travelsurvey`
 
-`-CS_Set_HowClose <who> <value>`
+`ogre travelsurvey [-r <radius>] [-all]`
 
-Changes the HowClose for CampSpot
+Also: `ogre tsurvey`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | float | `1` | HowClose |
+Record every actor near you into the travel survey (for building the zone corpus)
 
-Runs: `OgreBotAPI.CampSpot:SetHowClose`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `-r` | flag | 200 | Record actors within this many units: `-r <radius>`. |
+| `-all` | flag |  | Record every actor the client holds, however far. |
 
 ```text
-oc !c -CS_Set_HowClose igw:${Me.Name} 3
+ogre travelsurvey -r 300
 ```
 
-## `-CS_Set_HowFar`
+## `version`
 
-`-CS_Set_HowFar <who> <value>`
+`ogre version`
 
-Changes the HowFar for CampSpot
+Which OgreBot release you are on (the name the What's new page uses) and when the core was built
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | float | `200` | HowFar |
+```text
+ogre version
+```
+
+## `watcher`
+
+`ogre watcher`
 
-Runs: `OgreBotAPI.CampSpot:SetHowFar`
+Open the Watcher window (Find Actor + Track Shiny)
 
 ```text
-oc !c -CS_Set_HowFar igw:${Me.Name} 200
+ogre watcher
 ```
 
-## `-CS_Set_Relative`
+## `windowreset`
 
-`-CS_Set_Relative <who> <x> <y> <z>`
+`ogre windowreset`
 
-Sets the relative camp spot to this location (an absolute location, not an offset; -CS_Set_ChangeRelativeCampSpotBy moves it by an offset).
+Also: `ogre resetwindows`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `x` | string | `${Me.X}` | X of the flat relative campspot (absolute coordinate, NOT a diff/offset) |
-| `y` | string | `${Me.Y}` | Y/height of the flat relative campspot (absolute, not a diff) |
-| `z` | string | `${Me.Z}` | Z of the flat relative campspot (absolute, not a diff) |
-
-Runs: `OgreBotAPI.CampSpot:SetRelativeLoc`
+Open Reset UI Windows - put windows back where they started
 
 ```text
-oc !c -CS_Set_Relative igw:${Me.Name} ${Me.X} ${Me.Y} ${Me.Z}
+ogre windowreset
 ```
 
-## `-CurePotions_Replenish`
+## `zone`
 
-`-CurePotions_Replenish <who> <potion>`
+`ogre zone [force <name>|end]`
 
-Replenishes cure potions from the depot. Default is all. Other options are: Arcane, Trauma, Noxious, Elemental. All other options will be assumed to be the full name.
+Also: `ogre reset`, `ogre zonereset`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `potion` | string | `all` | Optional. Which cure: all, arcane, elemental, noxious or trauma. |
+Open the zone-reuse resetter (OldBot's `zone` / `reset`)
 
-Runs: `OgreBotAPI.Cures:ReplenishPotions`
+| Word | Type | Default | Meaning |
+|---|---|---|---|
+| `list` | word |  | Refresh and print the zone table (the Zone Reuse window opens and closes). |
+| `force` | word |  | Force-reset one zone, `force <zone name>`; this spends one of your reset charges. |
+| `add` | word |  | Add one zone to the reset queue: `add <zone name>`. |
+| `addfilter` | word |  | Add many zones to the queue at once: `resettable` (the default), `noraid` or `notlocked`. |
+| `queue` | word |  | Show the reset queue. |
+| `clear` | word |  | Empty the reset queue. |
+| `reset` | word |  | Reset the timers of every zone in the queue. |
+| `fleet` | word |  | After `reset`: do it for the characters picked in the For Who window too. |
+| `status` | word |  | Show the counters and what it is doing. |
+| `end` | word |  | Stop what it was asked to do and close the window (the same as `ogre end zone`). |
+| `help` | word |  | Show the usage. |
+| `-zone` | flag |  | Reset one zone's timer: `-zone <name>`, every word up to the next flag is the name. |
+| `-force` | flag |  | With `-zone`: force-reset it, which spends a charge. |
+| `-all` | flag |  | Reset every resettable zone; raid zones are skipped. |
+| `-allowraid` | flag |  | With `-all`: include raid zones. |
+| `-fleet` | flag |  | Do it for the characters picked in the For Who window too. |
 
 ```text
-oc !c -CurePotions_Replenish igw:${Me.Name} trauma
+ogre zone add Kralet Penumbra: The Hive Mind
 ```
 
 
 ---
 
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/commands/console-d-n.md
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/commands/console-isxogrex.md
 
-# Console commands: D-N
+# Console commands: ISXOgreX
 
-## `-DeleteQuest`
+## `-auth`
 
-`-DeleteQuest <who> <value>`
+`-auth <nick>`
 
-Deletes a quest.
+IRC only: authorizes an IRC nick to send this hub commands.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string |  | Quest name |
+| `nick` | string |  | The IRC nick to authorize |
 
-Runs: `OgreBotAPI.Quest:Delete`
-
-```text
-oc !c -DeleteQuest igw:${Me.Name} "A Lost Shipment"
-```
-
-## `-DestroyItem`
-
-`-DestroyItem <who> <itemname> <charges>`
-
-Destroys item if it has no charges or charges are at Charges. Default of 0.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `itemname` | string | `DoesNotExist` | Itemname |
-| `charges` | string | `0` | Charges |
-
-Runs: `OgreBotAPI.Inventory:DestroyItem`
-
-```text
-oc !c -DestroyItem igw:${Me.Name} "Rusty Dagger" 0
-```
-
-## `-DestroyItem_NoChecks`
-
-`-DestroyItem_NoChecks <who> <itemname>`
-
-Destroys the carried item (bags, not bank) with that name without checking its charges, through the bot's one destroy door, which re-checks the name and refuses a bag. Nothing happens when you carry no such item.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `itemname` | string | `DoesNotExist` |  |
-
-Runs: `OgreBotAPI.Inventory:DestroyItemNoChecks`
-
-```text
-oc !c -DestroyItem_NoChecks igw:${Me.Name} "Rusty Dagger"
-```
-
-## `-Disable_Dispells`
-
-`-Disable_Dispells <who>`
-
-Ticks the No Dispels setting, so the bot stops casting dispels.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Abilities:SetDispellsEnabled`
-
-```text
-oc !c -Disable_Dispells igw:${Me.Name}
-```
-
-## `-Disable_Interrupts`
-
-`-Disable_Interrupts <who>`
-
-Ticks the No Interrupts setting, and on a Rogue also turns Daring Advance off in the cast stack and cancels it.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Abilities:SetInterruptsEnabled`
-
-```text
-oc !c -Disable_Interrupts igw:${Me.Name}
-```
-
-## `-Disband`
-
-`-Disband <who>`
-
-Disband your group.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Roster:Disband`
-
-```text
-oc !c -Disband ${Me.Name}
-```
-
-## `-DispellNPCWithAny`
-
-`-DispellNPCWithAny <who> <npcnameorid>`
-
-Queues a dispel on the NPC (name or actor id) using your class dispel ability first and an Energy Inverter clicky if there is none, as soon as the cast bar is free. Every call queues another one, and a blank NPC prints a console line instead.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `npcnameorid` | string | `DoesNotExist` |  |
-
-Runs: `OgreBotAPI.Abilities:DispellNPC`
-
-```text
-oc !c -DispellNPCWithAny igw:${Me.Name} ${Target.ID}
-```
-
-## `-DispellNPCWithItem`
-
-`-DispellNPCWithItem <who> <npcnameorid>`
-
-Queues a dispel on the NPC (name or actor id) using a fighter's Energy Inverter clicky, used as soon as the cast bar is free, and every call queues another one. A blank NPC prints a console line instead.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `npcnameorid` | string | `DoesNotExist` |  |
-
-Runs: `OgreBotAPI.Abilities:DispellNPC`
-
-```text
-oc !c -DispellNPCWithItem igw:${Me.Name} ${Target.ID}
-```
-
-## `-DispellNPCWithSpell`
-
-`-DispellNPCWithSpell <who> <npcnameorid>`
-
-Dispel a buff off an NPC using your class dispel ability (no item fallback - use -DispellNPCWithAny for that).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `npcnameorid` | string | `DoesNotExist` |  |
-
-Runs: `OgreBotAPI.Abilities:DispellNPC`
-
-```text
-oc !c -DispellNPCWithSpell igw:${Me.Name} ${Target.ID}
-```
-
-## `-DisplayEtherealMissionInfo`
-
-`-DisplayEtherealMissionInfo <who>`
-
-Show which zones are hot right now, when they rotate, and what is next. Legacy name - use -DisplayHotZoneInfo.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Quest:ShowMissionInfo`
-
-```text
-oc !c -DisplayEtherealMissionInfo ${Me.Name}
-```
-
-## `-DisplayHotZoneInfo`
-
-`-DisplayHotZoneInfo <who>`
-
-Also: `-HotZones`, `-DisplayHotZonesInfo`
-
-Show the zones that are hot right now and when they change, read from the game's own Hot Zones window (the Zone Reuse window's Hot Zones tab).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Quest:ShowMissionInfo`
-
-```text
-oc !c -DisplayHotZoneInfo ${Me.Name}
-```
-
-## `-DoHO_Reset`
-
-`-DoHO_Reset <who>`
-
-Clears the HO run record (target, completion count and options) without changing whether DoHO is enabled or its timeout.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.HOs:DoReset`
-
-```text
-oc !c -DoHO_Reset igw:${Me.Name}
-```
-
-## `-DoHO_Set_Enable`
-
-`-DoHO_Set_Enable <who> <torf> <args>`
-
-TRUE (default) elects this session as the group's HO'er with the options given (-Force, -NoEnable, -NoHoAbilities, -DelayStart, -TimeOut), and FALSE ends the HO run and puts the HO options back. A word that is not TRUE or FALSE changes nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `torf` | string | `TRUE` |  |
-| `args` | rest |  |  |
-
-Runs: `OgreBotAPI.HOs:DoSetEnabled`
-
-```text
-oc !c -DoHO_Set_Enable ${Me.Name} FALSE
-```
-
-## `-DoHO_Setup`
-
-`-DoHO_Setup <who> <args>`
-
-Makes this session the group's HO'er: the others stand down, and it runs Heroic Opportunities until -NumHOsToComplete are done (default 1) or -TimeOut passes (default 25 seconds), then everyone's HO options are put back. Further options are -TargetID, -LeaveWheelOpen, -LeaveStartOpen, -NoModifyOptions and -AllowCastStack.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `args` | rest |  |  |
-
-Runs: `OgreBotAPI.HOs:DoSetup`
-
-```text
-oc !c -DoHO_Setup ${Me.Name} -TargetID ${Target.ID} -NumHOsToComplete 2
-```
-
-## `-DoNotMove`
-
-`-DoNotMove <who>`
-
-Also: `-NoMove`
-
-Pauses follow and stops the current move. The leader is kept: LetsGo or a new follow resumes it, and the camp spot still pulls the character back.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Movement:StopFollow`
-
-```text
-oc !c -DoNotMove igw:${Me.Name}
-```
-
-## `-DoVDebuff`
-
-`-DoVDebuff <who> <npcnameorid> <allowmovement>`
-
-Also: `-raiddebuff`
-
-Auto rebuffing of DoV Raid Debuffs.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `npcnameorid` | string |  | NPC Name or ID |
-| `allowmovement` | string |  | Allow Moving |
-
-Runs: `OgreBotAPI:DoVDebuff`
-
-```text
-oc !c -DoVDebuff igw:${Me.Name} ${Target.ID} TRUE
-```
-
-## `-DoVDebuff_Half`
-
-`-DoVDebuff_Half <who> <npcnameorid> <archetype> <odd> <allowmovement>`
-
-Half of the toons cast DoV Raid Debuff.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `npcnameorid` | string |  | NPC Name or ID |
-| `archetype` | string | `auto` | Archtype. Valid options are: Fighter or scout or priest or mage |
-| `odd` | string | `TRUE` | Odd |
-| `allowmovement` | string |  | Allow Moving |
-
-Runs: `OgreBotAPI:DoVDebuff_Half`
-
-```text
-oc !c -DoVDebuff_Half igw:${Me.Name} ${Target.ID} auto TRUE FALSE
-```
-
-## `-Drink_Alcohol`
-
-`-Drink_Alcohol <who> <value>`
-
-Drinks the item in your main bags with that name using the game's drink_alcohol command. Nothing happens when no such item is there.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string |  | The drink's name, as it is in your bags |
-
-Runs: `OgreBotAPI.Consumables:DrinkAlcohol`
-
-```text
-oc !c -Drink_Alcohol ${Me.Name} "Halas Ale"
-```
-
-## `-DungeonMakerCancel`
-
-`-DungeonMakerCancel <who>`
-
-Also: `-DungeonMaker_Cancel`
-
-Cancels the rating window for DM
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Windows:DungeonMakerCancel`
-
-```text
-oc !c -DungeonMakerCancel igw:${Me.Name}
-```
-
-## `-Enable_Dispells`
-
-`-Enable_Dispells <who>`
-
-Unticks the No Dispels setting, so the bot casts dispels again.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Abilities:SetDispellsEnabled`
-
-```text
-oc !c -Enable_Dispells igw:${Me.Name}
-```
-
-## `-Enable_Interrupts`
-
-`-Enable_Interrupts <who>`
-
-Unticks the No Interrupts setting and turns Daring Advance on in the cast stack.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Abilities:SetInterruptsEnabled`
-
-```text
-oc !c -Enable_Interrupts igw:${Me.Name}
-```
-
-## `-End_Bot`
-
-`-End_Bot <who>`
-
-Also: `-EndBot`
-
-Ends Ogrebot.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Bot:End`
-
-```text
-oc !c -End_Bot all
-```
-
-## `-EndScriptOB`
-
-`-EndScriptOB <who> <scriptname>`
-
-Also: `-EndScriptRequiresOgreBot`, `-esob`
-
-Ends a script ForWho.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `scriptname` | string | `Nothing` | ScriptName |
-
-Runs: `OgreBotAPI.Bot:EndScript`
-
-```text
-oc !c -EndScriptOB igw:${Me.Name} MyScript
-```
-
-## `-EquipCharm`
-
-`-EquipCharm <who> <value>`
-
-Equips charms based on what is selected in the 'Equipment Info' tab in Ogrebot. Note: It ONLY equips into Charm slot 1.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | int64 | `1` | Which charm option. Example: 1 |
-
-Runs: `OgreBotAPI.Inventory:EquipCharm`
-
-```text
-oc !c -EquipCharm igw:${Me.Name} 1
-```
-
-## `-evac`
-
-`-evac <who> <mode>`
-
-Anyone with an evacuate ability will use it. With mode `totem`, a toon with no class evac (or one not ready) uses a Totem of Escape if it has one ready.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `mode` | string |  | Blank for the class evac only; `totem` also allows a Totem of Escape when there is no class evac ready (per toon). |
-
-Runs: `OgreBotAPI.Movement:Evac`
-
-```text
-oc !c -evac igw:${Me.Name} totem
-```
-
-## `-ExamineAllOfItem`
-
-`-ExamineAllOfItem <who> <args>`
-
-Examines stacks of items. Parameter 2+ = Item Names
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `args` | rest |  |  |
-
-Runs: `OgreBotAPI.Inventory:ExamineAll`
-
-```text
-oc !c -ExamineAllOfItem igw:${Me.Name} Shard
-```
-
-## `-ExamineInventoryItem`
-
-`-ExamineInventoryItem <who> <value>`
-
-Opens the examine window for the item in your main bags with exactly that name. Nothing happens when no such item is there.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string |  |  |
-
-Runs: `OgreBotAPI.Inventory:Examine`
-
-```text
-oc !c -ExamineInventoryItem ${Me.Name} "Ethereal Shard"
-```
-
-## `-ExecuteEvent_AP`
-
-`-ExecuteEvent_AP <who> <eventname> <args>`
-
-Fires the named LavishScript event on this session, passing the remaining arguments joined by commas.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `eventname` | string | `DoesNotExist` |  |
-| `args` | rest |  |  |
-
-Runs: `OgreBotAPI.Comms:ExecuteEvent`
-
-```text
-oc !c -ExecuteEvent_AP igw:${Me.Name} MyScript_Phase 2
-```
-
-## `-ExitClient`
-
-`-ExitClient <who> <seconds>`
-
-Shows a message box warning that the game client will exit in the given number of seconds (30 by default), then closes the client without camping out. Clicking OK on the box before the time is up cancels it.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `seconds` | string | `30` |  |
-
-Runs: `OgreBotAPI.Bot:ExitClient`
-
-```text
-oc !c -ExitClient ${Me.Name} 30
-```
-
-## `-F2PWindow_Check`
-
-`-F2PWindow_Check <who>`
-
-Closes the All-Access (F2P) upsell window once if it is showing, with a console note. Does nothing when the window is not up.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Windows:F2PWindowCheck`
-
-```text
-oc !c -F2PWindow_Check all
-```
-
-## `-F2PWindow_SetOptions`
-
-`-F2PWindow_SetOptions <who>`
-
-Turns on the watcher that closes the All Access upsell window (Settings tab: Close F2P upsell window).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI:F2PWindow_SetOptions`
-
-```text
-oc !c -F2PWindow_SetOptions all
-```
-
-## `-FaceActor`
-
-`-FaceActor <who> <actornameid>`
-
-Turns you to face the actor with exactly that name, or that actor ID. Nothing happens when it is not found.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `actornameid` | string | `0` |  |
-
-Runs: `OgreBotAPI.Movement:FaceActor`
-
-```text
-oc !c -FaceActor igw:${Me.Name} ${Target.ID}
-```
-
-## `-FaceAngle`
-
-`-FaceAngle <who> <angle>`
-
-Turns you to face the heading angle. A missing angle is refused with a console error.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `angle` | string |  |  |
-
-Runs: `OgreBotAPI.Movement:FaceAngle`
-
-```text
-oc !c -FaceAngle igw:${Me.Name} 90
-```
-
-## `-FaceLoc`
-
-`-FaceLoc <who> <x> <y> <z>`
-
-Turns you to face the x and z location; y is ignored (a heading is flat) and kept so a location pastes in as x y z. A missing x or z is refused with a console error.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `x` | string |  | X, or the name of a point of interest in this zone |
-| `y` | string |  | Y - ignored (a heading is flat); kept so a location pastes in as x y z |
-| `z` | string |  | Z |
-
-Runs: `OgreBotAPI.Movement:FaceLoc`
-
-```text
-oc !c -FaceLoc igw:${Me.Name} 120 15 -340
-```
-
-## `-FastTravel`
-
-`-FastTravel <who> <towhere> <args>`
-
-Also: `-TravelFast`
-
-Fast Travel.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `towhere` | string | `NoWhere!` | Travel to where |
-| `args` | rest | `FALSE.` | Exact Match |
-
-Runs: `OgreBotAPI.Travel:Fast`
-
-```text
-oc !c -FastTravel igw:${Me.Name} Antonica FALSE
-```
-
-## `-FlagToon`
-
-`-FlagToon <who> <value>`
-
-Assigns a Flag designation to characters.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `1` | Flag # from 1 to 24 |
-
-Runs: `OgreBotAPI.Roster:Flag`
-
-```text
-oc !c -FlagToon ${Me.Name} 3
-```
-
-## `-FlyDown`
-
-`-FlyDown <who>`
-
-Also: `-FlyDownForWho`
-
-Presses the fly down [or swim down] button. Note: This is NOT a toggle.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Movement:FlyDown`
-
-```text
-oc !c -FlyDown igw:${Me.Name}
-```
-
-## `-FlyStop`
-
-`-FlyStop <who>`
-
-Also: `-FlyStopForWho`
-
-Stops flying [up and down]. Note: This is NOT a toggle.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Movement:FlyStop`
-
-```text
-oc !c -FlyStop igw:${Me.Name}
-```
-
-## `-FlyUp`
-
-`-FlyUp <who>`
-
-Also: `-FlyUpForWho`
-
-Presses the fly up [or swim up] button. Note: This is NOT a toggle.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Movement:FlyUp`
-
-```text
-oc !c -FlyUp igw:${Me.Name}
-```
-
-## `-FoodDrink_AutoConsume`
-
-`-FoodDrink_AutoConsume <who> <value>`
-
-Modifies Food and Drink AutoConsume based on Parameter 2 input.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `TRUE` | Value. Options are: TRUE. FALSE. TOGGLE. REPORT |
-
-Runs: `OgreBotAPI.Inventory:AutoConsumeFoodDrink`
-
-```text
-oc !c -FoodDrink_AutoConsume igw:${Me.Name} TRUE
-```
-
-## `-FoodDrink_Replenish`
-
-`-FoodDrink_Replenish <who>`
-
-Replenishes food and drink from inventory and depot.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Consumables:ReplenishFoodDrink`
-
-```text
-oc !c -FoodDrink_Replenish igw:${Me.Name}
-```
-
-## `-Force_MountOff`
-
-`-Force_MountOff <who>`
-
-Will dismount you. The down half of Force_MountOn.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Consumables:MountDown`
-
-```text
-oc !c -Force_MountOff igw:${Me.Name}
-```
-
-## `-Force_MountOn`
-
-`-Force_MountOn <who>`
-
-Will cancel and recast your mount.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Consumables:MountUp`
-
-```text
-oc !c -Force_MountOn igw:${Me.Name}
-```
-
-## `-ForceAliasUpdate`
-
-`-ForceAliasUpdate <who>`
-
-Drops the cached alias answers on the matched toons, so the next *alias is worked out against the group and raid as they are now.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.ForWho:ForceUpdate`
-
-```text
-oc !c -ForceAliasUpdate all
-```
-
-## `-forcefollow`
-
-`-forcefollow <who>`
-
-Also: `-ffollow`
-
-Does a Force follow as per what is set in OgreBot setup tab.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Movement:ForceFollow`
-
 ```text
-oc !c -forcefollow igw:${Me.Name}
+irc !c -auth SomeNick
 ```
 
-## `-GetFlag`
+## `-authlist`
 
-`-GetFlag <who>`
+`-authlist`
 
-Gets a flag from a guild strategist.
+IRC only: says which IRC nicks are authorized.
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI:GetFlag`
-
-```text
-oc !c -GetFlag igw:${Me.Name}
-```
-
-## `-GetToConcentration`
-
-`-GetToConcentration <who> <value>`
-
-Cancels your maintained buffs that cost concentration, last slot first, one buff for each point your used concentration is above the value (default 4).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `4` |  |
-
-Runs: `OgreBotAPI.Movement:GetToConcentration`
-
-```text
-oc !c -GetToConcentration igw:${Me.Name} 4
-```
-
-## `-GetToGH`
-
-`-GetToGH <who>`
-
-Gets you to GH. Using call to GH or call to home or fast travel.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Movement:GetToGH`
-
-```text
-oc !c -GetToGH igw:${Me.Name}
-```
-
-## `-GroupCure`
-
-`-GroupCure <who>`
-
-Asks the matched toons for an immediate group cure: within the next 2 seconds they cast their class group cure if at least one group member is afflicted.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Cures:RequestGroup`
-
-```text
-oc !c -GroupCure igw:${Me.Name}
-```
-
-## `-GroupRun`
-
-`-GroupRun <who> <on>`
-
-The Instance Controller's zone run holds these characters (Auto Follow waits) - TRUE at its start, FALSE at its end
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `on` | bool | `TRUE` | TRUE: the run holds the character. FALSE: it lets go. |
-
-Runs: `OgreBotAPI.Movement:GroupRun`
-
-```text
-oc !ci -GroupRun igw:${Me.Name} TRUE
-```
-
-## `-Hail`
-
-`-Hail <who> <mobnameid>`
-
-Also: `-HailNPC`
-
-Will hail based on parameters.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `mobnameid` | string | `0` | NPC Name or ID. \${Target.ID} is fine to use for your target |
-
-Runs: `OgreBotAPI.Actors:Hail`
-
-```text
-oc !c -Hail ${Me.Name} ${Target.ID}
-```
-
-## `-Heartstone_RekindleBond`
-
-`-Heartstone_RekindleBond <who>`
-
-Will use the Heartstone to rekindle your bond.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Consumables:RekindleHeartstone`
-
-```text
-oc !c -Heartstone_RekindleBond ${Me.Name}
-```
-
-## `-HO_Cancel_Starter`
-
-`-HO_Cancel_Starter <who>`
-
-Cancels the open Heroic Opportunity starter selection. Nothing happens when no HO starter is showing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.HOs:CancelStarter`
-
-```text
-oc !c -HO_Cancel_Starter ${Me.Name}
-```
-
-## `-HO_Start`
-
-`-HO_Start <who> <args>`
-
-Casts your archetype's Heroic Opportunity starter ability to open an HO, unless one is already up or one was just started. -ActorID &lt;id> casts it on that actor, and -SkipTimer ignores the just-started wait.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `args` | rest |  |  |
-
-Runs: `OgreBotAPI.HOs:Start`
-
-```text
-oc !c -HO_Start ${Me.Name} -ActorID ${Target.ID}
-```
-
-## `-HO_Starter_Advance`
-
-`-HO_Starter_Advance <who>`
-
-Also: `-HO_Starter`
-
-Casts the abilities that match your archetype's offered starter icons, advancing the Heroic Opportunity starter chain.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.HOs:Starter`
-
 ```text
-oc !c -HO_Starter_Advance igw:${Me.Name}
+irc !c -authlist
 ```
 
-## `-HO_Wheel_Advance`
+## `-KillSession`
 
-`-HO_Wheel_Advance <who>`
+`-KillSession <target>`
 
-Also: `-HO_Advance`
+IRC only, authorized senders only: ends one InnerSpace session on this PC, or all of them.
 
-Casts the abilities that match your archetype's icons on the Heroic Opportunity wheel, advancing it toward completion.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.HOs:Advance`
-
-```text
-oc !c -HO_Wheel_Advance igw:${Me.Name}
-```
-
-## `-holdup`
-
-`-holdup <who>`
-
-Pauses follow and stops the current move. The leader is kept: LetsGo or a new follow resumes it, and the camp spot still pulls the character back.
-
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Movement:StopFollow`
+| `target` | string |  | The session name (is1, is2, ...) or all |
 
 ```text
-oc !c -holdup igw:${Me.Name}
+irc !c -KillSession is3
 ```
 
-## `-ImmRes`
+## `-LaunchAutoLogin`
 
-`-ImmRes <who> <howmany>`
+`-LaunchAutoLogin <profile>`
 
-Uses Cleric AA Immaculate Revival if X people are dead. Will always cast if a priest or fighter is dead.
+From IRC, authorised senders only: runs an auto-login profile.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who acts - leave blank to use the For Who window. |
-| `howmany` | string | `2` | How many dead to cast |
+| `profile` | one |  | The auto-login profile to run. |
 
-Runs: `OgreBotAPI.Session:ImmRes`
-
 ```text
-oc !c -ImmRes igw:${Me.Name} 2
+irc !c -LaunchAutoLogin MyProfile
 ```
-
-## `-InjectChat`
 
-`-InjectChat <who> <chat>`
+## `-List_AutoLoginProfiles`
 
-Injects a phrase as if it was said in raid chat.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `chat` | string | `Nothing` | Chat text |
+`-List_AutoLoginProfiles`
 
-Runs: `OgreBotAPI.Comms:InjectChat`
+From IRC, authorised senders only: lists the auto-login profiles. -details adds each row, -profile &lt;name> shows one.
 
 ```text
-oc !c -InjectChat igw:${Me.Name} "Set up for ${Target.Name}"
+irc !c -List_AutoLoginProfiles
 ```
-
-## `-InputTextWindow_Accept`
 
-`-InputTextWindow_Accept <who>`
+## `-List_Sessions`
 
-Clicks the accept button of the text-entry popup on screen. Nothing happens when that popup is not showing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+`-List_Sessions`
 
-Runs: `OgreBotAPI.Windows:InputTextAccept`
+IRC only, authorized senders only: lists this PC's InnerSpace sessions.
 
 ```text
-oc !c -InputTextWindow_Accept igw:${Me.Name}
+irc !c -List_Sessions
 ```
 
-## `-InputTextWindow_AddText`
+## `-LoadCharacter`
 
-`-InputTextWindow_AddText <who> <value>`
+`-LoadCharacter <toon>`
 
-Appends the text to the input box of the text-entry popup on screen. Nothing happens when that popup is not showing or the text is blank.
+From IRC, authorised senders only: logs one toon in, using the first auto-login profile that holds it.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string |  |  |
-
-Runs: `OgreBotAPI.Windows:InputTextAdd`
+| `toon` | one |  | The toon, or toon:isN to name the session. |
 
 ```text
-oc !c -InputTextWindow_AddText igw:${Me.Name} opensesame
+irc !c -LoadCharacter MyToon
 ```
 
-## `-InputTextWindow_ClearText`
+## `-unauth`
 
-`-InputTextWindow_ClearText <who>`
+`-unauth <nick>`
 
-Empties the input box of the text-entry popup on screen. Nothing happens when that popup is not showing.
+IRC only: removes an IRC nick from the authorized list.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `nick` | string |  | The IRC nick to remove |
 
-Runs: `OgreBotAPI.Windows:InputTextClear`
-
 ```text
-oc !c -InputTextWindow_ClearText igw:${Me.Name}
+irc !c -unauth SomeNick
 ```
-
-## `-Invite`
 
-`-Invite <who> <invitewho>`
+## `-unauthall`
 
-The matched toons send a group invite to invitewho (default: you), and an alias resolves to the toon it names. A player already in their group or raid is skipped, a name that is not a plain character name is refused with a console line, and raidinvite is not read.
+`-unauthall`
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `invitewho` | string |  |  |
+IRC only: clears the authorized list.
 
-Runs: `OgreBotAPI.Roster:Invite`
-
 ```text
-oc !c -Invite ${Me.Name} ${Target.Name} FALSE
+irc !c -unauthall
 ```
-
-## `-Inviter`
 
-`-Inviter <who> <args>`
 
-Send 1-second-spaced group/raid invites to a curated list of toons.
+---
 
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `args` | rest |  | Space/comma-separated list of toon names to invite (plus any per-name flags). |
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/commands/console-a-b.md
 
-Runs: `OgreBotAPI.Roster:Inviter`
-
-```text
-oc !c -Inviter ${Me.Name} ${Target.Name}
-```
+# Console commands: A-B
 
-## `-ItemEmbargo`
+## `-AbilityEmbargo`
 
-`-ItemEmbargo <who> <abilityid> <duration> <args>`
+`-AbilityEmbargo <who> <abilityid> <duration> <args>`
 
-Also: `-ItemRotate`
+Also: `-AbilityRotate`
 
-Embargo an item for N seconds on the toons the for-who names (an item rotation): their cast stack skips that item until the time is up, while their Enable Item Embargo box (Settings) is ticked.
+Embargo an ability (its name or id) for N seconds on the toons the for-who names (an ability rotation: the caster tells the others not to cast it).
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `who` | forwho | `auto` | Who embargoes - leave blank to use the For Who window; `all` = every session that hears it. |
-| `abilityid` | string |  | The item's LinkID, as the item's LinkID member reads it (it can be negative). The unsigned form a guild bank or Census link writes is the same item. |
+| `abilityid` | string |  |  |
 | `duration` | string |  |  |
 | `args` | rest |  |  |
 
-Runs: `OgreBotAPI.Inventory:AddEmbargo`
+Runs: `OgreBotAPI.Abilities:AddEmbargo`
 
 ```text
-oc !c -ItemEmbargo all 987654321 30
+oc !c -AbilityEmbargo all 1234567890 15
 ```
 
-## `-joustin`
+## `-AbilityEmbargo_ResetAbilityEmbargo`
 
-`-joustin <who>`
+`-AbilityEmbargo_ResetAbilityEmbargo <who> <value>`
 
-Also: `-joust-in`, `-jst-in`
+Clears the embargo on one ability, given by name or id, on the matching characters. A name that cannot be found (including the default Unknown) does nothing.
 
-Joust In. When campspot is turned on you will joust In (if permitted).
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `value` | string | `Unknown` |  |
+
+Runs: `OgreBotAPI.Abilities:ClearEmbargo`
+
+```text
+oc !c -AbilityEmbargo_ResetAbilityEmbargo all 1234567890
+```
+
+## `-AbilityEmbargo_ResetAllAbilityEmbargos`
+
+`-AbilityEmbargo_ResetAllAbilityEmbargos <who>`
+
+Clears every ability embargo on the matching characters, so their cast stacks may cast those abilities again. Item embargos are not touched.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
 
-Runs: `OgreBotAPI.Movement:JoustIn`
+Runs: `OgreBotAPI.Abilities:ClearAllEmbargos`
 
 ```text
-oc !c -joustin igw:${Me.Name}
+oc !c -AbilityEmbargo_ResetAllAbilityEmbargos all
 ```
 
-## `-joustoff`
+## `-AbilityTag_ResetAbilityTagAllow`
 
-`-joustoff <who>`
+`-AbilityTag_ResetAbilityTagAllow <who> <value>`
 
-Also: `-joust-off`, `-jst-off`
-
-Joust Off. Tells certain classes or people they are not permitted to joust in.
+Clears one held allow tag, by name, on the matching characters. A blank tag does nothing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto+Caster` | Who to target - leave blank to use the For Who window. |
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `value` | string | `Unknown` |  |
 
-Runs: `OgreBotAPI.Movement:JoustOff`
+Runs: `OgreBotAPI.CastStack:ClearAllow`
 
 ```text
-oc !c -joustoff igw:${Me.Name}
+oc !c -AbilityTag_ResetAbilityTagAllow all Stifle
 ```
 
-## `-jouston`
+## `-AbilityTag_ResetAbilityTagEmbargo`
 
-`-jouston <who>`
+`-AbilityTag_ResetAbilityTagEmbargo <who> <value>`
 
-Also: `-joust-on`, `-jst-on`
+Also: `-AbilityEmbargo_ResetAbilityTagEmbargo`
 
-Joust On. Reverses the effects of Joust Off. DOES NOT JOUST IN. Tells certain classes or people they are permitted to joust in.
+Clears one held embargo tag, by name, on the matching characters. A blank tag does nothing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto+Melee` | Who to target - leave blank to use the For Who window. |
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `value` | string | `Unknown` |  |
 
-Runs: `OgreBotAPI.Movement:JoustOn`
+Runs: `OgreBotAPI.CastStack:ClearEmbargo`
 
 ```text
-oc !c -jouston igw:${Me.Name}
+oc !c -AbilityTag_ResetAbilityTagEmbargo all Stifle
 ```
 
-## `-joustout`
+## `-AbilityTag_ResetAllAbilityTagAllows`
 
-`-joustout <who>`
+`-AbilityTag_ResetAllAbilityTagAllows <who>`
 
-Also: `-joust-out`, `-jst-out`
-
-Joust Out. When campspot is turned on you will joust out.
+Clears every held allow tag on the matching characters, so entries that need an allow tag stop casting until one is held again.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
 
-Runs: `OgreBotAPI.Movement:JoustOut`
+Runs: `OgreBotAPI.CastStack:ClearAllAllows`
 
 ```text
-oc !c -joustout igw:${Me.Name}
+oc !c -AbilityTag_ResetAllAbilityTagAllows all
 ```
 
-## `-Jump`
+## `-AbilityTag_ResetAllAbilityTagEmbargos`
 
-`-Jump <who>`
+`-AbilityTag_ResetAllAbilityTagEmbargos <who>`
 
-Presses the jump key once.
+Clears every held embargo tag on the matching characters, so entries those tags were blocking may cast again.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
 
-Runs: `OgreBotAPI.Movement:Jump`
+Runs: `OgreBotAPI.CastStack:ClearAllEmbargos`
 
 ```text
-oc !c -Jump igw:${Me.Name}
+oc !c -AbilityTag_ResetAllAbilityTagEmbargos all
 ```
 
-## `-Kick`
+## `-AbilityTagEmbargo`
 
-`-Kick <who> <kickwho>`
+`-AbilityTagEmbargo <who> <tagname> <duration> <type> <args>`
 
-Kicks a member out of the group.
+Also: `-AbilityTagRotate`, `-AbilityTag`
+
+Holds a cast stack tag on the matching characters for duration seconds: type Embargo (the default) stops entries carrying that embargo tag from casting, and type Allow lets entries that need that allow tag cast. It only takes effect while the Settings tab's Enable Tag Embargo or Enable Tag Allow box is ticked; -m &lt;buff> in the extra arguments ties the tag to a maintained buff, and a missing or 0 duration ends it at once.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `tagname` | string |  |  |
+| `duration` | string |  |  |
+| `type` | string | `Embargo` |  |
+| `args` | rest |  |  |
+
+Runs: `OgreBotAPI.CastStack:HoldTag`
+
+```text
+oc !c -AbilityTagEmbargo all Stifle 20 Embargo
+```
+
+## `-AbilityTracker_Add`
+
+`-AbilityTracker_Add <who> <abilityname>`
+
+Adds the named ability to the Ability Tracker watch list (an id is stored as the ability's name) and echoes the result. The name is not checked against the export, one already on the list is not added again, and the change is lost unless you save the profile.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `abilityname` | string |  |  |
+
+Runs: `OgreBotAPI.Abilities:TrackerAdd`
+
+```text
+oc !c -AbilityTracker_Add ${Me.Name} "Bulwark of Order"
+```
+
+## `-AcceptQuest`
+
+`-AcceptQuest <who> <questname>`
+
+Accepts the new-quest offer window that is on screen. It does nothing when the Do not accept quests setting is ticked, and the quest name is not used.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `questname` | string |  |  |
+
+Runs: `OgreBotAPI.Quest:Accept`
+
+```text
+oc !c -AcceptQuest igw:${Me.Name}
+```
+
+## `-AcceptReward`
+
+`-AcceptReward <who> <num> <windowid>`
+
+Also: `-AReward`
+
+Accepts reward window. If Parameter 2 is Blank or 0 will NOT touch rewards with choices.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `num` | string | `0` | If there choices what reward to pick |
+| `windowid` | string | `0` |  |
+
+Runs: `OgreBotAPI.Windows:AcceptReward`
+
+```text
+oc !c -AcceptReward igw:${Me.Name} 1 0
+```
+
+## `-Actor_Click`
+
+`-Actor_Click <who> <actorname> <exactname>`
+
+Double-clicks an actor right away: a number is taken as an actor id, otherwise it picks the nearest interactable actor whose name contains the text (or matches it exactly when exactname is TRUE). Nothing happens when no such actor is found.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `actorname` | string | `asdf1323` |  |
+| `exactname` | string | `FALSE` |  |
+
+Runs: `OgreBotAPI.Actors:Click`
+
+```text
+oc !c -Actor_Click ${Me.Name} "Strange Lever" FALSE
+```
+
+## `-Actor_ClickQueued`
+
+`-Actor_ClickQueued <who> <actorname> <exactname>`
+
+Picks the actor the same way as -Actor_Click, but puts the click in the action queue: at its turn it double-clicks the actor and waits for the cast bar (4 seconds by default) before the next queued action. If the actor is gone by then, the click is dropped.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `actorname` | string | `asdf1323` |  |
+| `exactname` | string | `FALSE` |  |
+
+Runs: `OgreBotAPI.Actors:ClickQueued`
+
+```text
+oc !c -Actor_ClickQueued igw:${Me.Name} "Strange Lever" FALSE
+```
+
+## `-AddNoOffensiveOn`
+
+`-AddNoOffensiveOn <who> <mobname> <exactmatchonly>`
+
+Adds a mob name to the no-offensive list: while your target matches it, the bot casts no offensive abilities and does not auto-attack. exactmatchonly TRUE (default) needs the exact name, and FALSE matches any name that contains it.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `mobname` | string | `DoesNotExist` |  |
+| `exactmatchonly` | bool | `TRUE` | TRUE: only a target with exactly this name. FALSE: any target whose name contains it. |
+
+Runs: `OgreBotAPI.Combat:AddNoOffensive`
+
+```text
+oc !c -AddNoOffensiveOn igw:${Me.Name} "${Target.Name}" TRUE
+```
+
+## `-Alias_AddEntry`
+
+`-Alias_AddEntry <who> <existingalias> <newalias> <noraid>`
+
+Alias Tab - Adds a new alias entry. Example: To add: *Tank=Bob.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `existingalias` | string |  | Alias: *Tank |
+| `newalias` | string |  | Alias name: Bob |
+| `noraid` | string | `FALSE` | No raid scanning |
+
+Runs: `OgreBotAPI.ForWho:AddAlias`
+
+```text
+oc !c -Alias_AddEntry igw:${Me.Name} *Tank ${Group[1].Name} FALSE
+```
+
+## `-Alias_ChangeEntryAlias`
+
+`-Alias_ChangeEntryAlias <who> <existingalias> <newalias> <silentmode>`
+
+Alias Tab - Changes an alias entry. Example: If an entry has *Tank=Bob - you could change all *Tank to *OffTank.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `existingalias` | string |  | Alias. Example: *Tank |
+| `newalias` | string |  | New alias name. OffTank |
+| `silentmode` | bool | `FALSE` | Suppress the change announcement for this call. TRUE or FALSE. |
+
+Runs: `OgreBotAPI.ForWho:RenameAlias`
+
+```text
+oc !c -Alias_ChangeEntryAlias igw:${Me.Name} *Tank *OffTank FALSE
+```
+
+## `-Alias_ChangeEntryFor`
+
+`-Alias_ChangeEntryFor <who> <existingalias> <newalias> <silentmode>`
+
+Also: `-Alias_ChangeEntry`
+
+Alias Tab - Changes an alias entry. Example: If an entry has *Tank=Bob - you could change Bob to Alice.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `existingalias` | string |  | Existing alias name. Example: Bob |
+| `newalias` | string |  | New alias name. Example: Alice |
+| `silentmode` | bool | `FALSE` | Suppress the change announcement for this call. TRUE or FALSE. |
+
+Runs: `OgreBotAPI.ForWho:ChangeAlias`
+
+```text
+oc !c -Alias_ChangeEntryFor igw:${Me.Name} ${Group[1].Name} ${Me.Name} FALSE
+```
+
+## `-Alias_RemoveEntry`
+
+`-Alias_RemoveEntry <who> <existingalias>`
+
+Deletes the named alias (the leading * is optional) from the Aliases tab of the matched toons, and all (the default) or a blank name deletes every alias. Only the first row with that name goes, and the change lasts once the profile is saved.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `existingalias` | string | `all` |  |
+
+Runs: `OgreBotAPI.ForWho:RemoveAlias`
+
+```text
+oc !c -Alias_RemoveEntry igw:${Me.Name} *Tank
+```
+
+## `-AltarOfTheAncients`
+
+`-AltarOfTheAncients <who>`
+
+Prays at the Altar Of The Ancients. Note: You need to be REALLY close to it.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+
+Runs: `OgreBotAPI.Actors:ClickQueued`
+
+```text
+oc !c -AltarOfTheAncients ${Me.Name}
+```
+
+## `-ApplyVerb`
+
+`-ApplyVerb <who> <actorname> <verb>`
+
+Also: `-Apply_Verb`
+
+Apply a verb to an actor by name or actor id [Actor name or id] [case sensitive verb] - on the toons the for-who names. Note - This is an advanced button.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `who` | forwho | `auto` | Who acts - leave blank to use the For Who window. |
-| `kickwho` | string |  | The group member to kick |
+| `actorname` | string | `All` | The actor's name or part of it, any case, its actor id, or a type word: npc, namednpc, nokillnpc, pc, special, chest, resource, door |
+| `verb` | string | `All` | verb - case sensitive |
 
-Runs: `OgreBotAPI.Roster:Kick`
-
-```text
-oc !c -Kick ${Me.Name} ${Group[1].Name}
-```
-
-## `-LandFlyingMount`
-
-`-LandFlyingMount <who>`
-
-Holds the fly-down key until the toon has landed its flying mount, for up to 60 seconds, then releases the key. It runs as a queued action and does nothing outside the world.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Movement:LandFlyingMount`
+Runs: `OgreBotAPI.Actors:ApplyVerb`
 
 ```text
-oc !c -LandFlyingMount igw:${Me.Name}
+oc !c -ApplyVerb igw:${Me.Name} "${Target.Name}" Use
 ```
 
-## `-letsgo`
+## `-ApplyVerbQueued`
 
-`-letsgo <who>`
+`-ApplyVerbQueued <who> <actorname> <verb>`
 
-This button removes movement restrictions such as HoldUp and campspot.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.CampSpot:Release`
-
-```text
-oc !c -letsgo igw:${Me.Name}
-```
-
-## `-LoadAutoTargetList`
-
-`-LoadAutoTargetList <who> <list>`
-
-Also: `-LoadAutoTargetListForWho`, `-LATL`
-
-Loads an AutoTarget List for a specific toon
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `list` | string |  | List to load |
-
-Runs: `OgreBotAPI.AutoTarget:LoadSaved`
-
-```text
-oc !c -LoadAutoTargetList igw:${Me.Name} MyRaidList
-```
-
-## `-LoadBot`
-
-`-LoadBot <who>`
-
-Loads OgreBot (starts it if it is not running).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Bot:Load`
-
-```text
-oc !c -LoadBot igw:${Me.Name}
-```
-
-## `-LoadProfile`
-
-`-LoadProfile <who> <profilename>`
-
-Also: `-ProfileForWho`, `-Profile`
-
-Loads a profile using the name you provide.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `profilename` | string |  | Profile Name |
-
-Runs: `OgreBotAPI.Options:LoadProfile`
-
-```text
-oc !c -LoadProfile igw:${Me.Name} Raid
-```
-
-## `-LogToonIn`
-
-`-LogToonIn <who> <name> <server> <class>`
-
-Logs a character in on one box: from the login screen, from character select, or from the world on another character (it camps first). Name the box by its InnerSpace session or its character, and at character select or the login screen by the character it last played: oc !c -LogToonIn MyToon MyToon logs MyToon back in after a zone dropped it to character select.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | string |  | The box: its InnerSpace session name or its character's name (at character select, the character it last played). all and groups pick no box. |
-| `name` | string |  | The character to log in. It needs a saved login on this PC. |
-| `server` | string |  | The server, for a character saved on more than one. Blank uses its default. A short form works: ior, md. |
-| `class` | string |  | The class to log in as, like ranger. Blank logs in whatever class it was. |
-
-Runs: `OgreBotAPI.Session:LogToonIn`
-
-```text
-oc !c -LogToonIn ${Me.Name} ${Group[1].Name}
-```
-
-## `-LootAll`
-
-`-LootAll <who>`
-
-Clicks Loot All on the loot window of the matched toons. It does nothing on a toon with no loot window open.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Loot:LootAll`
-
-```text
-oc !c -LootAll ${Me.Name}
-```
-
-## `-MakeLeader`
-
-`-MakeLeader <who> <name>`
-
-Makes someone else the group leader.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `name` | string | `${Me.Name}` | Person to make group leader. Leave blank for youself |
-
-Runs: `OgreBotAPI.Roster:MakeLeader`
-
-```text
-oc !c -MakeLeader ${Me.Name} ${Group[1].Name}
-```
-
-## `-MarkToon`
-
-`-MarkToon <who>`
-
-Marks each selected character (the same as setting flag 24).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Roster:Mark`
-
-```text
-oc !c -MarkToon ${Me.Name}
-```
-
-## `-Mentor`
-
-`-Mentor <who> <mentorwho>`
-
-Tells [Bots] to mentor a specific player.
+Apply a verb to an actor by name or actor id, then wait out the cast it starts [Actor name or id] [case sensitive verb] - on the toons the for-who names. Waits its turn in the action queue, then up to 5 seconds for a free cast bar. Note - This is an advanced button.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `who` | forwho | `auto` | Who acts - leave blank to use the For Who window. |
-| `mentorwho` | string | `${Me.Name}` | Toonname to mentor |
+| `actorname` | string | `All` | The actor's name or part of it, any case, its actor id, or a type word: npc, namednpc, nokillnpc, pc, special, chest, resource, door |
+| `verb` | string | `All` | verb - case sensitive |
 
-Runs: `OgreBotAPI.Roster:Mentor`
+Runs: `OgreBotAPI.Actors:ApplyVerbQueued`
 
 ```text
-oc !c -Mentor igw:${Me.Name} ${Me.Name}
+oc !c -ApplyVerbQueued igw:${Me.Name} "${Target.Name}" Use
 ```
 
-## `-Mercenary_AddMercenaries`
+## `-ArcannaseEffigyOfRebirth`
 
-`-Mercenary_AddMercenaries <who>`
+`-ArcannaseEffigyOfRebirth <who>`
 
-Adds every Mercenary item in your bags, Overseer bag and harvest bag.
+Use Arcanna'se Effigy Of Rebirth (KA's statue). Note: You need to be REALLY close to it.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
 
-Runs: `OgreBotAPI.Consumables:AddMercenaries`
+Runs: `OgreBotAPI:ArcannaseEffigyOfRebirth`
 
 ```text
-oc !c -Mercenary_AddMercenaries ${Me.Name}
+oc !c -ArcannaseEffigyOfRebirth ${Me.Name}
 ```
 
-## `-Message`
+## `-assist`
 
-`-Message <who> <text>`
+`-assist <who> <assistwho>`
 
-Display a message on this session's console.
+Also: `-ass`
+
+Sets assists from parameters.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `text` | string |  | Message text to display. |
+| `assistwho` | string | `${Me.Name}` | Player to assist |
 
-Runs: `OgreBotAPI.Comms:Message`
+Runs: `OgreBotAPI.Assist:Anchor`
 
 ```text
-oc !c -Message igw:${Me.Name} "Pulling in 5"
+oc !c -assist all ${Me.Name}
 ```
 
-## `-Message_Relay`
+## `-AssistForWho`
 
-`-Message_Relay <who> <text>`
+`-AssistForWho <who> <assistwho>`
 
-Broadcast a message to every session's console across the fleet (including this one).
+Sets who the toon assists: from the next pulse it takes its targets from the named player (an alias such as @role works too). A blank name makes the toon assist itself, so it becomes the one others assist.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `text` | string |  | Message text to broadcast. |
+| `assistwho` | string | `${Me.Name}` |  |
 
-Runs: `OgreBotAPI.Comms:Broadcast`
+Runs: `OgreBotAPI.Assist:Anchor`
 
 ```text
-oc !c -Message_Relay ${Me.Name} "Ready check"
+oc !c -AssistForWho igw:${Me.Name} ${Me.Name}
 ```
 
-## `-Move2Area`
+## `-AuthIfInRaid`
 
-`-Move2Area <who> <x> <y> <z> <precision>`
+`-AuthIfInRaid <nick> <value>`
 
-Also: `-MoveToArea`
+Also: `-AIIR`
 
-Tells [Bots] to move to a specific area.
+Authorize an IRC nick if the given toon is in my raid. Runs on every session by design; the first argument is the nick, not a for-who.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `x` | string | `${Me.X}` | X coordinate (paste ${Me.X}), or the name of a point of interest in this zone |
-| `y` | float | `${Me.Y}` | Y/height - IGNORED (2D ground move); pass ${Me.Y} for game-order convenience |
-| `z` | float | `${Me.Z}` | Z coordinate (paste ${Me.Z}) |
-| `precision` | float | `3` | Arrival precision |
+| `nick` | string | `SupposeToPassAParameterHere` | The IRC nick to authorize. Not a for-who: this row runs on every session on purpose, each checking its own raid. |
+| `value` | string |  | The toon that must be in my raid for the nick to be authorized (default: me). |
 
-Runs: `OgreBotAPI.Movement:Move2Area`
+Runs: `OgreBotAPI.Comms:IrcAuthIfInRaid`
 
 ```text
-oc !c -Move2Area igw:${Me.Name} ${Me.X} ${Me.Y} ${Me.Z} 3
+oc !c -AuthIfInRaid ${Group[1].Name} ${Me.Name}
 ```
 
-## `-MoveToAreaNoTarget`
+## `-AutoConsumeTemporaryFamiliarExperience`
 
-`-MoveToAreaNoTarget <who> <x> <y> <z> <precision>`
+`-AutoConsumeTemporaryFamiliarExperience <who>`
 
-Also: `-Move2AreaNoTarget`
-
-Walks to the given X and Z (Y is ignored) and stops within the precision distance, whether or not the toon has a target. A toon on a campspot stays there until -joustout or -letsgo; nothing moves if X or Z is missing or OgreBot is not open.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `x` | string | `${Me.X}` | X coordinate (paste ${Me.X}), or the name of a point of interest in this zone |
-| `y` | float | `${Me.Y}` | Y/height - IGNORED (2D ground move) |
-| `z` | float | `${Me.Z}` | Z coordinate (paste ${Me.Z}) |
-| `precision` | float | `3` | Arrival precision |
-
-Runs: `OgreBotAPI.Movement:Move2AreaNoTarget`
-
-```text
-oc !c -MoveToAreaNoTarget igw:${Me.Name} ${Me.X} ${Me.Y} ${Me.Z} 3
-```
-
-## `-NavStop`
-
-`-NavStop <who>`
-
-Also: `-nav-stop`, `-nav_stop`
-
-Stops the nav trip under way, unless it belongs to an encounter (`ogre nav stop` ends any trip).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who navs - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Movement:NavStop`
-
-```text
-oc !c -NavStop igw:${Me.Name}
-```
-
-## `-NavTo`
-
-`-NavTo <who> <x> <y> <z> <fly>`
-
-Also: `-nav-to`, `-nav_to`
-
-Nav (the mesh router) to an x y z, or to a point of interest in this zone. Left blank, x y z are where the box that sends the line stands, so everyone comes to you. It waits while OgreBot is paused and stops when OgreBot closes. It leaves an encounter's trip alone.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who navs - leave blank to use the For Who window. |
-| `x` | string | `${Me.X}` | X, or the name of a point of interest in this zone |
-| `y` | float | `${Me.Y}` | Y |
-| `z` | float | `${Me.Z}` | Z |
-| `fly` | string | `nofly` | fly flies the trip; nofly walks it. |
-
-Runs: `OgreBotAPI.Movement:NavTo`
-
-```text
-oc !c -NavTo igw:${Me.Name} 120.5 -14 380.25 nofly
-```
-
-## `-NoTarget`
-
-`-NoTarget <who>`
-
-Clears everyones target. Useful to stop come2me.
+Auto Consumes Temporary Familiar Experience items
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
 
-Runs: `OgreBotAPI:NoTarget`
+Runs: `OgreBotAPI.Inventory:AutoConsumeFamiliarXP`
 
 ```text
-oc !c -NoTarget igw:${Me.Name}
+oc !c -AutoConsumeTemporaryFamiliarExperience ${Me.Name}
+```
+
+## `-AutoConsumeTemporaryMountTrainingReduction`
+
+`-AutoConsumeTemporaryMountTrainingReduction <who>`
+
+Auto Consumes Temporary Mount Training Reduction items
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+
+Runs: `OgreBotAPI.Inventory:AutoConsumeMountTraining`
+
+```text
+oc !c -AutoConsumeTemporaryMountTrainingReduction ${Me.Name}
+```
+
+## `-AutoConsumeTemporaryResearchReduction`
+
+`-AutoConsumeTemporaryResearchReduction <who>`
+
+Auto Consumes Temporary Research Reduction items
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+
+Runs: `OgreBotAPI.Inventory:AutoConsumeResearch`
+
+```text
+oc !c -AutoConsumeTemporaryResearchReduction ${Me.Name}
+```
+
+## `-AutoCure`
+
+`-AutoCure <who> <toonname> <args>`
+
+Ask the curers to cure a toon. No kinds = arcane, elemental, noxious and trauma; name kinds (arcane/a, elemental/e, noxious/n, trauma/t, curse, confrontfear) to cure only those. Options: -AutoRemove &lt;seconds> (give up after this long, default 8), -tag &lt;name> (a name -AutoCureRemove can cancel it by). Any other word refuses the request.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `toonname` | string |  |  |
+| `args` | rest |  | Kinds, then options: -AutoRemove &lt;seconds>, -tag &lt;name> |
+
+Runs: `OgreBotAPI.Cures:Request`
+
+```text
+oc !c -AutoCure igw:${Me.Name} ${Group[1].Name} trauma
+```
+
+## `-AutoCureRemove`
+
+`-AutoCureRemove <who> <toonortag>`
+
+Cancel the curse, cure (-AutoCure) and group cure (-AutoGroupCure) requests for a toon or tag.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `toonortag` | string |  | The toon the requests were for, or the -tag they were given |
+
+Runs: `OgreBotAPI.Cures:CancelRequests`
+
+```text
+oc !c -AutoCureRemove igw:${Me.Name} ${Me.Name}
+```
+
+## `-AutoCurse`
+
+`-AutoCurse <who> <toonname> <args>`
+
+Ask the curers to cure a curse off a toon. Options: -AutoRemove &lt;seconds> (give up after this long, default 8), -tag &lt;name> (a name -AutoCureRemove can cancel it by). Any other word refuses the request.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `toonname` | string |  | The cursed toon |
+| `args` | rest |  | Options: -AutoRemove &lt;seconds>, -tag &lt;name> |
+
+Runs: `OgreBotAPI.Cures:RequestCurse`
+
+```text
+oc !c -AutoCurse igw:${Me.Name} ${Me.Name} -AutoRemove 20
+```
+
+## `-AutoGroupCure`
+
+`-AutoGroupCure <who> <args>`
+
+Cast the group cure once enough of the group carry a detriment. Kinds: arcane/a, elemental/e, noxious/n, trauma/t (none named = any of the four; each kind is counted on its own). Options: -count &lt;n> (at least n of you and the group, default 1), -AutoRemove &lt;seconds> (watch this long, default 8), -tag &lt;name> (a name -AutoCureRemove can cancel it by). Any other word refuses the request.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `args` | rest |  | Kinds, then options: -count &lt;n>, -AutoRemove &lt;seconds>, -tag &lt;name> |
+
+Runs: `OgreBotAPI.Cures:RequestGroupWatch`
+
+```text
+oc !c -AutoGroupCure igw:${Me.Name} arcane trauma -count 3
+```
+
+## `-autohunt`
+
+`-autohunt <who> <mode>`
+
+Set the Auto-Hunt driver mode: off (stop) or hunt (full grind - scan, camp, prebuff, pull, and walk the path picked on the Auto-Hunt tab between pulls).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `mode` | string | `hunt` | off \| hunt (default hunt). |
+
+Runs: `OgreBotAPI.AutoHunt:SetMode`
+
+```text
+oc !c -autohunt ${Me.Name} hunt
+```
+
+## `-AutoItemCure`
+
+`-AutoItemCure <who> <type>`
+
+Ask the matched toons to cure themselves with a Cure &lt;type> potion from their bags. A potion only cures its drinker, so there is no victim argument - whoever the for-who matches is who drinks. Leave the type blank for whatever they are actually afflicted with.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `type` | string |  | arcane, elemental, noxious or trauma. Blank (or 'any') = whatever is needed, decided when the potion is actually drunk. |
+
+Runs: `OgreBotAPI.Cures:RequestItem`
+
+```text
+oc !c -AutoItemCure igw:${Me.Name} noxious
+```
+
+## `-AutoRun`
+
+`-AutoRun <who>`
+
+Presses the auto run key.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+
+Runs: `OgreBotAPI.Movement:AutoRun`
+
+```text
+oc !c -AutoRun igw:${Me.Name}
+```
+
+## `-AutoTarget_AddActor`
+
+`-AutoTarget_AddActor <who> <actorname> <hp> <aggroongrouponly> <checkcollision> <maxhp> <aggroonnonfighteronly> <aggroonnotme> <keeplast>`
+
+Also: `-AT_Add`
+
+Adds an entry to the matched toons' AutoTarget working list: the actor name with minimum and maximum HP and its aggro and collision checks, with aggroongrouponly defaulting to TRUE. A blank name adds nothing, and new entries go in above an entry marked keeplast.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `actorname` | string |  |  |
+| `hp` | int64 | `0` |  |
+| `aggroongrouponly` | string | `TRUE` |  |
+| `checkcollision` | string | `FALSE` |  |
+| `maxhp` | int64 | `0` |  |
+| `aggroonnonfighteronly` | string | `FALSE` |  |
+| `aggroonnotme` | string | `FALSE` |  |
+| `keeplast` | string | `FALSE` | TRUE: this entry stays last - every later add goes in above it (the IC's named; adds go before the named) |
+
+Runs: `OgreBotAPI.AutoTarget:AddActor`
+
+```text
+oc !c -AutoTarget_AddActor igw:${Me.Name} "a frost giant" 0 TRUE FALSE 0 FALSE FALSE FALSE
+```
+
+## `-AutoTarget_Clear`
+
+`-AutoTarget_Clear <who>`
+
+Empties the current AutoTarget list and forgets which saved list was loaded. Saved lists are not touched.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+
+Runs: `OgreBotAPI.AutoTarget:Clear`
+
+```text
+oc !c -AutoTarget_Clear igw:${Me.Name}
+```
+
+## `-AutoTarget_ClearActors`
+
+`-AutoTarget_ClearActors <who>`
+
+Also: `-AT_Clear`
+
+Empties the AutoTarget working list on the matched toons, so no list is loaded any more.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+
+Runs: `OgreBotAPI.AutoTarget:Clear`
+
+```text
+oc !c -AutoTarget_ClearActors igw:${Me.Name}
+```
+
+## `-AutoTarget_Disable`
+
+`-AutoTarget_Disable <who> <key>`
+
+Also: `-AT_Disable`
+
+Pauses automatic targeting under the key you give: assist, AutoTarget and the other automatic sources stop changing target, and the current target is held until that key is released with -AutoTarget_Enable. A blank key does nothing, each key releases on its own, and a zone change clears them all.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `key` | string |  |  |
+
+Runs: `OgreBotAPI.AutoTarget:Suppress`
+
+```text
+oc !c -AutoTarget_Disable igw:${Me.Name} MyScript
+```
+
+## `-AutoTarget_Enable`
+
+`-AutoTarget_Enable <who> <key>`
+
+Also: `-AT_Enable`
+
+Releases the automatic-targeting pause held under the key you give; targeting resumes once no key is left holding it. A blank key does nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `key` | string |  |  |
+
+Runs: `OgreBotAPI.AutoTarget:Release`
+
+```text
+oc !c -AutoTarget_Enable igw:${Me.Name} MyScript
+```
+
+## `-AutoTarget_RemoveActor`
+
+`-AutoTarget_RemoveActor <who> <actorname>`
+
+Also: `-AT_Remove`
+
+Removes every AutoTarget entry matching the actor name - only that actor's entries, the rest of the list stays.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `actorname` | string |  |  |
+
+Runs: `OgreBotAPI.AutoTarget:RemoveActor`
+
+```text
+oc !c -AutoTarget_RemoveActor igw:${Me.Name} "a frenzied ghoul"
+```
+
+## `-AutoTarget_SetScanHeight`
+
+`-AutoTarget_SetScanHeight <who> <value>`
+
+Also: `-AT_Height`
+
+AutoTarget - Sets a new scan height.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `value` | int64 | `5` | New scan height. Example: 5 |
+
+Runs: `OgreBotAPI.AutoTarget:SetScanHeight`
+
+```text
+oc !c -AutoTarget_SetScanHeight igw:${Me.Name} 5
+```
+
+## `-AutoTarget_SetScanRadius`
+
+`-AutoTarget_SetScanRadius <who> <value>`
+
+Also: `-AT_Scan`
+
+AutoTarget - Sets a new scan radius.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `value` | int64 | `50` | New scan radius. Example: 50 |
+
+Runs: `OgreBotAPI.AutoTarget:SetScanRadius`
+
+```text
+oc !c -AutoTarget_SetScanRadius igw:${Me.Name} 50
+```
+
+## `-AutoTargetOCSToggle`
+
+`-AutoTargetOCSToggle <who> <value> <silent>`
+
+Also: `-ATOCST`
+
+Turns AutoTarget's out-of-combat scanning on (TRUE), off (FALSE) or flips it (TOGGLE, the default) on the matched toons. silent TRUE skips the change announcement.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `value` | string | `TOGGLE` |  |
+| `silent` | bool | `FALSE` |  |
+
+Runs: `OgreBotAPI.Options:Set`
+
+```text
+oc !c -AutoTargetOCSToggle igw:${Me.Name} TOGGLE FALSE
+```
+
+## `-AutoTargetToggle`
+
+`-AutoTargetToggle <who> <value> <silent>`
+
+Also: `-ATT`
+
+Turns AutoTarget on (TRUE), off (FALSE) or flips it (TOGGLE, the default) on the matched toons. silent TRUE skips the change announcement.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `value` | string | `TOGGLE` |  |
+| `silent` | bool | `FALSE` |  |
+
+Runs: `OgreBotAPI.Options:Set`
+
+```text
+oc !c -AutoTargetToggle igw:${Me.Name} TRUE FALSE
+```
+
+## `-BuyFromMerchant`
+
+`-BuyFromMerchant <who> <itemname> <value>`
+
+Buys the quantity (default 1) of the named item from the merchant window that is already open, and accepts the purchase prompt if one comes up. No item, no merchant window, or an item the merchant does not sell each get one line.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `itemname` | string |  |  |
+| `value` | string | `1` |  |
+
+Runs: `OgreBotAPI.Merchant:Buy`
+
+```text
+oc !c -BuyFromMerchant ${Me.Name} "Bundle of Arrows" 2
 ```

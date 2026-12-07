@@ -1,9 +1,683 @@
-# OgreBot for EverQuest II - documentation, Developers (part 5 of 14)
+# OgreBot for EverQuest II - documentation, Developers (part 5 of 15)
 
 OgreBot is in beta testing. For OgreBot Classic see https://kannkor.github.io/ISXOgre/EQ2/
-This file is ONE PIECE of the documentation: Developers (part 5 of 14) - Developers - API reference - OgreBotAPI.
+This file is ONE PIECE of the documentation: Developers (part 5 of 15) - Developers - API reference - OgreBotAPI.
 The entire documentation in one document: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-full.txt
 Index of every page and of every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms.txt
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/Comms.md
+
+# OgreBotAPI.Comms
+
+## Members
+
+### `Dispatched`
+
+`${OgreBotAPI.Comms.Dispatched}`
+
+How many received events at least one of the bot's own handlers acted on. Events no handler wants, and events dropped by for-who, are not counted.
+
+**Returns:** int64: events handled
+
+```text
+echo ${OgreBotAPI.Comms.Dispatched}
+```
+
+### `Errors`
+
+`${OgreBotAPI.Comms.Errors}`
+
+How many received events were thrown away as unreadable: bad base64, bad JSON, not an event, a newer envelope version, no name, or a name unfit for a script event. For-who drops and a full inbox are not counted here.
+
+**Returns:** int64: unreadable events
+
+```text
+echo ${OgreBotAPI.Comms.Errors}
+```
+
+### `GroupQuery`
+
+`${OgreBotAPI.Comms.GroupQuery[fw,question...]}`
+
+With arguments, starts a groupQuery on this session and returns it - every read of this form asks again; with no arguments it is the handle whose .Last, .Done[id] and .Result[id] read queries. Answers come over this PC's relay group only, so group or raid members on other PCs show as missing, and a bad question prints a groupQuery error.
+
+All of it: [OgreBotAPI.Comms.GroupQuery](Comms.GroupQuery.md)
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `question...` | string |  | one JSON object, or -key,value pairs: -question (itemCount, abilityReady, slotResolve or LavishScript["${...}"]), -item, -ability or -slot, -compare with -value, -sendTo (default igw:&lt;me>), -limitMs (default 3000), -askAgainIfBlank |
+
+**Returns:** groupquery object: its text is the new query id (read .Done and .Result on it); NULL when the for-who does not name this character or the question is refused. With no arguments: the handle with .Last, .Done[id], .Result[id]
+
+```text
+echo ${OgreBotAPI.Comms.GroupQuery[all,-question,itemCount,-item,"Mechanized Platinum Repository of Reconstruction"]}
+```
+
+*Was (OldBot):* `OgreBotAPI.Ask`, `OgreBotAPI.Ask_AllFalse`, `OgreBotAPI.Ask_AllTrue`
+
+### `Query_Active`
+
+`${OgreBotAPI.Comms.Query_Active[id]}`
+
+TRUE while a query is still collecting replies, before its timeout. An empty id reads the last query (Query_Last); an unknown or cleared id reads FALSE.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | string |  | the query id from Query_Last; empty = the last query |
+
+**Returns:** bool: TRUE while the query is collecting replies; FALSE once it is done, or for an unknown id
+
+```text
+echo ${OgreBotAPI.Comms.Query_Active[${OgreBotAPI.Comms.Query_Last}]}
+```
+
+### `Query_Count`
+
+`${OgreBotAPI.Comms.Query_Count[id]}`
+
+How many characters have replied to a query; an unknown id reads 0. Only in-world sessions on this PC answer, and this session answers its own question.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | string |  | the query id from Query_Last; empty = the last query |
+
+**Returns:** int: replies so far (final once Query_Done); 0 for an unknown id
+
+```text
+echo ${OgreBotAPI.Comms.Query_Count[${OgreBotAPI.Comms.Query_Last}]}
+```
+
+### `Query_Done`
+
+`${OgreBotAPI.Comms.Query_Done[id]}`
+
+TRUE once a query's timeout has passed and its tally is final. The tally stays readable for 60 seconds after that, then the query is forgotten and this reads FALSE again.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | string |  | the query id from Query_Last; empty = the last query |
+
+**Returns:** bool: TRUE when the query has finished; FALSE while it runs, after it is forgotten, or for an unknown id
+
+```text
+echo ${OgreBotAPI.Comms.Query_Done[${OgreBotAPI.Comms.Query_Last}]}
+```
+
+### `Query_Json`
+
+`${OgreBotAPI.Comms.Query_Json[id]}`
+
+Every reply to a query as one JSON object of responder name to raw answer: the item count, seconds until the ability is ready, the equipped item name, or the expression's text. An empty id reads the last query.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | string |  | the query id from Query_Last; empty = the last query |
+
+**Returns:** string: JSON such as {"Name1":"5","Name2":"0"}; {} when nobody replied or the id is unknown
+
+```text
+echo ${OgreBotAPI.Comms.Query_Json[${OgreBotAPI.Comms.Query_Last}]}
+```
+
+### `Query_Last`
+
+`${OgreBotAPI.Comms.Query_Last}`
+
+The id of the last query this session started with Comms:Query; the bot's own group, loot and quest questions do not change it, and a refused :Query leaves the previous id in place.
+
+**Returns:** string: the query id; empty before any query started
+
+```text
+echo ${OgreBotAPI.Comms.Query_Last}
+```
+
+### `Query_TrueCount`
+
+`${OgreBotAPI.Comms.Query_TrueCount[id]}`
+
+How many replies to a query answered TRUE: has the item, ability ready, slot filled, or the expression read true. An empty id reads the last query; an unknown id reads 0.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | string |  | the query id from Query_Last; empty = the last query |
+
+**Returns:** int: TRUE replies so far; 0 for an unknown id
+
+```text
+echo ${OgreBotAPI.Comms.Query_TrueCount[${OgreBotAPI.Comms.Query_Last}]}
+```
+
+### `Queued`
+
+`${OgreBotAPI.Comms.Queued}`
+
+How many received events are waiting to be handled right now. They are handled on the next pulse, so this is normally 0.
+
+**Returns:** int64: events waiting
+
+```text
+echo ${OgreBotAPI.Comms.Queued}
+```
+
+### `Received`
+
+`${OgreBotAPI.Comms.Received}`
+
+How many events this session has received from its relay group since it loaded or since the last ResetStats, counting its own events and events its for-who then dropped. It stays 0 when the uplink's OgreConsoleHub is not loaded, because then nothing comes back.
+
+**Returns:** int64: events received
+
+```text
+echo ${OgreBotAPI.Comms.Received}
+```
+
+### `Stats`
+
+`${OgreBotAPI.Comms.Stats}`
+
+This session's comms counters as one line: received, queued, handled, dropped by for-who, sent, and errors by kind. It is a local read that sends nothing, and echo ${OgreBotAPI.Comms} prints the same line.
+
+**Returns:** string: the counter line, e.g. recv=12 q=0 proc=12 disp=10 nosub=2 refired=12 cfwdrop=0 emit=5 err[b64=0 json=0 type=0 ver=0 name=0 refname=0] of=0 tid[recv=... pulse=...]
+
+```text
+echo ${OgreBotAPI.Comms.Stats}
+```
+
+### `UplinkName`
+
+`${OgreBotAPI.Comms.UplinkName}`
+
+Inner Space's uplink name for this PC, read from ${InnerSpace.Uplink}. A local read; every session on the PC reads the same text.
+
+**Returns:** string: the value of ${InnerSpace.Uplink}
+
+```text
+echo ${OgreBotAPI.Comms.UplinkName}
+```
+
+*Was (OldBot):* `GetInfoOb.UplinkName`, `OgreBotAPI.UplinkName`
+
+## Methods
+
+### `AddAnnounce`
+
+`OgreBotAPI.Comms:AddAnnounce[fw, ability, to, text]`
+
+Adds a row to this character's Announce tab and saves it in the loaded profile like a panel edit; from then on, casting the ability sends text to the to place (group or raid chat, a tell to the target, a game command, or a console command). An unknown ability or place, empty text, a duplicate row or no loaded profile is refused with a console line, and nothing announces while the Announce tab is switched off.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `ability` | string |  | the ability's name (any rank) or id, from this character's ability export |
+| `to` | string |  | where to announce: Group, Raid, Tell To Target, In-Game Command or Execute In Console (any case) |
+| `text` | string |  | the announce text; everything after to is joined back with commas, so it need not be quoted |
+
+```text
+OgreBotAPI.Comms:AddAnnounce[${Me.Name},Rescue,Group,"Rescue on *Target*"]
+```
+
+*Was (OldBot):* `OgreBotAPI:Announce_AddEntry`
+
+### `Broadcast`
+
+`OgreBotAPI.Comms:Broadcast[fw, text, -tab name..., -sound ding|alarm]`
+
+Sends the text to every session in this PC's relay group, this one included; each shows "[Notify] &lt;sender>: &lt;text>" in its OgreConsole (and the -tab tab) and plays the -sound. fw picks which sessions send, not who receives; it never leaves the PC, and with no OgreConsoleHub in the uplink nobody shows it, not even this session.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `text` | string |  | the line to show; commas in it are kept |
+| `-tab name...` | string |  | followed by an OgreConsole tab name - each receiver also puts the line in that tab; may be repeated |
+| `-sound ding\|alarm` | string |  | followed by ding or alarm - each receiver plays that sound; a bare -sound is ding |
+
+```text
+OgreBotAPI.Comms:Broadcast[${Me.Name},"Named is up",-sound,alarm]
+```
+
+*Was (OldBot):* `OgreBotAPI:Message_Relay`
+
+### `ConversationBubble`
+
+`OgreBotAPI.Comms:ConversationBubble[fw, num=1]`
+
+Clicks reply number num in the NPC conversation window open on this session; needs a character in the world. When no conversation is open or it has no such reply nothing is clicked, and only the log file says so.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `num` | int | `1` | which reply to click, counting from 1 as SpewConversationBubbles numbers them |
+
+```text
+OgreBotAPI.Comms:ConversationBubble[igw:${Me.Name},2]
+```
+
+*Was (OldBot):* `OgreBotAPI:ConversationBubble`, `OgreBotAPI:OptNum`, `call Obj_OgreUtilities.DoConversation`
+
+### `Emit`
+
+`OgreBotAPI.Comms:Emit[fw, name, cfw="", dest="", ev=1, dataJson=""]`
+
+Sends a named event to every session in this session's relay group on this PC, this one included; each session whose for-who matches cfw runs its handlers and fires the script event OgreComms_&lt;name> with the event JSON. It never leaves the PC and needs OgreConsoleHub in the uplink - without it nothing arrives anywhere and, a few seconds on, a "comms egress is BLIND" warning prints; an empty name gets a refusal line and invalid dataJson is refused (log file only).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | the event name (required); letters, digits and _ up to 64 characters, or no OgreComms_ script event fires |
+| `cfw` | string | `""` | for-who checked by each receiving session; empty = every session. A session not in the world (login screen, character select, zoning) takes in only what needs no game - messages, tag changes, group and key-bind updates - and throws momentary requests (casts, script events) away; a changed MCP file is kept once and read when it reaches the world; the OgreComms_ script event fires only in the world |
+| `dest` | string | `""` | the relay group to deliver to; empty = this session's relay group (Relay Groups tab) |
+| `ev` | int | `1` | the data version number stamped on the event |
+| `dataJson` | string | `""` | a JSON value carried as the event's data; must be valid JSON |
+
+```text
+OgreBotAPI.Comms:Emit[${Me.Name},MyEvent]
+```
+
+### `ExecuteEvent`
+
+`OgreBotAPI.Comms:ExecuteEvent[fw, name, ...]`
+
+Runs Event["name"]:Execute[...] on this session with the remaining arguments joined by commas, as written (not quoted). Local only - nothing is sent; needs a character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | the LavishScript event to fire |
+| `...` | string |  | arguments passed to the event, in order |
+
+```text
+OgreBotAPI.Comms:ExecuteEvent[${Me.Name},MyScript_Pull,${Target.ID}]
+```
+
+*Was (OldBot):* `OgreBotAPI:ExecuteEvent_JSON`, `OgreBotAPI:ExecuteEvent`
+
+### `GroupQuery`
+
+`OgreBotAPI.Comms:GroupQuery[fw, question...]`
+
+Starts a groupQuery: asks group or raid members a question and judges the answers; read the id from ${OgreBotAPI.Comms.GroupQuery.Last} and the result JSON from .Result[id], which also fires OgreEvent_GroupQueryDone. Answers come over this PC's relay group only, so members on other PCs show as missing, and a bad question prints a groupQuery error to the console.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `question...` | string |  | one JSON object, or -key,value pairs: -question (itemCount, abilityReady, slotResolve or LavishScript["${...}"]), -item, -ability or -slot, -compare with -value, -sendTo (default igw:&lt;me>), -limitMs (default 3000), -askAgainIfBlank |
+
+```text
+OgreBotAPI.Comms:GroupQuery[${Me.Name},-question,abilityReady,-ability,Rescue,-sendTo,igw:${Me.Name}]
+```
+
+### `Ingest`
+
+`OgreBotAPI.Comms:Ingest[fw, wire]`
+
+Hands a base64 event envelope to this session's comms receiver as if it had arrived from the relay group; it is handled on the next pulse. Nothing is sent anywhere, and unreadable input only adds to Errors.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `wire` | string |  | the base64-encoded event envelope JSON |
+
+```text
+OgreBotAPI.Comms:Ingest[${Me.Name},eyJ2IjoxLCJmcm9tIjoiaXMxIiwiZGVzdGluYXRpb24iOiJvZ3JlX2V2ZXJxdWVzdDIiLCJ0eXBlIjoiZXZlbnQiLCJhcmdzIjp7Im5hbWUiOiJNeUV2ZW50IiwiZXYiOjF9fQ==]
+```
+
+### `InjectChat`
+
+`OgreBotAPI.Comms:InjectChat[fw, chat=Nothing]`
+
+Feeds the text into this session's own chat handling as a raid-chat line from the bot's built-in speaker OgreIRCSession, on the next pulse, so chat triggers and chat commands act on it. Nothing is said in game or sent anywhere; needs a character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `chat` | string | `Nothing` | the chat text to inject |
+
+```text
+OgreBotAPI.Comms:InjectChat[${Me.Name},"burn now"]
+```
+
+*Was (OldBot):* `OgreBotAPI:InjectChat`
+
+### `IrcAuthIfInRaid`
+
+`OgreBotAPI.Comms:IrcAuthIfInRaid[nick, toon]`
+
+If toon is in this character's raid, tells this PC's IRC bridge to accept commands from the IRC nick nick, marked as learned through the raid so IrcRaidUnauth can take it back. There is no for-who - every in-world session checks and prints a line saying whether toon is in its raid; nothing happens if the IRC bridge is not loaded in the uplink.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `nick` | string |  | the IRC nick to accept, as written |
+| `toon` | string |  | the character whose raid membership decides it |
+
+```text
+OgreBotAPI.Comms:IrcAuthIfInRaid[${Me.Name}_IRC,${Group[1].Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:OgreIRC_AuthIfInRaid`
+
+### `IrcConnect`
+
+`OgreBotAPI.Comms:IrcConnect[fw]`
+
+Loads the IRC bridge (OgreIRCHub) in this PC's uplink if it is not loaded and connects it to IRC with the saved settings; already connected = no change. It prints "irc: connecting" either way, and if the settings file cannot be read the bridge says so and does not connect.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Comms:IrcConnect[${Me.Name}]
+```
+
+### `IrcDisconnect`
+
+`OgreBotAPI.Comms:IrcDisconnect[fw]`
+
+Asks this PC's IRC bridge to disconnect from IRC; the bridge stays loaded and idle. It prints "irc: asking the uplink OgreIRCHub to disconnect (it stays loaded)." and the bridge reports the result on the uplink.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Comms:IrcDisconnect[${Me.Name}]
+```
+
+### `IrcRaidAuth`
+
+`OgreBotAPI.Comms:IrcRaidAuth[fw]`
+
+Asks, over IRC, every IRC bridge whose PC has a character in this raid to accept commands from each other's nicks; characters outside the raid take no part. Needs a character in a raid and IRC connected - otherwise it prints why and asks nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Comms:IrcRaidAuth[${Me.Name}]
+```
+
+### `IrcRaidCheck`
+
+`OgreBotAPI.Comms:IrcRaidCheck[fw, ask, toon]`
+
+Answers this PC's IRC bridge: if toon is in this character's raid, it reports this character's name back for question number ask. It says nothing when toon is not in the raid, when ask is not all digits, or out of the world; the bridge calls this itself.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `ask` | int |  | the bridge's question number (digits only) |
+| `toon` | string |  | the character that asked; must be a plain name |
+
+```text
+OgreBotAPI.Comms:IrcRaidCheck[all,12,${Group[1].Name}]
+```
+
+### `IrcRaidUnauth`
+
+`OgreBotAPI.Comms:IrcRaidUnauth[fw]`
+
+Asks, over IRC, every IRC bridge in this raid to drop the nicks it accepted through the raid; nicks accepted any other way stay. Needs a character in a raid and IRC connected - otherwise it prints why and asks nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Comms:IrcRaidUnauth[${Me.Name}]
+```
+
+### `IrcReload`
+
+`OgreBotAPI.Comms:IrcReload[fw]`
+
+Makes this PC's IRC bridge re-read its settings and reconnect with them, but only if it is connected - an idle bridge stays idle. It prints "irc: reloading the uplink hub config."; a settings file that does not read is only written to the bridge's log.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Comms:IrcReload[${Me.Name}]
+```
+
+### `LogStats`
+
+`OgreBotAPI.Comms:LogStats[fw]`
+
+Prints the Stats counter line to this session's console and writes it to the log file. Local only.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Comms:LogStats[all]
+```
+
+### `Message`
+
+`OgreBotAPI.Comms:Message[fw, text, -tab name..., -sound ding|alarm]`
+
+Prints "[Message] &lt;text>" in this session's OgreConsole (the Inner Space console when OgreConsole is not available); nothing goes to other sessions, IRC or game chat. -tab also puts it in that OgreConsole tab and -sound plays the sound here; an unknown sound name warns and plays nothing, and an empty text does nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `text` | string |  | the line to show; commas in it are kept |
+| `-tab name...` | string |  | followed by an OgreConsole tab name - the line also lands in that tab; may be repeated |
+| `-sound ding\|alarm` | string |  | followed by ding or alarm - plays that sound with the line; a bare -sound is ding |
+
+```text
+OgreBotAPI.Comms:Message[${Me.Name},"Pull in 10 seconds",-sound,ding]
+```
+
+*Was (OldBot):* `OgreBotAPI:Message`, `OgreBotAPI:Message_NT`
+
+### `Pushover`
+
+`OgreBotAPI.Comms:Pushover[fw, message..., -title t, -priority n]`
+
+Sends a push notification through the Pushover service from this session; every word that is not a flag becomes the message. Not configured (no app token or user key), switched off in the profile, or no message = nothing sent and a warning, and -sound, -device, -retry and -expire are accepted but ignored.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `message...` | string |  | the notification text; unflagged words are joined with spaces |
+| `-title t` | string |  | followed by the notification title |
+| `-priority n` | int | `0` | followed by a Pushover priority, -2 to 2 |
+
+```text
+OgreBotAPI.Comms:Pushover[${Me.Name},"Raid wiped",-title,EQ2,-priority,1]
+```
+
+*Was (OldBot):* `OgreBotAPI:Pushover`, `Obj_Pushover.PushoverSendMsg`, `Obj_Pushover`
+
+### `Query`
+
+`OgreBotAPI.Comms:Query[fw, kind, cfw="", timeoutMs=0, paramsJson=""]`
+
+Asks every in-world session in this PC's relay group a typed question and tallies the replies; read the new id from Query_Last, then Query_Count, Query_TrueCount and Query_Json once Query_Done. Sessions on other PCs never answer (it does not use IRC), with no OgreConsoleHub in the uplink nobody answers, not even this session, and an unknown kind or one of the bot's own (lootBid, questSteps) is refused (log file only).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `kind` | string |  | the question: itemCount, abilityReady, slotResolve or eval (required) |
+| `cfw` | string | `""` | for-who checked by each session before it answers; empty = every session |
+| `timeoutMs` | int | `0` | how long to collect replies in milliseconds; 0 or less = 3000, capped at 60000 |
+| `paramsJson` | string | `""` | the question's JSON: itemCount {"item":"name"}, abilityReady {"ability":"name or id"}, slotResolve {"slot":"slot name or number"}, eval {"expr":"a LavishScript expression"}; missing or wrong = nobody answers |
+
+```text
+OgreBotAPI.Comms:Query[${Me.Name},itemCount,all,5000,{"item":"Mechanized Platinum Repository of Reconstruction"}]
+```
+
+### `Query_Clear`
+
+`OgreBotAPI.Comms:Query_Clear[fw, id=""]`
+
+Forgets a query and its tally on this session; its Query_* reads go back to FALSE, 0 and {}. Leave id empty for the last Comms:Query - an unknown id does nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `id` | string | `""` | the query id to forget; empty = the last query (the word last itself is not recognised) |
+
+```text
+OgreBotAPI.Comms:Query_Clear[${Me.Name}]
+```
+
+### `ReportVersion`
+
+`OgreBotAPI.Comms:ReportVersion[fw, compareTo]`
+
+Says this character's bot version in IRC: "VERSION: &lt;name> (&lt;version>)" when compareTo is empty, else "SAME: &lt;name> (&lt;version>)" or "DIFFERENT: &lt;name> - Mine: &lt;version> Requested: &lt;compareTo>". Needs a character in the world; while IRC is not connected the IRC bridge holds the line and sends it once it connects.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `compareTo` | string |  | the version to compare against; empty = just report the version |
+
+```text
+OgreBotAPI.Comms:ReportVersion[all,""]
+```
+
+### `ResetStats`
+
+`OgreBotAPI.Comms:ResetStats[fw]`
+
+Zeroes this session's comms counters (Stats, Received, Dispatched, Errors) and restarts the silent-hub warning's clock. Local only; prints nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Comms:ResetStats[all]
+```
+
+### `SendTell`
+
+`OgreBotAPI.Comms:SendTell[fw, target, message]`
+
+Sends an in-game /tell from this character to target, in game chat; needs a character in the world. If target or message contains NULL the tell is not sent and an "Unable to send" line goes to IRC instead (the IRC bridge holds it until IRC connects).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `target` | string |  | the character to send the tell to |
+| `message` | string |  | the tell's text; commas in it are kept |
+
+```text
+OgreBotAPI.Comms:SendTell[${Me.Name},${Group[1].Name},"Ready when you are"]
+```
+
+*Was (OldBot):* `OgreBotAPI:Send_Tell`
+
+### `SpewConversationBubbles`
+
+`OgreBotAPI.Comms:SpewConversationBubbles[fw]`
+
+Prints the replies the open NPC conversation window offers to this session's console, numbered the way ConversationBubble clicks them. With no conversation open it prints "no conversation window open."
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Comms:SpewConversationBubbles[${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:ConversationBubbleSpew`
+
+### `SpewRelayGroup`
+
+`OgreBotAPI.Comms:SpewRelayGroup[fw]`
+
+Sends "&lt;name>: OgreRelayGroup: &lt;group>" to every session in this PC's relay group, naming the relay group this session uses now. Same path as Broadcast - nobody shows it without OgreConsoleHub in the uplink - and it needs a character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Comms:SpewRelayGroup[all]
+```
+
+*Was (OldBot):* `OgreBotAPI:Spew_RelayGroup`
+
+### `TTS`
+
+`OgreBotAPI.Comms:TTS[fw, text]`
+
+Speaks the text aloud on this PC through Inner Space (uplink speak). An empty for-who means is1, not all, so by default only session is1 speaks; empty text does nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `text` | string |  | the words to speak |
+
+```text
+OgreBotAPI.Comms:TTS[${Me.Name},"Tank is low"]
+```
+
+*Was (OldBot):* `OgreBotAPI:TTS`
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/Comms.GroupQuery.md
+
+# OgreBotAPI.Comms.GroupQuery
+
+## Members
+
+### `Done`
+
+`${OgreBotAPI.Comms.GroupQuery.Done[id]}`
+
+Whether a group query has finished. With no id it reads the query this object was started as, else the last one; an id from another session matches nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | string |  | The query id from Last (like gq:is1:4); blank reads the bound or last query |
+
+**Returns:** bool: TRUE once the query has finished; FALSE while it runs, for an id this session did not start, and again 60 seconds after it finished, when the result is dropped.
+
+```text
+echo ${OgreBotAPI.Comms.GroupQuery.Done[${OgreBotAPI.Comms.GroupQuery.Last}]}
+```
+
+### `Last`
+
+`${OgreBotAPI.Comms.GroupQuery.Last}`
+
+The id of the last group query this session started, from ${OgreBotAPI.Comms.GroupQuery[fw,...]} or OgreBotAPI.Comms:GroupQuery. Pass it to Done and Result to read that query.
+
+**Returns:** string: the id, like gq:is1:4; "" when this session has not started one.
+
+```text
+echo ${OgreBotAPI.Comms.GroupQuery.Last}
+```
+
+### `Result`
+
+`${OgreBotAPI.Comms.GroupQuery.Result[id]}`
+
+The result of a finished group query, as JSON. With no id it reads the query this object was started as, else the last one; the result stays readable for 60 seconds after the query finishes.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | string |  | The query id from Last (like gq:is1:4); blank reads the bound or last query |
+
+**Returns:** string: the result JSON once finished; "" while it runs, for an id this session did not start, and after the 60 seconds are up.
+
+```text
+echo ${OgreBotAPI.Comms.GroupQuery.Result[${OgreBotAPI.Comms.GroupQuery.Last}]}
+```
 
 
 ---
@@ -1332,860 +2006,3 @@ OgreBotAPI.ForWho:RenameAlias[${Me.Name},MainHealer,BackupHealer]
 ```
 
 *Was (OldBot):* `OgreBotAPI:Alias_ChangeEntryAlias`
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/HOs.md
-
-# OgreBotAPI.HOs
-
-## Members
-
-### `DoEnabled`
-
-`${OgreBotAPI.HOs.DoEnabled}`
-
-TRUE while this character is running OgreBot's solo HO (started with DoSetup or DoSetEnabled); session only, never saved, and FALSE after a reload. It turns FALSE when the HO count is reached, the timeout runs out, the target dies or goes away, DoSetEnabled[...,FALSE] is called, or another group member takes over the solo HO.
-
-**Returns:** bool: TRUE when the solo HO is running on this character; FALSE otherwise.
-
-```text
-echo ${OgreBotAPI.HOs.DoEnabled}
-```
-
-*Was (OldBot):* `OgreBotAPI.DoHO_Get_Enabled`
-
-### `DoHOerID`
-
-`${OgreBotAPI.HOs.DoHOerID}`
-
-The actor ID of the OTHER group member who is running the solo HO, as that character announced it. Session only; 0 when this character is the one running it, or nobody is.
-
-**Returns:** int64: the other HO'er's actor ID; 0 when it is this character or nobody.
-
-```text
-echo ${OgreBotAPI.HOs.DoHOerID}
-```
-
-*Was (OldBot):* `OgreBotAPI.DoHO_Get_HOerID`
-
-### `DoPrimed`
-
-`${OgreBotAPI.HOs.DoPrimed}`
-
-TRUE once the solo HO has made its first full setup pass on this character (the group's HO settings set, stale casts cancelled, the HO'er announced); a later enable while primed only turns this character's own HO settings back on. Session only, and cleared by DoReset, by a disable, and when another session takes over.
-
-**Returns:** bool: TRUE when the solo HO setup has been applied; FALSE otherwise.
-
-```text
-echo ${OgreBotAPI.HOs.DoPrimed}
-```
-
-*Was (OldBot):* `OgreBotAPI.DoHO_Get_Primed`
-
-### `DoTargetID`
-
-`${OgreBotAPI.HOs.DoTargetID}`
-
-The actor ID given to DoSetup with -TargetID, the mob the solo HO is aimed at; 0 when no target was given, or after DoReset or a new DoSetup without one. Session only - note the casing: DoTargetID.
-
-**Returns:** int64: the solo HO's target actor ID; 0 when none is set.
-
-```text
-echo ${OgreBotAPI.HOs.DoTargetID}
-```
-
-*Was (OldBot):* `OgreBotAPI.DoHo_Get_TargetID`
-
-### `MyArchetypeStart`
-
-`${OgreBotAPI.HOs.MyArchetypeStart}`
-
-TRUE when the starter window is up and the heroic opportunity's centre icon is this character's own archetype, so the starter in progress is ours. FALSE when no starter is showing or it belongs to another archetype.
-
-**Returns:** bool: TRUE when the starter showing is this character's archetype; FALSE otherwise, including when no heroic opportunity is up.
-
-```text
-echo ${OgreBotAPI.HOs.MyArchetypeStart}
-```
-
-*Was (OldBot):* `OgreBotAPI:MyArchetypeHOStart`
-
-### `MyWheelTimeRemaining`
-
-`${OgreBotAPI.HOs.MyWheelTimeRemaining}`
-
-Seconds left on the HO timer, but only while the wheel is up and it is this character's archetype's wheel. Returns 0 when no heroic opportunity is up, it is still in the starter phase, or the wheel belongs to another archetype.
-
-**Returns:** float: seconds left on this character's archetype's wheel; 0 otherwise.
-
-```text
-echo ${OgreBotAPI.HOs.MyWheelTimeRemaining}
-```
-
-*Was (OldBot):* `OgreBotAPI:MyArchetypeWheelTimeRemaining`
-
-### `StarterClass`
-
-`${OgreBotAPI.HOs.StarterClass}`
-
-Which archetype's starter is up, from the starter window's centre icon, in lower case: fighter, priest, mage or scout. Empty when the starter window is not showing or no heroic opportunity is up.
-
-**Returns:** string: fighter, priest, mage or scout; "" when no starter is showing.
-
-```text
-echo ${OgreBotAPI.HOs.StarterClass}
-```
-
-*Was (OldBot):* `OgreBotAPI.HO_Starter_Class`
-
-### `StarterClassAvailable`
-
-`${OgreBotAPI.HOs.StarterClassAvailable[class]}`
-
-TRUE when the starter chain currently offers an icon that the given archetype can use. FALSE when the starter window is not up, no heroic opportunity is up, or class is not fighter, priest, mage or scout (any case).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `class` | string | `my archetype` | Archetype to check: fighter, priest, mage or scout (any case). Blank or left out means this character's own archetype. |
-
-**Returns:** bool: TRUE when that archetype has an icon on the starter chain now; FALSE otherwise, including when no heroic opportunity is up.
-
-```text
-echo ${OgreBotAPI.HOs.StarterClassAvailable[scout]}
-```
-
-*Was (OldBot):* `OgreBotAPI.HO_Starter_Class_Available`
-
-### `StarterVisible`
-
-`${OgreBotAPI.HOs.StarterVisible}`
-
-TRUE while the HO starter window (the chain of icons before the wheel) is showing. FALSE when no heroic opportunity is up or it has moved on to the wheel.
-
-**Returns:** bool: TRUE when the starter window is up; FALSE otherwise, including when no heroic opportunity is up.
-
-```text
-echo ${OgreBotAPI.HOs.StarterVisible}
-```
-
-*Was (OldBot):* `OgreBotAPI.HO_Starter_Visible`
-
-### `TargetID`
-
-`${OgreBotAPI.HOs.TargetID}`
-
-The actor ID the bot recorded as the HO target: set when this character's bot casts an HO start, and when another group member's bot announces one. Returns 0 when no heroic opportunity is up or that actor no longer exists.
-
-**Returns:** int64: the HO target's actor ID; 0 when no heroic opportunity is up, the actor is gone, or no start has been recorded.
-
-```text
-echo ${OgreBotAPI.HOs.TargetID}
-```
-
-*Was (OldBot):* `OgreBotAPI.HO_TargetID`
-
-### `Visible`
-
-`${OgreBotAPI.HOs.Visible}`
-
-TRUE while a heroic opportunity is up in any phase (starter, wheel or finishing); FALSE when none is up or out of world. The HO reads are refreshed at most every 250 ms, so a value can be up to a quarter second old.
-
-**Returns:** bool: TRUE when a heroic opportunity is up; FALSE when none is up or not in world.
-
-```text
-echo ${OgreBotAPI.HOs.Visible}
-```
-
-*Was (OldBot):* `OgreBotAPI.HO_Visible`
-
-### `WheelClassAvailable`
-
-`${OgreBotAPI.HOs.WheelClassAvailable[class]}`
-
-TRUE when the wheel currently has a step the given archetype can complete right now. FALSE when the wheel is not up, no heroic opportunity is up, or class is not fighter, priest, mage or scout (any case).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `class` | string | `my archetype` | Archetype to check: fighter, priest, mage or scout (any case). Blank or left out means this character's own archetype. |
-
-**Returns:** bool: TRUE when that archetype has a completable step on the wheel now; FALSE otherwise, including when no heroic opportunity is up.
-
-```text
-echo ${OgreBotAPI.HOs.WheelClassAvailable[mage]}
-```
-
-*Was (OldBot):* `OgreBotAPI.HO_Class_Available`, `OgreBotAPI.HO_Wheel_Class_Available`
-
-### `WheelName`
-
-`${OgreBotAPI.HOs.WheelName}`
-
-The heroic opportunity name shown on the wheel, read from the HO window itself. Empty when no heroic opportunity is up; it can also be empty or stale during the starter phase, so check WheelVisible first.
-
-**Returns:** string: the wheel's HO name; "" when no heroic opportunity is up.
-
-```text
-echo ${OgreBotAPI.HOs.WheelName}
-```
-
-*Was (OldBot):* `OgreBotAPI.HO_Wheel_Name`
-
-### `WheelVisible`
-
-`${OgreBotAPI.HOs.WheelVisible}`
-
-TRUE while the HO wheel is showing. FALSE when no heroic opportunity is up or it is still in the starter phase.
-
-**Returns:** bool: TRUE when the wheel is up; FALSE otherwise, including when no heroic opportunity is up.
-
-```text
-echo ${OgreBotAPI.HOs.WheelVisible}
-```
-
-*Was (OldBot):* `OgreBotAPI.HO_Wheel_Visible`
-
-## Methods
-
-### `Advance`
-
-`OgreBotAPI.HOs:Advance[fw]`
-
-Takes one turn on an open wheel, casting each of this character's abilities once for the wheel steps its archetype can complete now; it follows "Offensive Only" and "HO - Change Target", works while the bot is paused, and suits scripts that keep "HO Wheel" off and drive the wheel themselves. It does nothing with no heroic opportunity or wheel up, no step for this archetype, "Last to Complete" on while other archetypes still have steps, "HO - allow unknown target" off with no known HO target, or within 1 second of the last advance.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.HOs:Advance[igw:${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:HO_Advance`, `OgreBotAPI:HO_Wheel_Advance`
-
-### `AllowIcon`
-
-`OgreBotAPI.HOs:AllowIcon[fw, icon]`
-
-Adds an HO icon ID to the allow list; while the list has any icon, cast stack abilities that carry a different HO icon are skipped (abilities with no HO icon are not affected, the disable list wins over it, and the bot's own HO starter and wheel casts are not steered). Session only - never saved to the profile, kept until cleared, LetsGo or the extension reloads.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `icon` | int |  | HO icon ID: fighter 0-5, priest 12-17, mage 24-29, scout 36-41. Required; an icon already in the list does nothing. A missing icon, or a word that is not a whole number, is refused with a console line and changes nothing. |
-
-```text
-OgreBotAPI.HOs:AllowIcon[${Me.Name},25]
-```
-
-*Was (OldBot):* `OgreBotAPI:Set_Allow_HOICon`
-
-### `CancelStarter`
-
-`OgreBotAPI.HOs:CancelStarter[fw]`
-
-Cancels the HO starter window right away by sending the game's cancel HO starter command. Does nothing when no heroic opportunity is up or the starter window is not showing (a running wheel is never cancelled).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.HOs:CancelStarter[${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:HO_Cancel_Starter`
-
-### `ClearAllowIcon`
-
-`OgreBotAPI.HOs:ClearAllowIcon[fw, icon]`
-
-Removes one HO icon ID from the allow list (session only). When the list becomes empty, no ability is skipped for its HO icon by this list.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `icon` | int |  | HO icon ID to remove from the allow list. Required; an icon not in the list does nothing. A missing icon, or a word that is not a whole number, is refused with a console line and changes nothing. |
-
-```text
-OgreBotAPI.HOs:ClearAllowIcon[${Me.Name},25]
-```
-
-*Was (OldBot):* `OgreBotAPI:Clear_Allow_HOICon`
-
-### `ClearAllowIcons`
-
-`OgreBotAPI.HOs:ClearAllowIcons[fw]`
-
-Empties the HO icon allow list (session only), so the cast stack no longer skips abilities for being outside it. The disable list is not touched.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.HOs:ClearAllowIcons[igw:${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:Clear_Allow_HOICons`
-
-### `ClearDisableIcon`
-
-`OgreBotAPI.HOs:ClearDisableIcon[fw, icon]`
-
-Removes one HO icon ID from the disable list, so abilities with that icon can be cast again (subject to the allow list). Session only; an icon not in the list does nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `icon` | int |  | HO icon ID to remove from the disable list. Required. A missing icon, or a word that is not a whole number, is refused with a console line and changes nothing. |
-
-```text
-OgreBotAPI.HOs:ClearDisableIcon[${Me.Name},14]
-```
-
-*Was (OldBot):* `OgreBotAPI:Clear_Disable_HOICon`
-
-### `ClearDisableIcons`
-
-`OgreBotAPI.HOs:ClearDisableIcons[fw]`
-
-Empties the HO icon disable list (session only). The allow list is not touched, and the per-icon disable checkboxes in the profile are a separate setting and stay as they are.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.HOs:ClearDisableIcons[igw:${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:Clear_Disable_HOICons`
-
-### `DisableIcon`
-
-`OgreBotAPI.HOs:DisableIcon[fw, icon]`
-
-Adds an HO icon ID to the disable list, so cast stack abilities that carry that HO icon are skipped even if the icon is also in the allow list; the bot's own HO starter and wheel casts are not steered. Session only - never saved to the profile, kept until cleared, LetsGo or the extension reloads.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `icon` | int |  | HO icon ID: fighter 0-5, priest 12-17, mage 24-29, scout 36-41. Required. A missing icon, or a word that is not a whole number, is refused with a console line and changes nothing. |
-
-```text
-OgreBotAPI.HOs:DisableIcon[${Me.Name},14]
-```
-
-*Was (OldBot):* `OgreBotAPI:Set_Disable_HOICon`
-
-### `DoReset`
-
-`OgreBotAPI.HOs:DoReset[fw]`
-
-Clears this character's solo HO record (session only): target, HO count and completions, the leave-open and cast stack options, the other HO'er's ID and the primed flag. It does not turn the solo HO on or off, change the timeout, or change any settings.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.HOs:DoReset[${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:DoHO_Reset`
-
-### `DoSetEnabled`
-
-`OgreBotAPI.HOs:DoSetEnabled[fw, on=TRUE, option...]`
-
-Turns OgreBot's solo HO on or off on this character without clearing its record (use DoSetup to set the target and count); calling it with the state it already has does nothing unless -Force, and a value that is not a yes/no word does nothing. On/off is session only, and the settings it writes are profile options in memory, kept on disk only if the profile is saved before they are put back.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `on` | bool | `TRUE` | TRUE to run the solo HO here: makes this character the HO'er, tells the rest of the group to stand down, cancels another archetype's starter if one is up, writes the group's HO settings, cancels group casts with more than 0.5 seconds left, holds the first start for -DelayStart seconds (default 1) and extends the timeout to at least 25 seconds (or sets it to -TimeOut n). FALSE to stop it: puts back this character's HO settings and asks the group to put back theirs. |
-| `option...` | flags |  | Any of -Force (run even if already in that state), -NoEnable / -PrimeOnly / -NoStart (set the group up but leave this character's HO settings off), -NoHoAbilities (on FALSE, keep HO abilities disabled on the rest of the group), -TimeOut n, -DelayStart n. Unknown words are ignored. |
-
-```text
-OgreBotAPI.HOs:DoSetEnabled[${Me.Name},FALSE]
-```
-
-*Was (OldBot):* `OgreBotAPI:DoHO_Set_Enable`
-
-### `DoSetup`
-
-`OgreBotAPI.HOs:DoSetup[fw, option...]`
-
-Starts OgreBot's solo HO with this character as the one who starts it (no HO needs to be up): it clears the previous record, starts a 25 second timeout and enables it as DoSetEnabled[fw,TRUE,...] with the same options, turning HO Start, Starter and Wheel off for the group and on for this character and setting the group's HO helper settings. It ends after -NumHOsToComplete completions (default 1), on timeout, or when the -TargetID mob dies or goes away, and every session then puts back the HO settings it had; the record is session only, and the changed HO settings are profile options in memory, written to disk only if the profile is saved while they are changed.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `option...` | flags |  | Any of -TargetID id, -NumHOsToComplete n, -TimeOut n (instead of 25 seconds), -LeaveStartOpen, -LeaveWheelOpen, -AllowCastStack (keep this character's cast stack on), -NoModifyOptions (change no settings), -Force (when the solo HO is already running, apply the settings again instead of only recording the new options), -NoEnable, -DelayStart n, -NoHoAbilities, in any order; the DoSetEnabled options work here too. Unknown words are ignored. |
-
-```text
-OgreBotAPI.HOs:DoSetup[${Me.Name},-TargetID,${Target.ID},-NumHOsToComplete,1,-TimeOut,30]
-```
-
-*Was (OldBot):* `OgreBotAPI:DoHO_Setup`
-
-### `RestoreSetUpFor`
-
-`OgreBotAPI.HOs:RestoreSetUpFor[fw]`
-
-Puts "Heroic Surge (ROC Adorn)" back to the value SetUpFor remembered, quietly, and forgets it. Does nothing if SetUpFor was not called since the last restore, or the extension was reloaded in between.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.HOs:RestoreSetUpFor[igw:${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:Restore_SetUpFor_HOs`
-
-### `SetUpFor`
-
-`OgreBotAPI.HOs:SetUpFor[fw]`
-
-Readies a fight that needs HOs controlled, with or without an HO up: remembers the current "Heroic Surge (ROC Adorn)" setting (only on the first call before a RestoreSetUpFor), then turns it off quietly so the adornment cannot start or advance HOs on its own. The remembered value is session only; the setting itself is a profile option changed in memory, so saving the profile before RestoreSetUpFor keeps it off on disk.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.HOs:SetUpFor[igw:${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:SetUpFor_HOs`
-
-### `Start`
-
-`OgreBotAPI.HOs:Start[fw, -ActorID id, -SkipTimer]`
-
-Casts this character's archetype HO starter ability (Fighting Chance, Lucky Break, Divine Providence or Arcane Augur) once, immediately, even while the bot is paused, and tells the group which actor the HO is on. Nothing happens within 1 second of the last start unless -SkipTimer is given, or when the ability is not ready, out of range or the cast bar is busy - call it again to retry.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `-ActorID id` | flag + number |  | Start the HO on this actor ID instead of the current target; -TargetID id is the same flag. Without it the cast goes at the current target and does nothing while any heroic opportunity is already up. With it, nothing happens if that actor is gone or a wheel is already running, and if another archetype's starter is up it is cancelled and the cast goes on the actor once the starter closes and the ability is ready (giving up after about 8 seconds). |
-| `-SkipTimer` | flag |  | Ignore the 1 second wait after the last start. |
-
-```text
-OgreBotAPI.HOs:Start[${Me.Name},-ActorID,${Target.ID}]
-```
-
-*Was (OldBot):* `OgreBotAPI:HO_Start`
-
-### `Starter`
-
-`OgreBotAPI.HOs:Starter[fw]`
-
-Takes one turn on an open starter chain, casting this character's abilities for the starter icons its archetype is offered; it follows "HO - Change Target" and works while the bot is paused. It does nothing when no heroic opportunity or starter window is up, this archetype has no icon in the chain, "HO - allow unknown target" is off and no HO target is known, or within 1 second of the last starter cast.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.HOs:Starter[igw:${Me.Name}]
-```
-
-*Was (OldBot):* `OgreBotAPI:HO_Starter`, `OgreBotAPI:HO_Starter_Advance`
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/IM.md
-
-# OgreBotAPI.IM
-
-## Members
-
-### `EndWhenFinished`
-
-`${OgreBotAPI.IM.EndWhenFinished}`
-
-Whether -end is armed, so the Inventory Manager window closes itself once the work has been idle for about 1.5 seconds. Only the console arms it (the -end flag of an `ogre im` line); there is no method for it, and closing the window clears it.
-
-**Returns:** bool: TRUE while -end is armed; FALSE otherwise.
-
-```text
-echo ${OgreBotAPI.IM.EndWhenFinished}
-```
-
-### `IsOpen`
-
-`${OgreBotAPI.IM.IsOpen}`
-
-Whether the Inventory Manager window is up on this session - the window is the session, so this is what a script waits on after starting it with -end. It reads FALSE when the UI host is not available, even while modes run from the console.
-
-**Returns:** bool: TRUE while the Inventory Manager window really exists; FALSE when it is closed or could not open.
-
-```text
-echo ${OgreBotAPI.IM.IsOpen}
-```
-
-### `IsRunning`
-
-`${OgreBotAPI.IM.IsRunning}`
-
-Whether the Inventory Manager is doing work right now - a mode (depot, sell, destroy, tse, restock, trade, quiver), a chain of them, or a depot withdraw started anywhere. It is FALSE while the window sits open and idle and can be FALSE just before a mode starts, so to wait for work to finish poll IsOpen with -end instead.
-
-**Returns:** bool: TRUE while any Inventory Manager mode or chain is working; FALSE when idle.
-
-```text
-echo ${OgreBotAPI.IM.IsRunning}
-```
-
-### `Mode`
-
-`${OgreBotAPI.IM.Mode}`
-
-The Inventory Manager mode working right now: depot, sell, destroy, tse, restock, trade, quiver or withdraw (a depot withdraw from anywhere). It reads chain when only a chain is busy between modes, and empty when idle.
-
-**Returns:** string: the busy mode's name, "chain", or "" when nothing is running.
-
-```text
-echo ${OgreBotAPI.IM.Mode}
-```
-
-### `Status`
-
-`${OgreBotAPI.IM.Status}`
-
-One line saying what the Inventory Manager is doing, the same line `echo ${OgreBotAPI.IM}` prints. It reads "closed", "open, idle", "open, running sell", "open, running withdraw" or "closed (running headless), running restock", with "; will close when finished (-end)" added while -end is armed.
-
-**Returns:** string: the status line, such as "open, idle" or "closed".
-
-```text
-echo ${OgreBotAPI.IM.Status}
-```
-
-## Methods
-
-### `Chain`
-
-`OgreBotAPI.IM:Chain[fw, words...]`
-
-Prints what each -&lt;mode> flag expands to. `reload` reads the chain defaults from disk again.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | reload. Optional. |
-
-```text
-OgreBotAPI.IM:Chain[all,reload]
-```
-
-### `Close`
-
-`OgreBotAPI.IM:Close[fw]`
-
-Closes the Inventory Manager window, clears a pending -end, and closes the merchant window unless a sell run is using it. It does not stop work that is running - use Stop for that.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.IM:Close[${Me.Name}]
-```
-
-### `Console`
-
-`OgreBotAPI.IM:Console[fw, word]`
-
-The window's activity log: always, running or never sets when the strip shows, and clear empties it. With no word it prints the setting and how many lines it holds.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `word` | string |  | always, running, never or clear. Optional. |
-
-```text
-OgreBotAPI.IM:Console[all,running]
-```
-
-### `Depot`
-
-`OgreBotAPI.IM:Depot[fw, words...]`
-
-Runs the depot mode, deposits into the nearest house or guild hall depots, and brings the window up; with no flags it runs the line saved on the Depot tab, or warns if nothing is saved. The words after it are read as one `ogre im` line, so `ogre im depot status` is `ogre im status`.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | The depot flags, one argument each, such as -harvest all -nearestdepot. `ogre im help` lists them. Optional. |
-
-```text
-OgreBotAPI.IM:Depot[all,-harvest,all,-nearestdepot]
-```
-
-### `Destroy`
-
-`OgreBotAPI.IM:Destroy[fw, words...]`
-
-The destroy mode: with no words, or flags first, it brings the window up and destroys what is on the destroy list; a name or an item id destroys that one item. The other first words are in the param.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | stop, status, reload, preview (or plan), list [all], add &lt;name> or remove &lt;name>; or flags; or an item. One argument each. Optional. |
-
-```text
-OgreBotAPI.IM:Destroy[all,preview]
-```
-
-### `End`
-
-`OgreBotAPI.IM:End[fw]`
-
-Stops whatever the Inventory Manager is running and closes the window, the same as `ogre end im` and the window's X. It stops first, so a script polling IsOpen never reads FALSE while work is still going.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.IM:End[all]
-```
-
-### `Examine`
-
-`OgreBotAPI.IM:Examine[fw, box]`
-
-Fills the named box of the window with the item in the open item examine window; you still pick the quantity and add it. It warns when no item examine window is open.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `box` | string |  | restock or trade: the tab whose box it fills. |
-
-```text
-OgreBotAPI.IM:Examine[all,restock]
-```
-
-### `Flags`
-
-`OgreBotAPI.IM:Flags[fw, words...]`
-
-Takes the words no other method spells: a line wholly of mode flags is a chain, run in that order, with -end to close the window when it finishes. Any other line goes to the depot parser, which says what it cannot read.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | The line, one argument each. |
-
-```text
-OgreBotAPI.IM:Flags[all,-destroy,-tse,-end]
-```
-
-### `Help`
-
-`OgreBotAPI.IM:Help[fw]`
-
-Prints the `ogre im` usage to the console: the depot flags, every other mode, chains, the queue and the settings.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.IM:Help[all]
-```
-
-### `Open`
-
-`OgreBotAPI.IM:Open[fw]`
-
-Opens the Inventory Manager window on the characters named; calling it while the window is up just refreshes it. If the UI host is not available it prints a warning and IsOpen stays FALSE.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.IM:Open[${Me.Name}]
-```
-
-### `Pane`
-
-`OgreBotAPI.IM:Pane[fw, words...]`
-
-Builds the editor list for a tab and prints how many rows it holds: sell or destroy, destroy when no name is given. `sell reopen` opens the merchant again first if its window is shut, as the Sell list tab's Refresh button does.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | The tab name, then reopen for sell. Optional. |
-
-```text
-OgreBotAPI.IM:Pane[all,destroy]
-```
-
-### `Probe`
-
-`OgreBotAPI.IM:Probe[fw]`
-
-Prints what the open depot's tier dropdown holds, for checking a depot window against the depot tables. It changes nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.IM:Probe[all]
-```
-
-### `Queue`
-
-`OgreBotAPI.IM:Queue[fw, mode]`
-
-Adds a mode to the run queue and brings the window up: it runs when the current work finishes. With no mode it prints what is waiting, and a word that is not a mode is refused.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `mode` | string |  | depot, sell, destroy, tse, restock, trade or quiver. Optional. |
-
-```text
-OgreBotAPI.IM:Queue[all,sell]
-```
-
-### `Reload`
-
-`OgreBotAPI.IM:Reload[fw]`
-
-Reloads the depot tables from disk: the depot kinds, the ammo rows and the shared resource table.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.IM:Reload[all]
-```
-
-### `Restock`
-
-`OgreBotAPI.IM:Restock[fw, words...]`
-
-The restock mode: with no words, or a profile name, it brings the window up and tops up from the depots, and -forwho &lt;expr> runs it only on the characters named. A word short of its arguments is read as a profile name.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | A profile, or one of stop, status, reload, list (or profiles), show &lt;profile>, preview (or plan) [profile], set &lt;profile> &lt;qty> &lt;item>, forwho &lt;profile> &lt;who> &lt;item>, drop &lt;profile> &lt;item>. Optional. |
-
-```text
-OgreBotAPI.IM:Restock[all,"Raid night",-forwho,${Me.Name}]
-```
-
-### `Sell`
-
-`OgreBotAPI.IM:Sell[fw, words...]`
-
-The sell mode: with no words it brings the window up and sells what is on the sell list, opening a nearby merchant if none is open. The other first words are in the param; any other words go to the run.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | stop, status, reload, preview (or plan), list [all], add &lt;name> or remove &lt;name>, then its arguments. Optional. |
-
-```text
-OgreBotAPI.IM:Sell[all,preview]
-```
-
-### `Settings`
-
-`OgreBotAPI.IM:Settings[fw, words...]`
-
-With no words, prints the saved settings; too few words prints the usage and changes nothing. Otherwise it changes one setting, as the param says.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | One of: bag &lt;tse\|destroy> &lt;1-6\|overseer\|harvest\|sharedtradeskill> &lt;on\|off>; tse &lt;option> &lt;on\|off\|number>; quiver &lt;arrow\|bolt\|throwing> &lt;name\|clear\|examine>; depot &lt;flags>; reload. One argument each. Optional. |
-
-```text
-OgreBotAPI.IM:Settings[all,tse,minlevel,120]
-```
-
-### `Status`
-
-`OgreBotAPI.IM:Status[fw]`
-
-Prints the session line to the console, then the chain if one runs and one summary line each for depot, sell, destroy, restock and trade. For one line a script can read, use ${OgreBotAPI.IM.Status}.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.IM:Status[all]
-```
-
-### `Stop`
-
-`OgreBotAPI.IM:Stop[fw]`
-
-Stops whatever the Inventory Manager is running (the chain, every busy mode, or a depot withdraw still in flight) and leaves the window open. When nothing is running it prints "im: nothing is running." to the console.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-
-```text
-OgreBotAPI.IM:Stop[igw:${Me.Name}]
-```
-
-### `Trade`
-
-`OgreBotAPI.IM:Trade[fw, words...]`
-
-The trade mode: with no words it brings the window up and runs the queue. The other first words are in the param.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | add &lt;player> &lt;qty\|all> &lt;item>, remove &lt;n> (or delete), list, clear, preview (or plan), status or stop, then its arguments. Optional. |
-
-```text
-OgreBotAPI.IM:Trade[all,add,Tobbin,5,"Rare Ore"]
-```
-
-### `Transmute`
-
-`OgreBotAPI.IM:Transmute[fw, words...]`
-
-Brings the window up and transmutes one named item, or an item by id.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | The item name or id. A name may be several arguments; they are joined with spaces. |
-
-```text
-OgreBotAPI.IM:Transmute[all,"Rusted Greatsword"]
-```
-
-### `Tse`
-
-`OgreBotAPI.IM:Tse[fw, words...]`
-
-The transmute, salvage and extract mode: `stop` stops it, and anything else brings the window up and runs. It starts from the options saved on the TSE tab, and flags such as -salvage or -stopafter 5 change that run.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `words...` | string |  | stop, or the run's flags, one argument each. Optional. |
-
-```text
-OgreBotAPI.IM:Tse[all,-stopafter,5]
-```

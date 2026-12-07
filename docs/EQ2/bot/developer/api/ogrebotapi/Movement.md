@@ -852,7 +852,7 @@ OgreBotAPI.Movement:NavStop[${Me.Name}]
 
 ### `NavTo`
 
-`OgreBotAPI.Movement:NavTo[fw, x, y, z, mode=walk]`
+`OgreBotAPI.Movement:NavTo[fw, x, y, z, mode=walk, resumemovementafter=]`
 
 Starts a nav trip over the navmesh to the location, replacing any trip under way; it waits while OgreBot is paused and stops when OgreBot closes. It leaves an encounter's trip alone and prints a line saying so, a missing x, y or z or one that is not a number prints an error, and a trip that cannot start prints why.
 
@@ -863,6 +863,7 @@ Starts a nav trip over the navmesh to the location, replacing any trip under way
 | `y` | float |  | Y (height) of the location. Not read when x holds the whole location. |
 | `z` | float |  | Z of the location. Not read when x holds the whole location. |
 | `mode` | string | `walk` | fly to fly there; any other word walks. |
+| `resumemovementafter` | word |  | Optional, after the mode: when the trip ends by itself, the camp spot or follow it stopped works again. Left out, they stay off until you resume them. |
 
 ```text
 OgreBotAPI.Movement:NavTo[${Me.Name},100,20,-250,walk]

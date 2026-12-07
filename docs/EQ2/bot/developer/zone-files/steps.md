@@ -1,8 +1,8 @@
-# The steps, one by one
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../index.md).
 </div>
+
+# The steps, one by one
 
 ## path
 
@@ -19,6 +19,8 @@ combat, then goes on.
 | `spots` | required | The spots, `[x, y, z]` each, in order. |
 | `groupWithin` | `10` | How close to the spot everyone must be before going on. |
 | `spotLimitMs` | `30000` | Time allowed per spot. Fights, pauses and deaths do not count. |
+| `noNearerMs` | `300000` | With `nav`: the leader's walk gives up when it has got no nearer to the spot for this long (5 minutes). Give more for a long wait on the way, such as a boat on a 10-minute cycle; `0` means no limit. Fights on the way do not count. |
+| `campAtEnd` | `true` | At the last spot, turn everyone's camp spot on there (`nav`; a `campspot` walk leaves its own). `false`: no camp spot at the end, in either mode - for a path that ends at a door the next step walks through. |
 | `onSpotTimeout` | `"retry"` | When a spot takes too long: `"retry"` it once, then fail; `"fail"`; or `"proceed"` to the next spot. |
 | `waitForCombat` | `true` | Stop for aggro. `true`: on a `nav` leg, aggro on the way gathers the group on the leader and holds until it is clear, then the leg goes on; at each spot (`nav` and `campspot`) the walk holds while anything is fighting the group. `false`: the walk never stops for aggro - the bots still fight, the walk does not wait for them. Or the keys of [`waitForCombat`](#waitforcombat). |
 | `fly` | `false` | With `nav`: fly where it can. |
