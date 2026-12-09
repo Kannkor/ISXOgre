@@ -1010,6 +1010,7 @@ Walk somewhere over the baked navmesh (`ogre nav -help` for the flags)
 | Word | Type | Default | Meaning |
 |---|---|---|---|
 | `-loc` | flag |  | Walk to these coordinates: x,y,z as one quoted word or three words (Y is up). |
+| `-nearest` | flag |  | Walk to the matching actor you can reach soonest on foot: an actor name, an actor ID, or "Query, &lt;filter>" (one quoted word or several). Instead of -loc. |
 | `-precision` | flag |  | Stop within this many units of the spot; it stays set for the session. |
 | `-fly` | flag | auto: flies only on a long detour | Fly this trip. |
 | `-nofly` | flag | auto: flies only on a long detour | Never fly this trip. |

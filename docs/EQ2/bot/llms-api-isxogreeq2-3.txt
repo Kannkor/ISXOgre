@@ -1,7 +1,7 @@
 # OgreBot for EverQuest II - API reference: ISXOgreEQ2 (part 3 of 4)
 
 Plain text for AI assistants, generated from the same tables as the API reference pages (https://kannkor.github.io/ISXOgre/EQ2/bot/developer/api/).
-This file is ONE PIECE: ISXOgreEQ2 (part 3 of 4) - ISXOgreEQ2.Nav, ISXOgreEQ2.NpcCast, ISXOgreEQ2.OgreBot, ISXOgreEQ2.OSA, ISXOgreEQ2.Overseer, ISXOgreEQ2.PackPony, ISXOgreEQ2.Paths, ISXOgreEQ2.Perf, ISXOgreEQ2.Persona, ISXOgreEQ2.PotCb, ISXOgreEQ2.PulseBudget, ISXOgreEQ2.PulseProf, ISXOgreEQ2.Pushover, ISXOgreEQ2.QuestCompare, ISXOgreEQ2.QuestHelper, ISXOgreEQ2.Queue, ISXOgreEQ2.Quiver, ISXOgreEQ2.Radar, ISXOgreEQ2.Refine, ISXOgreEQ2.ReplenishNames, ISXOgreEQ2.SafeFall, ISXOgreEQ2.Scheduler, ISXOgreEQ2.Spawn, ISXOgreEQ2.TagTimers, ISXOgreEQ2.Targeting, ISXOgreEQ2.TaskRunner, ISXOgreEQ2.Tour, ISXOgreEQ2.Travel, ISXOgreEQ2.TravelMesh, ISXOgreEQ2.Watcher, ISXOgreEQ2.WindowReactions.
+This file is ONE PIECE: ISXOgreEQ2 (part 3 of 4) - ISXOgreEQ2.Nav, ISXOgreEQ2.NpcCast, ISXOgreEQ2.OgreBot, ISXOgreEQ2.OSA, ISXOgreEQ2.Overseer, ISXOgreEQ2.PackPony, ISXOgreEQ2.Paths, ISXOgreEQ2.Perf, ISXOgreEQ2.Persona, ISXOgreEQ2.PotCb, ISXOgreEQ2.PulseBudget, ISXOgreEQ2.PulseProf, ISXOgreEQ2.Pushover, ISXOgreEQ2.QuestCompare, ISXOgreEQ2.QuestHelper, ISXOgreEQ2.Queue, ISXOgreEQ2.Quiver, ISXOgreEQ2.Radar, ISXOgreEQ2.Refine, ISXOgreEQ2.ReplenishNames, ISXOgreEQ2.SafeFall, ISXOgreEQ2.Scheduler, ISXOgreEQ2.Spawn, ISXOgreEQ2.TagTimers, ISXOgreEQ2.Targeting, ISXOgreEQ2.TaskRunner, ISXOgreEQ2.Tour, ISXOgreEQ2.Travel, ISXOgreEQ2.TravelMesh.
 How to read an entry, and every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-api.txt
 
 == ISXOgreEQ2.Nav ==
@@ -78,6 +78,20 @@ ${ISXOgreEQ2.Nav.NavWaypoints}
   returns: int: number of waypoints after the start; 0 when no route is being walked.
   example: echo ${ISXOgreEQ2.Nav.NavWaypoints}
 
+${ISXOgreEQ2.Nav.NearestByWalk[what]}
+  kind: member of ISXOgreEQ2.Nav
+  what: Of the matching actors nearest you in a straight line (up to 8), the one you can WALK to soonest over the navmesh, so one behind a wall loses to one a little further off in the open. A way that keeps off spots where a learned object may stand wins over one that crosses them.
+  arg what (string): An actor name (exact), an actor ID, or "Query, " followed by an ISXEQ2 actor query (quote it: it has commas).
+  returns: int64: the actor ID with the shortest walk; 0 = nothing matching can be walked to; -1 = not known yet (not in the world, or this zone's navmesh is not loaded - asking starts loading it, so ask again a moment later).
+  example: echo ${ISXOgreEQ2.Nav.NearestByWalk["Bloodroot Flower"]}
+
+${ISXOgreEQ2.Nav.WalkDistance[where]}
+  kind: member of ISXOgreEQ2.Nav
+  what: How far you would WALK over the navmesh to an actor or a point, priced the way a trip goes (around walls, down drops). A fast estimate for comparing places, not the exact route a trip will take.
+  arg where (string): An actor ID, or a point as x,y,z (Y is up).
+  returns: float: the walked distance in game units; -1 = unknown (not in the world, no navmesh loaded for this zone yet, off the navmesh, no way there, or too far for one quick search).
+  example: echo ${ISXOgreEQ2.Nav.WalkDistance[${Target.ID}]}
+
 ISXOgreEQ2.Nav:End
   kind: method of ISXOgreEQ2.Nav
   what: Ends the trip under way and closes the nav window, the same as `ogre end nav`, `ogre nav end` or the window's X. It prints "nav: stopped (...)" only when a trip was under way.
@@ -123,6 +137,12 @@ ISXOgreEQ2.Nav:To[x,y,z]
   arg y (float): Y of the destination - Y is up in EQ2.
   arg z (float): Z of the destination.
   example: ISXOgreEQ2.Nav:To[${Me.X},${Me.Y},${Math.Calc[${Me.Z}+30]}]
+
+ISXOgreEQ2.Nav:ToNearest[what]
+  kind: method of ISXOgreEQ2.Nav
+  what: Starts a trip, as ISXOgreEQ2.Nav:To does, to the actor NearestByWalk picks; before this zone's navmesh has loaded it goes to the nearest match in a straight line and says so. When nothing matches or nothing can be walked to it prints "nav: ToNearest '<what>': <reason>" and starts nothing (`ogre nav -nearest` is the same from the console).
+  arg what (string): An actor name (exact), an actor ID, or "Query, " followed by an ISXEQ2 actor query (quote it: it has commas).
+  example: ISXOgreEQ2.Nav:ToNearest["Bloodroot Flower"]
 
 
 == ISXOgreEQ2.NpcCast ==
@@ -1603,32 +1623,4 @@ ISXOgreEQ2.TravelMesh:Stop[-force]
   what: Cancels a route started with this object's Go or GoGroup, including one still waiting for a zone to settle. A route someone else started is refused with one line naming the owner and how to stop it, and -force stops it anyway.
   arg -force (switch): stop the route whoever started it
   example: ISXOgreEQ2.TravelMesh:Stop
-
-
-== ISXOgreEQ2.Watcher ==
-
-ISXOgreEQ2.Watcher:End
-  kind: method of ISXOgreEQ2.Watcher
-  what: Turns off both the name watch (Find) and the shiny watch (TrackShiny), closes the Watcher window and prints which of them were on; the off state is saved, so they stay off on the next load. This is what `ogre end watcher` and the window's close button do.
-  example: ISXOgreEQ2.Watcher:End
-
-ISXOgreEQ2.Watcher:Find[word...]
-  kind: method of ISXOgreEQ2.Watcher
-  what: Watches for actors by exact name, case not mattering (`ogre find`): given names it replaces the watch list, arms and checks the zone once, then each time a watched name spawns it prints where, broadcasts '<you>: APPEARED: <name>' to your bot sessions and sets an in-game waypoint on it, and it prints when one despawns (these alerts are skipped in a guild hall). A first word that is an option does that instead (-add or -remove <name>, -clear, -list, -on, -off, -scan, -status, -panel opens the Watcher window, -rorr adds the four Renewal of Ro researchers to the names), no words prints the usage, and the list and armed state are saved and restored on the next load.
-  arg word... (string, default: none (prints the usage)): the names to watch (quote a name that has spaces), or one option first followed by its value
-  example: ISXOgreEQ2.Watcher:Find[${Target.Name}]
-
-ISXOgreEQ2.Watcher:TrackShiny[word...]
-  kind: method of ISXOgreEQ2.Watcher
-  what: Watches for shiny harvest nodes of one colour within 100 units, every 500 ms by default (`ogre trackshiny`): when it finds one it did not just announce, it prints '<colour> shiny!', broadcasts it to your bot sessions and sets an in-game waypoint on it. No word arms it on Purple, a colour name (White, Green, Purple, Red, BlueShimmer, Blue) arms that colour and an unknown one is refused with the list, the options are -off, -status, -colours (or -colors), -interval <ms> (held to 250..30000) and -panel, and the settings are saved and restored on the next load.
-  arg word... (string, default: Purple): a colour to watch for, or one option first followed by its value
-  example: ISXOgreEQ2.Watcher:TrackShiny[Red]
-
-
-== ISXOgreEQ2.WindowReactions ==
-
-ISXOgreEQ2.WindowReactions:Status
-  kind: method of ISXOgreEQ2.WindowReactions
-  what: Prints the window reaction counters to the console: loot, choice and quest-offer windows seen, acted on and deferred, then how each loot window is being read. It makes no game read.
-  example: ISXOgreEQ2.WindowReactions:Status
 

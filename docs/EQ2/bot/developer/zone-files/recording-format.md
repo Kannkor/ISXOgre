@@ -407,6 +407,7 @@ The game shows these and a recording does not have them.
 | Condition | Why |
 |---|---|
 | `abilityReady` | an ability a fight hands the toon is not recorded yet: nothing writes a row when the book gains one |
+| `choiceWindow` | the game's windows are not recorded |
 | `hasAbility` | an ability a fight hands the toon is not recorded yet: nothing writes a row when the book gains one |
 | `hasItem` | an item a fight hands the toon is not recorded yet: nothing writes a row when the bags gain one |
 | `heroicOpportunity` | the heroic opportunity wheel's state is not recorded yet |

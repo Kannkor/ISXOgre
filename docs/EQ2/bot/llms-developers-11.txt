@@ -817,6 +817,38 @@ How many waypoints the current route has after its start point, so NavWaypoint r
 echo ${ISXOgreEQ2.Nav.NavWaypoints}
 ```
 
+### `NearestByWalk`
+
+`${ISXOgreEQ2.Nav.NearestByWalk[what]}`
+
+Of the matching actors nearest you in a straight line (up to 8), the one you can WALK to soonest over the navmesh, so one behind a wall loses to one a little further off in the open. A way that keeps off spots where a learned object may stand wins over one that crosses them.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `what` | string |  | An actor name (exact), an actor ID, or "Query, " followed by an ISXEQ2 actor query (quote it: it has commas). |
+
+**Returns:** int64: the actor ID with the shortest walk; 0 = nothing matching can be walked to; -1 = not known yet (not in the world, or this zone's navmesh is not loaded - asking starts loading it, so ask again a moment later).
+
+```text
+echo ${ISXOgreEQ2.Nav.NearestByWalk["Bloodroot Flower"]}
+```
+
+### `WalkDistance`
+
+`${ISXOgreEQ2.Nav.WalkDistance[where]}`
+
+How far you would WALK over the navmesh to an actor or a point, priced the way a trip goes (around walls, down drops). A fast estimate for comparing places, not the exact route a trip will take.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `where` | string |  | An actor ID, or a point as x,y,z (Y is up). |
+
+**Returns:** float: the walked distance in game units; -1 = unknown (not in the world, no navmesh loaded for this zone yet, off the navmesh, no way there, or too far for one quick search).
+
+```text
+echo ${ISXOgreEQ2.Nav.WalkDistance[${Target.ID}]}
+```
+
 ## Methods
 
 ### `End`
@@ -912,6 +944,20 @@ Starts a trip to the point exactly as `ogre nav -loc` does, replacing any trip u
 
 ```text
 ISXOgreEQ2.Nav:To[${Me.X},${Me.Y},${Math.Calc[${Me.Z}+30]}]
+```
+
+### `ToNearest`
+
+`ISXOgreEQ2.Nav:ToNearest[what]`
+
+Starts a trip, as ISXOgreEQ2.Nav:To does, to the actor NearestByWalk picks; before this zone's navmesh has loaded it goes to the nearest match in a straight line and says so. When nothing matches or nothing can be walked to it prints "nav: ToNearest '&lt;what>': &lt;reason>" and starts nothing (`ogre nav -nearest` is the same from the console).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `what` | string |  | An actor name (exact), an actor ID, or "Query, " followed by an ISXEQ2 actor query (quote it: it has commas). |
+
+```text
+ISXOgreEQ2.Nav:ToNearest["Bloodroot Flower"]
 ```
 
 
