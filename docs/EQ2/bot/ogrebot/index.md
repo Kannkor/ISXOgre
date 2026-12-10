@@ -25,7 +25,7 @@
 > - Hover a setting or button to see what it does.
 > - A greyed setting does nothing. Hover it to see which kind it is: not built yet, or does nothing by design. It still takes a click and still saves.
 
-**Open it:** Type `ogre`. OgreBot loads running, with this window hidden: click **Show Main** on the small OgreBot window to see it (if the character's ability export is missing or out of date, OgreBot loads paused and the window is shown so you see the export prompt; it stays paused after the export, so resume it when you are ready). `ogre -p` loads OgreBot paused with this window shown. `ogre end bot` closes OgreBot.
+**Open it:** Type `ogre`. OgreBot loads running, with this window hidden: click **Show Main** on the small OgreBot window to see it (if the character's ability export is missing or out of date, OgreBot loads paused and the window is shown so you see the export prompt; it stays paused after the export, so resume it when you are ready). When Task Runner (`ogre tr`) loads OgreBot on a character, it does not ask for the export: its tasks don't use it. `ogre -p` loads OgreBot paused with this window shown. `ogre end bot` closes OgreBot.
 
 [![OgreBot Manager](../assets/ogrebot/window.png)](../assets/ogrebot/window.png "Click for full size")
 

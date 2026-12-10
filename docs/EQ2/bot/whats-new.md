@@ -10,6 +10,14 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.10.005 {#r2026-12-10-005}
+
+*Thursday, December 10, 2026 at 5:48 PM EST*
+
+- **New** · Setup: **Migration Assistant copies your Classic pack pony lists into the Task Runner.** The Migration Assistant (`ogre migrate`) has a new item that copies the character lists from Classic's List Manager into the Task Runner (`ogre tr`): automatically if you have no Task Runner lists yet, otherwise with its **Add what is missing** button. Only lists whose names you don't have yet are added, and your own lists and characters are not changed. A new character gets Pack Pony or plant ticked if Classic ran that for it, and no task otherwise.
+- **Fixed** · Bot: **Accept Zone-In Confirmation also accepts the group zone-in prompt.** With **Accept Zone-In Confirmation** ticked, OgreBot now also presses Enter on "Your group is entering ...  Do you wish to enter?", the prompt you get when your group zones in. Before, it only answered the lockout question.
+- **Fixed** · Bot: **Task Runner no longer asks for an ability export on every character.** When Task Runner (`ogre tr`) logs a character in and loads OgreBot, a missing or out-of-date ability export no longer dings, pops up the export box or prints a line on every session. Pack Pony and Overseer don't use the export, so nothing changes for them; the bot still loads paused and hidden as before. Loading OgreBot yourself still asks as it did.
+
 ## 2026.12.10.003 {#r2026-12-10-003}
 
 *Thursday, December 10, 2026 at 5:00 AM EST*

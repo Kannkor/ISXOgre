@@ -435,6 +435,14 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.10.005 {#r2026-12-10-005}
+
+*Thursday, December 10, 2026 at 5:48 PM EST*
+
+- **New** · Setup: **Migration Assistant copies your Classic pack pony lists into the Task Runner.** The Migration Assistant (`ogre migrate`) has a new item that copies the character lists from Classic's List Manager into the Task Runner (`ogre tr`): automatically if you have no Task Runner lists yet, otherwise with its **Add what is missing** button. Only lists whose names you don't have yet are added, and your own lists and characters are not changed. A new character gets Pack Pony or plant ticked if Classic ran that for it, and no task otherwise.
+- **Fixed** · Bot: **Accept Zone-In Confirmation also accepts the group zone-in prompt.** With **Accept Zone-In Confirmation** ticked, OgreBot now also presses Enter on "Your group is entering ...  Do you wish to enter?", the prompt you get when your group zones in. Before, it only answered the lockout question.
+- **Fixed** · Bot: **Task Runner no longer asks for an ability export on every character.** When Task Runner (`ogre tr`) logs a character in and loads OgreBot, a missing or out-of-date ability export no longer dings, pops up the export box or prints a line on every session. Pack Pony and Overseer don't use the export, so nothing changes for them; the bot still loads paused and hidden as before. Loading OgreBot yourself still asks as it did.
+
 ## 2026.12.10.003 {#r2026-12-10-003}
 
 *Thursday, December 10, 2026 at 5:00 AM EST*
@@ -2011,7 +2019,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogre
 > - Hover a setting or button to see what it does.
 > - A greyed setting does nothing. Hover it to see which kind it is: not built yet, or does nothing by design. It still takes a click and still saves.
 
-**Open it:** Type `ogre`. OgreBot loads running, with this window hidden: click **Show Main** on the small OgreBot window to see it (if the character's ability export is missing or out of date, OgreBot loads paused and the window is shown so you see the export prompt; it stays paused after the export, so resume it when you are ready). `ogre -p` loads OgreBot paused with this window shown. `ogre end bot` closes OgreBot.
+**Open it:** Type `ogre`. OgreBot loads running, with this window hidden: click **Show Main** on the small OgreBot window to see it (if the character's ability export is missing or out of date, OgreBot loads paused and the window is shown so you see the export prompt; it stays paused after the export, so resume it when you are ready). When Task Runner (`ogre tr`) loads OgreBot on a character, it does not ask for the export: its tasks don't use it. `ogre -p` loads OgreBot paused with this window shown. `ogre end bot` closes OgreBot.
 
 ## What it is for
 
@@ -2559,7 +2567,7 @@ Settings covers the bot's everyday conveniences outside combat. 'Pop up windows'
 | **Accept Invites** | Accepts group and raid invites from characters on your EQ2Chars list. With the Other tab's option for anyone in range also on, it accepts invites from any nearby player. | off |
 | **Accept No Choice Rewards** | When a reward window appears that offers only one reward and nothing to choose, the bot accepts it. New quest offers and reward windows with choices are left alone. | off |
 | **Accept Res** | When someone offers you a resurrect, the bot waits the time set in 'Wait __ 10ths/second to accept RES' on the Setup tab, then accepts, but only if you are still dead and the window is still open. | off |
-| **Accept Zone-In Confirmation** | Accepts the 'Do you wish to enter and apply the associated lockout?' prompt when you zone into an instance. | off |
+| **Accept Zone-In Confirmation** | Accepts the 'Do you wish to enter and apply the associated lockout?' prompt when you zone into an instance, and the 'Your group is entering ...  Do you wish to enter?' prompt you get when your group zones in. The prompt after your own click on a zone door is left to you (travel answers it for its own clicks). | off |
 | **Accept Raid Ready Checks** | Accepts raid ready checks automatically. | off |
 | **Accept Dungeon is Ready** | Accepts dungeon finder 'Dungeon: ... is ready' pop-ups and Battle for Felwithe match prompts. It also accepts group-option votes started by characters on your EQ2Chars list. | off |
 | **Do not auto accept quests** | By default the bot accepts every quest offered to you. Tick this to stop that. The accept-quest command also respects it.<br>*The Get Quest tool ticks this for itself while it runs and puts it back afterwards.* | off (so quests ARE auto-accepted) |
@@ -9979,7 +9987,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 
 > **:bulb: In game - the ? button on this window says**
 >
-> Copies your OgreBot Classic settings into the new bot: logins, Inventory Manager settings and lists, OgreBot profiles, IRC settings, MCP buttons, saved AutoTarget lists and effect tracker recordings. It also adds an InnerSpace game profile, **Everquest 2 ISXOgreX**, under each InnerSpace game that runs EverQuest2.exe (whatever you named it) - launch a session with it and the new bot loads by itself.
+> Copies your OgreBot Classic settings into the new bot: logins, Inventory Manager settings and lists, OgreBot profiles, IRC settings, MCP buttons, saved AutoTarget lists, Task Runner (pack pony) lists and effect tracker recordings. It also adds an InnerSpace game profile, **Everquest 2 ISXOgreX**, under each InnerSpace game that runs EverQuest2.exe (whatever you named it) - launch a session with it and the new bot loads by itself.
 >
 > **What you can do here**
 >
@@ -9987,11 +9995,13 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **Check the status** of each item with `ogre migrate`: Migrated, No source found, Nothing to migrate, or Not migrated (a copy that failed - the message says why).
 > - **Re-run (overwrite)** copies an item again from Classic, replacing what the new bot has. It asks first: **Overwrite** or **Cancel**.
 > - **Add what is missing**, on the InnerSpace profile item, adds the profile to any game that lacks it and replaces nothing. It asks first: **Add** or **Cancel**.
+> - **Add what is missing**, on the Task Runner lists item, adds Classic's character lists whose names you don't have yet to `ogre tr`. Your own lists and characters are not changed. A new character gets Pack Pony or plant ticked if Classic ran that for it, otherwise no task. It asks first: **Add** or **Cancel**.
 >
 > **Good to know**
 >
 > - Your Classic files are only read, never changed.
 > - The InnerSpace profile is the one thing it adds outside the bot: a copy of your EverQuest 2 Client profile whose startup runs `timedcommand 10 ext isxogrex`. Your other profiles are not touched, and a backup of InnerSpace's GameConfiguration.XML is kept next to it (GameConfiguration.before-ISXOgreX.XML).
+> - Task Runner lists are copied automatically only if you have no Task Runner lists yet.
 > - Each item is copied automatically only once. After that, only Re-run (overwrite) copies it again.
 > - Problems are listed in this session's ISXOgreEQ2 log, in Scripts/OgreLogs/<session> (Scripts/OgreLogs/is1/ISXOgreEQ2.is1.log for is1).
 
@@ -9999,7 +10009,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 
 ## What it is for
 
-The Migration Assistant copies your Classic settings into the new bot: logins, Inventory Manager settings and lists, OgreBot profiles, IRC settings, MCP buttons, saved AutoTarget lists and effect tracker recordings. It also adds an InnerSpace game profile, **Everquest 2 ISXOgreX**, that loads the new bot by itself. You do not have to do anything. When the bot loads, every item that has Classic files but nothing in the new bot yet is copied automatically, and this window pops up to show the progress, then closes itself. Your old Classic files are only read, never changed. Open it yourself with `ogre migrate` to see the status of each item and to copy an item again, replacing what the new bot has.
+The Migration Assistant copies your Classic settings into the new bot: logins, Inventory Manager settings and lists, OgreBot profiles, IRC settings, MCP buttons, saved AutoTarget lists, Task Runner (pack pony) lists and effect tracker recordings. It also adds an InnerSpace game profile, **Everquest 2 ISXOgreX**, that loads the new bot by itself. You do not have to do anything. When the bot loads, every item that has Classic files but nothing in the new bot yet is copied automatically, and this window pops up to show the progress, then closes itself. Task Runner lists are copied by themselves only if you have no Task Runner lists yet; if you do, add them with the item's Add what is missing button. Your old Classic files are only read, never changed. Open it yourself with `ogre migrate` to see the status of each item and to copy an item again, replacing what the new bot has.
 
 ## The item boxes
 
@@ -10007,11 +10017,14 @@ Each box shows one thing that can be copied from Classic and where it stands rig
 
 | Control | What it does |
 |---|---|
-| **Re-run (overwrite)** | Asks to copy this item from your Classic files again, replacing what the new bot already has. Nothing is copied yet - the box changes to an Overwrite / Cancel question first.<br>*Only shown when you opened the window with `ogre migrate`, and only for items that have Classic files to copy. The InnerSpace profile item has Add what is missing here instead.* |
+| **Re-run (overwrite)** | Asks to copy this item from your Classic files again, replacing what the new bot already has. Nothing is copied yet - the box changes to an Overwrite / Cancel question first.<br>*Only shown when you opened the window with `ogre migrate`, and only for items that have Classic files to copy. The InnerSpace profile and Task Runner lists items have Add what is missing here instead.* |
 | **Add what is missing** | Asks to add the InnerSpace profile to any EverQuest 2 game that lacks it. Nothing is replaced: a game that has it is left alone. Nothing is added yet - the box changes to an Add / Cancel question first.<br>*Only shown when you opened the window with `ogre migrate`.* |
+| **Add what is missing** | Asks to add the character lists from Classic's List Manager to the Task Runner (`ogre tr`). Only a list whose name you don't have yet is added: your own lists, and the characters you already set up, are not changed. A new character gets Pack Pony ticked if Classic ran Pack Pony for it, plant if Classic ran plant for it, and no task otherwise. A list name with spaces gets underscores, since you type it after `ogre tr run`. Nothing is added yet - the box changes to an Add / Cancel question first.<br>*Only shown when you opened the window with `ogre migrate`. Close the Task Runner window first: it keeps its own copy of your lists. The box lists any name it skipped or changed.* |
 | **Overwrite** | Copies the item again from your Classic files and replaces what the new bot has. For profiles, every copied profile file is rewritten. When it finishes, the box shows what was copied.<br>*Anything you changed in the new bot for that item since the first copy is lost.* |
 | **Cancel** | Backs out of the Overwrite question. Nothing is copied. |
 | **Title bar close (X)** | Closes the window. Copying that is already running keeps going.<br>*The automatic progress view closes by itself about 4 seconds after everything is done.* |
+
+
 
 ## Asking to overwrite
 
