@@ -10,6 +10,13 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.10.001 {#r2026-12-10-001}
+
+*Thursday, December 10, 2026 at 3:17 AM EST*
+
+- **New** · Windows: **Radar names can have a dark box behind them.** The radar settings have a new **name box** that puts a box behind each name so it reads on any floor. It is on by default at 45% black; its on/off button turns it off, the slider sets how solid it is, and the swatch sets its colour.
+- **Fixed** · Windows: **Radar names next to dark dots are easier to read.** Names next to the darker radar dots (special objects, pets, mercenaries, chests and resources) are now drawn in a lighter shade of the same colour, so they no longer disappear on a dark floor. The dots themselves keep their colours.
+
 ## 2026.12.09.094 {#r2026-12-09-094}
 
 *Wednesday, December 9, 2026 at 8:26 PM EST*

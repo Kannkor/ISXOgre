@@ -82,6 +82,7 @@ Open with either gear. The drawer covers the radar; Close (at the bottom) or the
 | **glide** | Slides dots smoothly between updates instead of letting them jump. Costs the game nothing. | on |
 | **blip size** | Size of each dot, 4 to 18 pixels. Named mobs are drawn 3 pixels bigger. | 8px |
 | **label size** | Size of the name text, 7 to 20 pixels. | 9.5px |
+| **name box** | A box behind each name so it can be read on any floor. The on/off button turns it off and keeps your other choices; the slider is how solid it is (0% see-through, 100% solid); the swatch sets its colour. | on, 45%, black |
 | **background** | The same setting as dim on the toolbar: 0% is fully see-through (the radar is still clickable), 100% solid. | 94% |
 | **auto-hide** | Turns clean mode on or off. In clean mode the title bar is removed and the toolbar fades out; hover the top-left corner of the radar to bring the controls back. See Clean mode below. | off |
 | **click-through** | When ON, your mouse clicks go through the radar to the game, except on the dots and the toolbar, which still work.<br>*If you get stuck, `ogre radar click off` gives the mouse back and `ogre radar settings` opens this drawer.* | off |
@@ -175,7 +176,7 @@ With auto-hide on, the radar becomes a clean overlay: the title bar is gone (so 
 ## What the window shows
 
 - Your character: the white dot with the cyan ring in the middle. The cyan wedge is the way you face.
-- Dot colours (colour by type, the default - the same colours the old ISXEQ2 radar used): npc olive yellow, named gold and bigger with a glow, nokill (guards, merchants) white, special pink, players light green, pets purple, your pet blue, mercenaries bright blue, corpses grey, craft (crafting stations) brown, resources (harvest nodes) dark green, chests violet, doors brick red, anything else bright yellow. Every colour can be changed in the settings. Colours you picked yourself are kept; ones still on the old defaults change to these once.
+- Dot colours (colour by type, the default - the same colours the old ISXEQ2 radar used): npc olive yellow, named gold and bigger with a glow, nokill (guards, merchants) white, special pink, players light green, pets purple, your pet blue, mercenaries bright blue, corpses grey, craft (crafting stations) brown, resources (harvest nodes) dark green, chests violet, doors brick red, anything else bright yellow. Every colour can be changed in the settings. Colours you picked yourself are kept; ones still on the old defaults change to these once. A name next to a dark dot (special, pets, mercenaries, chests, resources) is drawn in a lighter shade of its colour so it can be read on a dark floor; the dot keeps the colour.
 - Dot shapes: players and mercenaries are rounded squares; everything else is round. Named mobs are 3 pixels bigger with an orange glow.
 - Faded dots: corpses and anything at 0% health.
 - Your target: its dot turns white with a white halo and its name goes white and bold.
