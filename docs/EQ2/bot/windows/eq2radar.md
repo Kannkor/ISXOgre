@@ -175,7 +175,7 @@ With auto-hide on, the radar becomes a clean overlay: the title bar is gone (so 
 ## What the window shows
 
 - Your character: the white dot with the cyan ring in the middle. The cyan wedge is the way you face.
-- Dot colours (colour by type, the default): npc orange, named orange and bigger with a glow, nokill (guards, merchants) grey, special yellow, players blue, pets light green, your pet bright green, mercenaries teal, corpses dark grey, craft (crafting stations) purple, resources (harvest nodes) teal-green, chests amber, doors brown, anything else grey. Every colour can be changed in the settings.
+- Dot colours (colour by type, the default - the same colours the old ISXEQ2 radar used): npc olive yellow, named gold and bigger with a glow, nokill (guards, merchants) white, special pink, players light green, pets purple, your pet blue, mercenaries bright blue, corpses grey, craft (crafting stations) brown, resources (harvest nodes) dark green, chests violet, doors brick red, anything else bright yellow. Every colour can be changed in the settings. Colours you picked yourself are kept; ones still on the old defaults change to these once.
 - Dot shapes: players and mercenaries are rounded squares; everything else is round. Named mobs are 3 pixels bigger with an orange glow.
 - Faded dots: corpses and anything at 0% health.
 - Your target: its dot turns white with a white halo and its name goes white and bold.
