@@ -8,6 +8,26 @@ Changes to the bot that can affect a zone file, a fight file or a script you wro
 
 Using an AI assistant to update your files? Point it at [llms-changes.txt](../llms-changes.txt): the same list, written for it.
 
+## A zone file's `chatMatch` is refused - wait for a chat line with `heardLine`
+
+- **Released in:** 2026.12.11.001
+- **Who it affects:** zone files (the Instance Controller's) with a `chatMatch` condition anywhere in a step: a `wait`, a `when`, or a loop's `until`. Fight files are not affected.
+- **How to tell:** `"chatMatch"` in a zone file.
+- **What happens now:** the zone file is refused when it loads, and the message says what to write instead. In a zone file `chatMatch` was never true: it reads the chat a fight file collects, and nothing collects it outside a fight, so a wait on it always ran out. The new `heardLine` condition hears every chat line, in a fight or not. It works only as a wait step's own condition, and it hears lines from the moment the wait begins.
+- **To keep the old behaviour:** nothing to write.
+
+**Before:**
+
+```json
+{ "wait": { "chatMatch": { "field": "message", "mode": "substring", "needle": "avenge my father" } }, "limitMs": 600000, "onTimeout": "fail" }   (never true in a zone file)
+```
+
+**After:**
+
+```json
+{ "wait": { "heardLine": { "text": "avenge my father" } }, "limitMs": 600000, "onTimeout": "fail" }
+```
+
 ## Walking to something and clicking it: who walks back
 
 - **Released in:** 2026.12.06.002

@@ -1,8 +1,8 @@
-# Encounter recording format, version 1
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../index.md).
 </div>
+
+# Encounter recording format, version 1
 
 > This page is made from the recorder's own tables each time the bot is built, so it says exactly what the
 > recorder writes - no more and no less.
@@ -387,6 +387,7 @@ Every trigger word is recorded.
 | `engaged` | `set`, `actor` | `m`, `v`, `target` | the named's Target: 0 is not engaged |
 | `groupDistance` | `pos`, `member` | `x`, `y`, `z`, `name` |  |
 | `hasDet` | `det`, `effect` | `main`, `back`, `stacks`, `slot` | on the toon: det rows. On another actor: effect rows, with the slot the effect sits in |
+| `heardLine` | `chat`, `text`, `announcement` | `msg` | the line's text, as recorded - any speaker, any channel |
 | `inCombat` | `set` | `m`, `v` | the recording toon's InCombat |
 | `inMyGroup` | `member` | `name`, `group` |  |
 | `mobHealthPct` | `set`, `actor` | `m`, `v`, `health` | the mob's Health as it changes |

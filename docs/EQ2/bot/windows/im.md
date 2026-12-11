@@ -19,6 +19,7 @@
 > **Good to know**
 >
 > - The bag boxes on the Destroy list and TSE tabs decide which bags those runs touch.
+> - Gear from Descent to Val'Zyroth on has new tiers (Novel, Artisan, Neat, ...). They have their own boxes on the TSE tab, all off until you tick them.
 > - Restock on the Run tab always uses the profile named Default.
 > - Quiver refills with the ammo already in your quiver first, then the name on the Quiver tab.
 
@@ -122,6 +123,7 @@ Everything here is saved, and a plain `ogre im tse` (or Run tse) uses it. Option
 | **Salvage + Transmute** | TSE salvages or transmutes each item, whichever applies. Ticking it unticks the other two. | off |
 | **Extract (overlay)** | Also extracts, on top of whichever of the three above is ticked. | off |
 | **No tier, Handcrafted, Treasured, Legendary, Fabled, Mastercrafted, Mythical, Celestial, Masters, Spell scrolls, Unknown tier** | Which item tiers TSE may use. An item of an unticked tier is left alone. Each box saves as you click.<br>*Treasured also covers Uncommon; Mastercrafted also covers Mastercrafted Legendary and Mastercrafted Fabled. Unknown tier is for a tier the bot has never seen (a new expansion).* | Treasured, Legendary and Fabled on; the rest off |
+| **Descent to Val'Zyroth tiers: Tishan's, Novel, Artisan, Neat, Nifty, Noteworthy, Splendid, Virtuoso, Wondrous, Phenomenal, Magnificent, Exquisite, Rhapsodic, Incomparable, Supernal, Empyrean** | Which of the new gear tiers TSE may use. Gear from Descent to Val'Zyroth on has one of these instead of Treasured, Legendary or Fabled. They are listed lowest first. Each box saves as you click.<br>*Each tier is its own box: ticking one never lets in another, and none of the boxes above lets these in. The same names work on the command line, e.g. `ogre im tse -novel -artisan -neat`. A tier that is not in this list yet counts as an Unknown tier.* | all off |
 | **from** | Lowest item level TSE will use. Saved when you leave the box or press Enter.<br>*If 'from' is above 'to', nothing qualifies and a warning shows beside the boxes.* | 1 |
 | **to** | Highest item level TSE will use. Saved when you leave the box or press Enter. | 200 |
 | **Only at or below** | When ticked, TSE only uses an item whose resolve is at or below the number beside it. When unticked, resolve is not checked at all. | off |

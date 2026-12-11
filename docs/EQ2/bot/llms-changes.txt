@@ -5,6 +5,20 @@ FIND says what to look for in a file. NOW says what the bot does now. KEEP OLD s
 (empty when nothing need be written). MECHANICAL: yes = the edit can be made without asking the author; no = ask the author.
 
 ---
+ID: 2026-12-11-zone-file-chatmatch-refused
+RELEASE: 2026.12.11.001
+TITLE: A zone file's `chatMatch` is refused - wait for a chat line with `heardLine`
+AFFECTS: zone files (the Instance Controller's) with a `chatMatch` condition anywhere in a step: a `wait`, a `when`, or a loop's `until`. Fight files are not affected.
+FIND: `"chatMatch"` in a zone file.
+NOW: the zone file is refused when it loads, and the message says what to write instead. In a zone file `chatMatch` was never true: it reads the chat a fight file collects, and nothing collects it outside a fight, so a wait on it always ran out. The new `heardLine` condition hears every chat line, in a fight or not. It works only as a wait step's own condition, and it hears lines from the moment the wait begins.
+KEEP OLD: 
+MECHANICAL: no
+BEFORE:
+{ "wait": { "chatMatch": { "field": "message", "mode": "substring", "needle": "avenge my father" } }, "limitMs": 600000, "onTimeout": "fail" }   (never true in a zone file)
+AFTER:
+{ "wait": { "heardLine": { "text": "avenge my father" } }, "limitMs": 600000, "onTimeout": "fail" }
+
+---
 ID: 2026-12-06-walk-click-walk-back
 RELEASE: 2026.12.06.002
 TITLE: Walking to something and clicking it: who walks back

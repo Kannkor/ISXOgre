@@ -435,6 +435,22 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.11.001 {#r2026-12-11-001}
+
+*Friday, December 11, 2026 at 5:08 AM EST*
+
+- **New** · Windows: **Inventory Manager TSE can transmute Descent to Val'Zyroth gear (Novel, Artisan, Neat, ...).** Gear from Descent to Val'Zyroth on is labelled Novel, Artisan, Neat and so on up to Empyrean, instead of Treasured, Legendary or Fabled, so TSE always left it alone. The TSE tab now has a box for each new label, all off until you tick it, and the old boxes are unchanged. On the command line, use the label's name, for example `ogre im tse -novel -artisan -neat`.
+- **New** · Instance Controller: **"Instance Controller: start at any step with the new step # box".** Beside **named #** there is now a **step #** box: type a step number and press Run, and the zone you are standing in starts at that step of its zone file. It is the number the log and the queue row show, such as "stopped at step 23 (walk6)", and 1 starts from the top.
+- **New** · Instance Controller: **"Zone files: a wait can wait for a chat line".** A zone file's `wait` step can now hold until a chat line containing some text arrives, with `"wait": { "heardLine": { "text": "..." } }`, in a fight or not. It hears lines from the moment the wait begins, and any speaker counts, an NPC's "says" line too. The Duchy of the Dead: Apokryphir Vaults now uses it to wait for Talvus Thex's "I will avenge my father on this day!" before it touches the clays.
+- **Changed** · Instance Controller: **"Instance Controller: Run picks up where you stand when no named is up".** Pressing Run inside a zone where no named is standing now starts at the first step that begins where you are (within 30 m, on your level), instead of going back to the top. This is for zones that run in order. A named that is standing still decides first, as before, and named # 1 or step # 1 still starts from the top.
+- **Changed** · Instance Controller: **"Zone files: chatMatch is refused - use heardLine".** A zone file with a `chatMatch` condition is now refused when it loads, because in a zone file it was never true: it only reads the chat a fight file collects. Write `"wait": { "heardLine": { "text": "..." } }` instead, which the load message also says. Fight files keep `chatMatch`.
+- **Fixed** · Bot: **Accept Zone-In Confirmation also accepts the prompt after you click a zone door.** With **Accept Zone-In Confirmation** ticked, OgreBot now also presses Enter on "You are attempting to enter ...  Do you wish to enter?", the prompt you get after clicking a zone door yourself. Before, you had to press Enter on it by hand.
+- **Fixed** · Bot: **Assist no longer targets the corpse of the player you assist.** When the player on your Assist tab died, the bot kept targeting their corpse, even after you cleared your target. A dead player now counts as not there: the bot moves to the next player on the list, or leaves your target alone.
+- **Fixed** · Bot: **Loot Distribution no longer gives a player a second copy of an item already in their bags.** A player who had won an item and kept it in their bags could still bid on, and win, every later copy of it. For many items the bot skipped its bag check, so the same player won the same wrist piece over and over. Every item is now checked against the player's bags as well as what they wear.
+- **Fixed** · Instance Controller: **"Instance Controller: a trash clear keeps fighting a target that never attacks back".** A trash clear that has to kill something that never attacks you, such as the curse coils in The Duchy of the Dead: Apokryphir Vaults, dropped its target a second or two into each fight, so the coil healed back to full and the zone failed with it still standing. The clear now keeps fighting what it pulled for as long as its health keeps going down. If it takes no damage for 15 seconds, the clear gives up on it as before.
+- **Fixed** · Instance Controller: **"Instance Controller: a walk carries on after a Let's Go".** If you paused the Instance Controller, used Let's Go on the group and then resumed, the group stood still because Let's Go had turned the camp spot off. The walk now turns the camp spot back on for the group and carries on. While the Instance Controller is running, a walk does the same at once, so pause it first if you want the group to stay put.
+- **Fixed** · Instance Controller: **"Instance Controller: no more walking to a shiny it cannot walk back from".** A shiny below a ledge could be reached by dropping off it, and then the group was stuck at the bottom with no way back up. The Instance Controller now checks that it can walk back from a shiny before going to it, and leaves the shiny if it cannot.
+
 ## 2026.12.10.005 {#r2026-12-10-005}
 
 *Thursday, December 10, 2026 at 5:48 PM EST*
@@ -2567,7 +2583,7 @@ Settings covers the bot's everyday conveniences outside combat. 'Pop up windows'
 | **Accept Invites** | Accepts group and raid invites from characters on your EQ2Chars list. With the Other tab's option for anyone in range also on, it accepts invites from any nearby player. | off |
 | **Accept No Choice Rewards** | When a reward window appears that offers only one reward and nothing to choose, the bot accepts it. New quest offers and reward windows with choices are left alone. | off |
 | **Accept Res** | When someone offers you a resurrect, the bot waits the time set in 'Wait __ 10ths/second to accept RES' on the Setup tab, then accepts, but only if you are still dead and the window is still open. | off |
-| **Accept Zone-In Confirmation** | Accepts the 'Do you wish to enter and apply the associated lockout?' prompt when you zone into an instance, and the 'Your group is entering ...  Do you wish to enter?' prompt you get when your group zones in. The prompt after your own click on a zone door is left to you (travel answers it for its own clicks). | off |
+| **Accept Zone-In Confirmation** | Accepts the 'Do you wish to enter and apply the associated lockout?' prompt when you zone into an instance, the 'Your group is entering ...  Do you wish to enter?' prompt you get when your group zones in, and the 'You are attempting to enter ...  Do you wish to enter?' prompt after you click a zone door. | off |
 | **Accept Raid Ready Checks** | Accepts raid ready checks automatically. | off |
 | **Accept Dungeon is Ready** | Accepts dungeon finder 'Dungeon: ... is ready' pop-ups and Battle for Felwithe match prompts. It also accepts group-option votes started by characters on your EQ2Chars list. | off |
 | **Do not auto accept quests** | By default the bot accepts every quest offered to you. Tick this to stop that. The accept-quest command also respects it.<br>*The Get Quest tool ticks this for itself while it runs and puts it back afterwards.* | off (so quests ARE auto-accepted) |
@@ -5867,6 +5883,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **Remove** and **Clear** sit beside the Queue heading. Remove takes out the highlighted row (click a row first; right-clicking the highlighted row does the same), Clear empties the queue. Each is greyed out until there is something for it to do.
 > - **Stop after this zone** (shown while a list runs): the zone you are in finishes, then the list stops and the end-of-list actions run (call to the guild hall or home, camp). Run clears it.
 > - **Run** starts the list. **Pause** holds the Instance Controller only (OgreBot keeps running). **End** stops the run. While the end-of-list actions run (guild hall, home, camp), End cancels them: nothing more starts, and the client is not closed.
+> - **Where a run starts**, in the zone you are standing in: **named #** starts at that named's walk, **step #** at that step of the zone file (the number the log and the row show, such as "stopped at step 23 (walk6)"), and **Resume** where the last run stopped. 1 in either box starts from the top. With none of them, IC works it out: the walk to the first named still standing; with no named standing, the first step that begins where you stand (within 30 m, on your level), in a zone that runs in order; otherwise the top. Zoning in always starts from the top.
 > - **Options** decide what happens in and after each zone: loop the list, reset zones first, call home at the end, and more.
 > - **Summon merc if solo** (on by default): once you are inside the zone with nobody else in your group, it summons your mercenary (`merc resume`). On a zone-in that happens as you land, so the mercenary gets the rebuff time too.
 > - **Every option is also a command**: `ogre ic -skipshinies` turns one on, `ogre ic -skipshinies=off` turns it off, and one command can carry several. `ogre ic options` lists them all.
@@ -8667,6 +8684,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > **Good to know**
 >
 > - The bag boxes on the Destroy list and TSE tabs decide which bags those runs touch.
+> - Gear from Descent to Val'Zyroth on has new tiers (Novel, Artisan, Neat, ...). They have their own boxes on the TSE tab, all off until you tick them.
 > - Restock on the Run tab always uses the profile named Default.
 > - Quiver refills with the ammo already in your quiver first, then the name on the Quiver tab.
 
@@ -8755,6 +8773,7 @@ Everything here is saved, and a plain `ogre im tse` (or Run tse) uses it. Option
 | **Salvage + Transmute** | TSE salvages or transmutes each item, whichever applies. Ticking it unticks the other two. | off |
 | **Extract (overlay)** | Also extracts, on top of whichever of the three above is ticked. | off |
 | **No tier, Handcrafted, Treasured, Legendary, Fabled, Mastercrafted, Mythical, Celestial, Masters, Spell scrolls, Unknown tier** | Which item tiers TSE may use. An item of an unticked tier is left alone. Each box saves as you click.<br>*Treasured also covers Uncommon; Mastercrafted also covers Mastercrafted Legendary and Mastercrafted Fabled. Unknown tier is for a tier the bot has never seen (a new expansion).* | Treasured, Legendary and Fabled on; the rest off |
+| **Descent to Val'Zyroth tiers: Tishan's, Novel, Artisan, Neat, Nifty, Noteworthy, Splendid, Virtuoso, Wondrous, Phenomenal, Magnificent, Exquisite, Rhapsodic, Incomparable, Supernal, Empyrean** | Which of the new gear tiers TSE may use. Gear from Descent to Val'Zyroth on has one of these instead of Treasured, Legendary or Fabled. They are listed lowest first. Each box saves as you click.<br>*Each tier is its own box: ticking one never lets in another, and none of the boxes above lets these in. The same names work on the command line, e.g. `ogre im tse -novel -artisan -neat`. A tier that is not in this list yet counts as an Unknown tier.* | all off |
 | **from** | Lowest item level TSE will use. Saved when you leave the box or press Enter.<br>*If 'from' is above 'to', nothing qualifies and a warning shows beside the boxes.* | 1 |
 | **to** | Highest item level TSE will use. Saved when you leave the box or press Enter. | 200 |
 | **Only at or below** | When ticked, TSE only uses an item whose resolve is at or below the number beside it. When unticked, resolve is not checked at all. | off |
@@ -11847,6 +11866,26 @@ Changes to the bot that can affect a zone file, a fight file or a script you wro
 
 Using an AI assistant to update your files? Point it at [llms-changes.txt](../llms-changes.txt): the same list, written for it.
 
+## A zone file's `chatMatch` is refused - wait for a chat line with `heardLine`
+
+- **Released in:** 2026.12.11.001
+- **Who it affects:** zone files (the Instance Controller's) with a `chatMatch` condition anywhere in a step: a `wait`, a `when`, or a loop's `until`. Fight files are not affected.
+- **How to tell:** `"chatMatch"` in a zone file.
+- **What happens now:** the zone file is refused when it loads, and the message says what to write instead. In a zone file `chatMatch` was never true: it reads the chat a fight file collects, and nothing collects it outside a fight, so a wait on it always ran out. The new `heardLine` condition hears every chat line, in a fight or not. It works only as a wait step's own condition, and it hears lines from the moment the wait begins.
+- **To keep the old behaviour:** nothing to write.
+
+**Before:**
+
+```json
+{ "wait": { "chatMatch": { "field": "message", "mode": "substring", "needle": "avenge my father" } }, "limitMs": 600000, "onTimeout": "fail" }   (never true in a zone file)
+```
+
+**After:**
+
+```json
+{ "wait": { "heardLine": { "text": "avenge my father" } }, "limitMs": 600000, "onTimeout": "fail" }
+```
+
 ## Walking to something and clicking it: who walks back
 
 - **Released in:** 2026.12.06.002
@@ -12429,6 +12468,10 @@ A `wait` step holds the list. `limitMs` and `onTimeout` are always needed: there
 - `"wait": <condition>` holds until the condition is true, for at most `limitMs`. Then `onTimeout` decides:
   `"proceed"` goes on, `"fail"` ends the list.
 - `"wait": "atCampSpot"` holds until the IC character stands at its camp spot (see the loop below).
+- `"wait": { "heardLine": { "text": "avenge my father" } }` holds until a chat line containing that text arrives (case does
+  not matter, any speaker, an NPC's "says" line too). It hears lines from the moment the wait begins, in a fight or not.
+  It works only as a wait's own condition, so a `when` or a loop's `until` refuses it. `chatMatch` is for fight files: a zone
+  file refuses it.
 
 ### Loops
 
