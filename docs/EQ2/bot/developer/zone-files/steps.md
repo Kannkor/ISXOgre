@@ -143,7 +143,9 @@ While the click is out nothing moves a character: IC turns off every camp spot a
 
 If a member later ends up back on the near side with no way to walk to the group (a knockback off a ledge, say), IC brings it back, and the group waits for it. If that member carries Call of the Tinkerer and it is ready, it uses it on the leader. Otherwise IC sends it back to where the group clicked the teleporter and through it again: through every teleporter the group has used since, in order, if it is behind more than one. It tries each teleporter twice, then goes on as before. A portal you walk onto (`walkOnto`) is not one it does this for, and nobody is walked back past one. Before it clicks a teleporter, IC waits up to 20 seconds while a member is 30 m or more away, so a stranded member can be brought back first.
 
-A member who dies and is revived wakes at the zone's revive point, often on the near side of the teleporters. If it has no way to walk back to the group, the res run hands it over the same way: Call of the Tinkerer first, otherwise back through the teleporters. Then the res run goes on.
+A member who dies and is revived wakes at the zone's revive point, often on the near side of the teleporters. If it has no way to walk back to the group, the res run hands it over the same way: back through the teleporters. Then the res run goes on.
+
+Any revived member is first asked whether it carries Call of the Tinkerer and whether it is ready. If it is, it uses it on whoever stands with the group, once nobody in the group is in combat (the item can't be cast in combat). If the item isn't ready, or the fight goes on for more than 10 minutes, or the member isn't with the group 20 seconds after using it, the member walks back as before.
 
 ## hunt
 

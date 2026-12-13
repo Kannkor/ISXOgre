@@ -435,6 +435,19 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.13.001 {#r2026-12-13-001}
+
+*Sunday, December 13, 2026 at 5:39 PM EST*
+
+- **New** · Bot: **Loot distribution hands out tradeskill recipe books.** Loot distribution now gives a tradeskill recipe book to a group member whose tradeskill class matches it and who does not already have it. If two members match, one is picked at random. If nobody matches, the looter keeps the book as before.
+- **New** · Navigation: **Walking opens gates with no name, and learns new doors.** A walk blocked by a closed door or gate now stops, stands still, and opens each closed half; an open half is left alone. Before, only doors named "door" were opened, so the two gates in The Duchy of the Dead: Apokryphir Vaults stopped the walk. A new gate with no name is tried one half at a time, and a half that swings open is remembered for that zone.
+- **Changed** · Instance Controller: **A revived member uses Call of the Tinkerer to get back to the group.** When the instance controller revives a group member, the member now uses Call of the Tinkerer to rejoin the group, if it carries one and the item is ready. The item can't be cast in combat, so it waits up to 10 minutes for the group's fight to end, and otherwise walks back as before. Before this, the item was only tried after the group had gone through a teleporter.
+- **Changed** · Navigation: **Travel uses Fast Travel to reach Val'Zyroth Ness.** Travel to Val'Zyroth Ness now uses the Fast Travel map, which works from anywhere. Before, it took the guild hall's druid ring.
+- **Fixed** · Bot: **Loot distribution hands out armor and weapons again.** Loot distribution now gives class-restricted gear, such as cloth, chain, plate, leather and weapons, to a group member who can use it. Before, every toon turned these items down as "not my class", so the looter kept them. Cloaks, belts and jewelry were not affected.
+- **Fixed** · Instance Controller: **A revived member runs back without fighting on the way.** When the instance controller revives a member and sends it back to the group, the member now targets itself and runs. Before, it could pick up a mob on the way and fight it while it kept walking, which neither killed the mob nor got it back safely. Its targeting goes back to normal once it is with the group.
+- **Fixed** · Instance Controller: **A walk no longer loops at a spot after a fight.** A walk could get stuck at a spot after a fight, walking to the same spot every two seconds and never going on. It happened when the navigation stopped a little off the spot. The walk now goes on once it has arrived, unless the fight carried the group away from the spot.
+- **Fixed** · Navigation: **Walking keeps out of water that hurts.** Routes now avoid water that does damage, the way they avoid lava. Before, the damaging water in the Khor Boldir mines and in The Unknown was treated as ordinary water, and walks went through it.
+
 ## 2026.12.11.001 {#r2026-12-11-001}
 
 *Friday, December 11, 2026 at 5:08 AM EST*
@@ -12450,6 +12463,7 @@ actions are listed in [The steps, one by one](steps.md).
 | `onFail` | `"fail"` or `"proceed"`. With `fail`, a step that fails ends its list. With `proceed`, the list goes on. A step in a list starts as `fail`; a step inside a loop starts as `proceed`. |
 | `when` | A condition. The step runs only when it is true; when it is false the step is skipped, and that is not a failure. The conditions are the ones fight files use (an example is in [Loops](#loops)). |
 | `throttleMs` | Skips the step if it ran less than this many milliseconds ago. Handy inside loops. |
+| `passage` | The name of a contraption on the route, like `"lift1"`: a lift, a cart, a lever or a gate. Put it on every step that works the contraption, one after another, and only on the zone's own `steps` list (not inside a loop, not in `enter`, `exit` or the wipe lists, never in a fight file). A run ignores it; it marks the steps a revived member has to go through to get back to the group. |
 
 **Name your steps the way the shipped files do.** Call each named `named1`, `named2`, ..., and the steps that belong
 to it `named1.walk`, `named1.chest`, `named1.said`. IC relies on this. **Skip the boss** leaves out the boss and
@@ -12806,7 +12820,9 @@ While the click is out nothing moves a character: IC turns off every camp spot a
 
 If a member later ends up back on the near side with no way to walk to the group (a knockback off a ledge, say), IC brings it back, and the group waits for it. If that member carries Call of the Tinkerer and it is ready, it uses it on the leader. Otherwise IC sends it back to where the group clicked the teleporter and through it again: through every teleporter the group has used since, in order, if it is behind more than one. It tries each teleporter twice, then goes on as before. A portal you walk onto (`walkOnto`) is not one it does this for, and nobody is walked back past one. Before it clicks a teleporter, IC waits up to 20 seconds while a member is 30 m or more away, so a stranded member can be brought back first.
 
-A member who dies and is revived wakes at the zone's revive point, often on the near side of the teleporters. If it has no way to walk back to the group, the res run hands it over the same way: Call of the Tinkerer first, otherwise back through the teleporters. Then the res run goes on.
+A member who dies and is revived wakes at the zone's revive point, often on the near side of the teleporters. If it has no way to walk back to the group, the res run hands it over the same way: back through the teleporters. Then the res run goes on.
+
+Any revived member is first asked whether it carries Call of the Tinkerer and whether it is ready. If it is, it uses it on whoever stands with the group, once nobody in the group is in combat (the item can't be cast in combat). If the item isn't ready, or the fight goes on for more than 10 minutes, or the member isn't with the group 20 seconds after using it, the member walks back as before.
 
 ## hunt
 

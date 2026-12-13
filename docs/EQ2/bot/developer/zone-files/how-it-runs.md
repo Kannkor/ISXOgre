@@ -71,6 +71,7 @@ actions are listed in [The steps, one by one](steps.md).
 | `onFail` | `"fail"` or `"proceed"`. With `fail`, a step that fails ends its list. With `proceed`, the list goes on. A step in a list starts as `fail`; a step inside a loop starts as `proceed`. |
 | `when` | A condition. The step runs only when it is true; when it is false the step is skipped, and that is not a failure. The conditions are the ones fight files use (an example is in [Loops](#loops)). |
 | `throttleMs` | Skips the step if it ran less than this many milliseconds ago. Handy inside loops. |
+| `passage` | The name of a contraption on the route, like `"lift1"`: a lift, a cart, a lever or a gate. Put it on every step that works the contraption, one after another, and only on the zone's own `steps` list (not inside a loop, not in `enter`, `exit` or the wipe lists, never in a fight file). A run ignores it; it marks the steps a revived member has to go through to get back to the group. |
 
 **Name your steps the way the shipped files do.** Call each named `named1`, `named2`, ..., and the steps that belong
 to it `named1.walk`, `named1.chest`, `named1.said`. IC relies on this. **Skip the boss** leaves out the boss and

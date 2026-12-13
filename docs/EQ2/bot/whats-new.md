@@ -10,6 +10,19 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.13.001 {#r2026-12-13-001}
+
+*Sunday, December 13, 2026 at 5:39 PM EST*
+
+- **New** · Bot: **Loot distribution hands out tradeskill recipe books.** Loot distribution now gives a tradeskill recipe book to a group member whose tradeskill class matches it and who does not already have it. If two members match, one is picked at random. If nobody matches, the looter keeps the book as before.
+- **New** · Navigation: **Walking opens gates with no name, and learns new doors.** A walk blocked by a closed door or gate now stops, stands still, and opens each closed half; an open half is left alone. Before, only doors named "door" were opened, so the two gates in The Duchy of the Dead: Apokryphir Vaults stopped the walk. A new gate with no name is tried one half at a time, and a half that swings open is remembered for that zone.
+- **Changed** · Instance Controller: **A revived member uses Call of the Tinkerer to get back to the group.** When the instance controller revives a group member, the member now uses Call of the Tinkerer to rejoin the group, if it carries one and the item is ready. The item can't be cast in combat, so it waits up to 10 minutes for the group's fight to end, and otherwise walks back as before. Before this, the item was only tried after the group had gone through a teleporter.
+- **Changed** · Navigation: **Travel uses Fast Travel to reach Val'Zyroth Ness.** Travel to Val'Zyroth Ness now uses the Fast Travel map, which works from anywhere. Before, it took the guild hall's druid ring.
+- **Fixed** · Bot: **Loot distribution hands out armor and weapons again.** Loot distribution now gives class-restricted gear, such as cloth, chain, plate, leather and weapons, to a group member who can use it. Before, every toon turned these items down as "not my class", so the looter kept them. Cloaks, belts and jewelry were not affected.
+- **Fixed** · Instance Controller: **A revived member runs back without fighting on the way.** When the instance controller revives a member and sends it back to the group, the member now targets itself and runs. Before, it could pick up a mob on the way and fight it while it kept walking, which neither killed the mob nor got it back safely. Its targeting goes back to normal once it is with the group.
+- **Fixed** · Instance Controller: **A walk no longer loops at a spot after a fight.** A walk could get stuck at a spot after a fight, walking to the same spot every two seconds and never going on. It happened when the navigation stopped a little off the spot. The walk now goes on once it has arrived, unless the fight carried the group away from the spot.
+- **Fixed** · Navigation: **Walking keeps out of water that hurts.** Routes now avoid water that does damage, the way they avoid lava. Before, the damaging water in the Khor Boldir mines and in The Unknown was treated as ordinary water, and walks went through it.
+
 ## 2026.12.11.001 {#r2026-12-11-001}
 
 *Friday, December 11, 2026 at 5:08 AM EST*
