@@ -189,7 +189,7 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
 | Value | What it holds |
 |---|---|
 | `{{ic.zone.name}}`, `{{ic.zone.variant}}`, `{{ic.zone.fullName}}` | The zone, its difficulty (`[Heroic]`), and both together. |
-| `{{ic.zone.tier}}` | Which root the file came from: `default`, `test` or `custom`. |
+| `{{ic.zone.tier}}` | Which root the file came from: `default` or `custom`. |
 | `{{ic.zone.file}}` | The file's path inside its root. |
 | `{{ic.zone.entrance}}` | The file's `entrance`. |
 | `{{ic.zone.options.<name>}}` | The file's own `options`. |

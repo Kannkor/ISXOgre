@@ -738,7 +738,7 @@ Open the instance controller - run zones from a queue (doc 28)
 |---|---|---|---|
 | `status` | word | bare opens the window | Print the run's state as text. |
 | `list` | word |  | `list [<filter>]`: every loaded zone file, or those whose zone or path holds the filter. |
-| `run` | word |  | `run <tier> <relative/path.json>`: run that one zone file (not the list); tier is default, test or custom. |
+| `run` | word |  | `run <tier> <relative/path.json>`: run that one zone file (not the list); tier is default (the files that ship) or custom (your own). |
 | `check` | word |  | `check [<zone>]`: which files claim the zone (no zone = the one you are in) and whether it is available. |
 | `pause` | word |  | Pause the run. |
 | `end` | word |  | Close the instance controller out (the same as `ogre end ic` and the window's X). |

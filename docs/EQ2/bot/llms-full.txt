@@ -1232,7 +1232,7 @@ Dates and times are US Eastern time (EST in winter, EDT in summer).
 - **New** · Bot: **Pass LORE items you already have to your group.** A new Leader Only box on the Loot tab, Pass LORE items I already have to the group, hands a LORE item you already have to a group member who does not have one. The bot asks the group once per chest, and only members whose bot answers can be given one. It does nothing in a raid, and the instance controller default setup ticks it.
 - **New** · Windows: **MCP buttons can ask before they send.** Tick Ask when pressed in Build command, and pressing the button opens a small window with a field for each of its values, the cursor already in the first: Tab or Enter moves on, Enter on the last sends, Esc cancels, and blank keeps what the button says. Ready-made in Build command adds the old input buttons back - Assist, Ogre Follow, OgreFollow Off, CampSpot, Door, Use Item, Travel and more - and a new MCP has an Inputs page of them. A key assigned to an asking button opens the window too.
 - **Changed** · Bot: **Close loot window when done is its own box.** Loot everything no longer closes the loot window, so anything the bot cannot take waits for you. The new Close loot window when done box closes a Leader Only window once the bot has finished with it. The instance controller default setup ticks it, so a run loots each chest and moves on.
-- **Changed** · Instance Controller: **Queue a zone by name from one root.** ogre ic queue add custom followed by a zone name now looks for that zone in custom only, the same for test and default, so ogre ic queue add custom ${Zone.Name} works in a script. Before, anything after the root word was read as a file path and refused as no such zone file. A path ending in .json still queues that file.
+- **Changed** · Instance Controller: **Queue a zone by name from one root.** ogre ic queue add custom followed by a zone name now looks for that zone in custom only, the same for default, so ogre ic queue add custom ${Zone.Name} works in a script. Before, anything after the root word was read as a file path and refused as no such zone file. A path ending in .json still queues that file.
 - **Fixed** · Bot: **"Trakanon's Lair now follows the Raid Options box".** Trakanon's Lair is a raid, but its name has no [Raid] in it, so its fight was switched on by Enable Heroic Setups. It now follows Raid Options, like every other raid.
 - **Fixed** · Bot: **"Trakanon's Lair: the hourglass goes to the right spot".** On Trakanon in Trakanon's Lair, players with the hourglass now go out to the proper spot and come back to their own spot when it falls off. Fighters and everyone else now have separate spots. Before, the fight used older positions, so the hourglass sent people to the raid's spot and fighters shared a spot with the raid.
 - **Fixed** · Bot: **Cast Stack target lists keep up with your group.** A group member who was still zoning in, or in another zone, was left out of the Cast Stack target list, and stayed out until the group changed again. Every member is listed by name now, wherever they are.
@@ -12174,7 +12174,6 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/deve
 | Root | Folder | What it is |
 |---|---|---|
 | default | `Scripts\Ogre\EQ2\IC\default\` | The zone files that ship with Ogre. An update can replace them, so do not keep your changes here. |
-| test | `Scripts\Ogre\EQ2\IC\test\` | Zone files that are still being tested. |
 | custom | `Scripts\OgreSave\EQ2\IC\custom\` | Yours. Ogre's updates never touch this folder. |
 
 - Every file ending in `.json`, in any folder under a root, is read.
@@ -12220,7 +12219,7 @@ ISXOgreEQ2.IC:Queue[add,custom,"kannkor/_01_My_Zone.json"]
 ogre ic queue add custom kannkor/_01_My_Zone.json
 ```
 
-The three roots are fixed: there is no setting that points IC at another folder. Put your files under `custom`.
+The roots are fixed: there is no setting that points IC at another folder. Put your files under `custom`.
 
 ## File names
 
@@ -12248,7 +12247,7 @@ queues the zone you are standing in. The console says which file it picked, then
 - A difficulty that no file of that zone covers is refused the same way, and the line lists the ones that are covered.
 - Case does not matter: `[heroic]` is `[Heroic]`.
 - The cleaned name works too, difficulty included: `ogre ic queue add Oogothl_Sprawl_VerBohten_Atoll_Heroic`.
-- When more than one root has a file of that name, `custom` is used first, then `test`, then `default`.
+- When both roots have a file of that name, `custom` is used first, then `default`.
 - `ogre ic queue add <root> <zone name>` looks in that root only: `ogre ic queue add custom ${Zone.Name}` queues your own
   file for the zone you are standing in, even if Ogre ships one too.
 - `ogre ic queue add <root> <path>` still queues any file by its root and its path (a path ends in `.json`). `ogre ic list`
@@ -12593,7 +12592,7 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
 | Value | What it holds |
 |---|---|
 | `{{ic.zone.name}}`, `{{ic.zone.variant}}`, `{{ic.zone.fullName}}` | The zone, its difficulty (`[Heroic]`), and both together. |
-| `{{ic.zone.tier}}` | Which root the file came from: `default`, `test` or `custom`. |
+| `{{ic.zone.tier}}` | Which root the file came from: `default` or `custom`. |
 | `{{ic.zone.file}}` | The file's path inside its root. |
 | `{{ic.zone.entrance}}` | The file's `entrance`. |
 | `{{ic.zone.options.<name>}}` | The file's own `options`. |
@@ -38428,7 +38427,7 @@ Open the instance controller - run zones from a queue (doc 28)
 |---|---|---|---|
 | `status` | word | bare opens the window | Print the run's state as text. |
 | `list` | word |  | `list [<filter>]`: every loaded zone file, or those whose zone or path holds the filter. |
-| `run` | word |  | `run <tier> <relative/path.json>`: run that one zone file (not the list); tier is default, test or custom. |
+| `run` | word |  | `run <tier> <relative/path.json>`: run that one zone file (not the list); tier is default (the files that ship) or custom (your own). |
 | `check` | word |  | `check [<zone>]`: which files claim the zone (no zone = the one you are in) and whether it is available. |
 | `pause` | word |  | Pause the run. |
 | `end` | word |  | Close the instance controller out (the same as `ogre end ic` and the window's X). |

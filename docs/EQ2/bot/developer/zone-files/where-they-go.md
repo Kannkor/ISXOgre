@@ -7,7 +7,6 @@
 | Root | Folder | What it is |
 |---|---|---|
 | default | `Scripts\Ogre\EQ2\IC\default\` | The zone files that ship with Ogre. An update can replace them, so do not keep your changes here. |
-| test | `Scripts\Ogre\EQ2\IC\test\` | Zone files that are still being tested. |
 | custom | `Scripts\OgreSave\EQ2\IC\custom\` | Yours. Ogre's updates never touch this folder. |
 
 - Every file ending in `.json`, in any folder under a root, is read.
@@ -53,7 +52,7 @@ ISXOgreEQ2.IC:Queue[add,custom,"kannkor/_01_My_Zone.json"]
 ogre ic queue add custom kannkor/_01_My_Zone.json
 ```
 
-The three roots are fixed: there is no setting that points IC at another folder. Put your files under `custom`.
+The roots are fixed: there is no setting that points IC at another folder. Put your files under `custom`.
 
 ## File names
 
@@ -81,7 +80,7 @@ queues the zone you are standing in. The console says which file it picked, then
 - A difficulty that no file of that zone covers is refused the same way, and the line lists the ones that are covered.
 - Case does not matter: `[heroic]` is `[Heroic]`.
 - The cleaned name works too, difficulty included: `ogre ic queue add Oogothl_Sprawl_VerBohten_Atoll_Heroic`.
-- When more than one root has a file of that name, `custom` is used first, then `test`, then `default`.
+- When both roots have a file of that name, `custom` is used first, then `default`.
 - `ogre ic queue add <root> <zone name>` looks in that root only: `ogre ic queue add custom ${Zone.Name}` queues your own
   file for the zone you are standing in, even if Ogre ships one too.
 - `ogre ic queue add <root> <path>` still queues any file by its root and its path (a path ends in `.json`). `ogre ic list`
