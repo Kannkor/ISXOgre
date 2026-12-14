@@ -7,6 +7,8 @@
 Made a zone file or a fight file better? You can propose your change to the files that ship with Ogre, and it then
 reaches everyone with a release. You need a GitHub account and a web browser. You do not need git.
 
+**New to GitHub?** [Report a problem or send a fix, step by step](share-step-by-step.md) walks through it with pictures.
+
 The shipped files are in a public repo: [Kannkor/ISXOgreEQ2-Content](https://github.com/Kannkor/ISXOgreEQ2-Content).
 It holds the files under `Scripts\Ogre\EQ2\IC\default\` and `Scripts\Ogre\EQ2\Encounters\default\`, and it matches
 the last Ogre release.
