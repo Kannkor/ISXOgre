@@ -10,6 +10,12 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.13.003 {#r2026-12-13-003}
+
+*Sunday, December 13, 2026 at 7:20 PM EST*
+
+- **Fixed** · Navigation: **Water that hurts is now avoided, and the IC treats it like lava.** The routes that avoid damaging water, listed in 2026.12.13.001, take effect with this release, in the Khor Boldir mines and The Unknown. The IC now never stops the group in that water, and never sends anyone into it for a body or for loot.
+
 ## 2026.12.13.002 {#r2026-12-13-002}
 
 *Sunday, December 13, 2026 at 5:50 PM EST*
