@@ -1,7 +1,7 @@
 # OgreBot for EverQuest II - API reference: ISXOgreX
 
 Plain text for AI assistants, generated from the same tables as the API reference pages (https://kannkor.github.io/ISXOgre/EQ2/bot/developer/api/).
-This file is ONE PIECE: ISXOgreX - ISXOgreX, ISXOgreX.Auth, ISXOgreX.Console, ISXOgreX.Login, ISXOgreX.Options, ISXOgreX.Patch, ISXOgreX.UI, ISXOgreX.UI.Window, ogretimer.
+This file is ONE PIECE: ISXOgreX - ISXOgreX, ISXOgreX.Auth, ISXOgreX.Console, ISXOgreX.Login, ISXOgreX.Options, ISXOgreX.Patch, ISXOgreX.UI, ISXOgreX.UI.Window, ogretimer, ogrewebrequest.
 How to read an entry, and every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-api.txt
 
 == ISXOgreX ==
@@ -555,4 +555,227 @@ T:Stop
   what: Stops the timer at once, so TimeLeft reads 0 and Running reads FALSE. It takes no arguments and ignores any it is given.
   example: variable ogretimer T
            T:Stop
+
+
+== ogrewebrequest ==
+
+A web request a script declares and owns (`variable ogrewebrequest R`): set it up, :Send it, wait on Done (or OgreEvent_WebRequestDone), then read Ok, Status, Reply[...] or :ReadJson. The variable owns its request - when it goes away the request is cancelled and freed - and bodies and answers never pass through LavishScript text, so their size is no problem. The network, form encoding and parsing a JSON answer run on a worker thread.
+
+${R.Bytes}
+  kind: member of ogrewebrequest
+  what: The size of the answer's body in bytes, counting up while it arrives; for :SaveTo, the bytes written to the file.
+  returns: int64: bytes received
+  example: variable ogrewebrequest R
+           echo ${R.Bytes}
+
+${R.Done}
+  kind: member of ogrewebrequest
+  what: TRUE once the request has finished in any way: answered, failed or cancelled. It always turns TRUE within the :Timeout after :Send, so `wait N ${R.Done}` is a complete wait.
+  returns: bool: TRUE once finished
+  example: variable ogrewebrequest R
+           R:Url["https://example.com/"]
+           R:Send
+           wait 310 ${R.Done}
+
+${R.Error}
+  kind: member of ogrewebrequest
+  what: Why the request failed, in plain words, for example "timed out after 60 s"; it never contains a header value. NULL when there is no error.
+  returns: string: why it failed; NULL when there is no error
+  example: variable ogrewebrequest R
+           if ${R.Error(exists)}
+               echo ${R.Error}
+
+${R.Header[name]}
+  kind: member of ogrewebrequest
+  what: A header of the answer by name (not case-sensitive), for example Retry-After on a 429. NULL when the answer has no such header or there is no answer.
+  arg name (string): the header's name, for example Retry-After
+  returns: string: the header's value; NULL when absent
+  example: variable ogrewebrequest R
+           echo ${R.Header[Retry-After]}
+
+${R.ID}
+  kind: member of ogrewebrequest
+  what: This request's number, unique for the whole InnerSpace session and new on every :Send (0 before the first). OgreEvent_WebRequestDone passes it, so a handler can tell which request finished.
+  returns: int64: the request's number; 0 before the first :Send
+  example: variable ogrewebrequest R
+           R:Url["https://example.com/"]
+           R:Send
+           echo ${R.ID}
+
+${R.Ok}
+  kind: member of ogrewebrequest
+  what: TRUE when the server answered with a status from 200 to 299. A 4xx or 5xx answer is not Ok but State is answered, so a script can tell "the server said no" from "no answer".
+  returns: bool: answered with a 2xx status
+  example: variable ogrewebrequest R
+           R:Url["https://example.com/"]
+           R:Send
+           wait 310 ${R.Done}
+           if ${R.Ok}
+               echo it worked
+
+${R.Reply[keys]}
+  kind: member of ogrewebrequest
+  what: One value out of a JSON answer, with no jsonvalue built: the worker parsed the answer, so this costs microseconds, and keys walk names on objects and places from 1 on arrays. A string comes back as itself, true/false as TRUE/FALSE and an object or array as its JSON up to 16 KB; NULL when the keys lead nowhere or the answer is not JSON.
+  arg keys (strings): the path: a name on an object or a place from 1 on an array, as many as it needs, comma-separated
+  returns: string: the value; NULL when there is none
+  example: variable ogrewebrequest R
+           echo ${R.Reply[lease,job_id]}
+
+${R.ReplyCount[keys]}
+  kind: member of ogrewebrequest
+  what: How many entries the array or object at that place in a JSON answer has, the top level with no keys. 0 when the place is missing or not a list.
+  arg keys (strings): the path, as for Reply; none = the top level
+  returns: int: the number of entries; 0 when none
+  example: variable ogrewebrequest R
+           echo ${R.ReplyCount[items]}
+
+${R.Seconds}
+  kind: member of ogrewebrequest
+  what: How long the request took from :Send to its end, or so far while it runs; 0 before the first :Send.
+  returns: float: seconds
+  example: variable ogrewebrequest R
+           echo ${R.Seconds}
+
+${R.State}
+  kind: member of ogrewebrequest
+  what: Where the request is, in one word: new, waiting (queued behind other script requests), sending, answered (the server replied, any status), failed (no answer) or cancelled.
+  returns: string: new, waiting, sending, answered, failed or cancelled
+  example: variable ogrewebrequest R
+           echo ${R.State}
+
+${R.Status}
+  kind: member of ogrewebrequest
+  what: The HTTP status of the answer (200, 404, 429 and so on), or 0 when there was no answer.
+  returns: int: the HTTP status, or 0 with no answer
+  example: variable ogrewebrequest R
+           echo ${R.Status}
+
+${R.Text}
+  kind: member of ogrewebrequest
+  what: The answer's body as text, only when it is at most 16 KB, because bigger text wedges LavishScript. Above that it is NULL and one line per script points at Reply, :ReadJson or :SaveTo.
+  returns: string: the body; NULL when over 16 KB, after a :SaveTo send, or with no answer
+  example: variable ogrewebrequest R
+           echo ${R.Text}
+
+R:Cancel
+  kind: method of ogrewebrequest
+  what: Stops a waiting or sending request at once: State becomes cancelled, Done TRUE, and OgreEvent_WebRequestDone fires. Nothing for a request that is not running.
+  example: variable ogrewebrequest R
+           R:Cancel
+
+R:File[path,contentType,gzip]
+  kind: method of ogrewebrequest
+  what: Makes the body a file, read by the worker thread when it sends (up to 64 MB; a missing or changing file fails the request). The word gzip sends it compressed.
+  arg path (string): a full path, for example one built from ${LavishScript.HomeDirectory}
+  arg contentType (string, default: application/octet-stream): the Content-Type to send
+  arg gzip (word): gzip to compress it
+  example: variable ogrewebrequest R
+           R:File["${LavishScript.HomeDirectory}/Scripts/report.json","application/json"]
+
+R:Form[jsonvalue]
+  kind: method of ogrewebrequest
+  what: Makes the body that jsonvalue OBJECT as form fields (application/x-www-form-urlencoded), encoded off the game thread; an object or array value is sent as its JSON. It is read by name at this call, like :Json.
+  arg jsonvalue (name): the NAME of a jsonvalue OBJECT
+  example: variable ogrewebrequest R
+           variable jsonvalue F = "{}"
+           F:SetString[reason,"no window"]
+           R:Form[F]
+
+R:Header[name,value]
+  kind: method of ogrewebrequest
+  what: Adds a header to send, whose value is never written to a log. A control character, or a ':' in the name, is refused.
+  arg name (string): the header's name
+  arg value (string): its value
+  example: variable ogrewebrequest R
+           R:Header[Accept,"application/json"]
+
+R:Json[jsonvalue]
+  kind: method of ogrewebrequest
+  what: Makes the body that jsonvalue's JSON, sent as application/json and read by NAME in C++ at this call, so its size never passes through LavishScript text. A later change to the jsonvalue needs :Json again; it replaces any body set before.
+  arg jsonvalue (name): the NAME of a jsonvalue variable visible here
+  example: variable ogrewebrequest R
+           variable jsonvalue Ask = "{}"
+           Ask:SetInteger[lease_seconds,300]
+           R:Json[Ask]
+
+R:MaxBytes[bytes]
+  kind: method of ogrewebrequest
+  what: Sets the largest answer kept in memory, up to 16 MB; a bigger answer fails the request cleanly. For big downloads use :SaveTo.
+  arg bytes (number, default: 1048576): up to 16777216
+  example: variable ogrewebrequest R
+           R:MaxBytes[4194304]
+
+R:Method[word]
+  kind: method of ogrewebrequest
+  what: Sets GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS, in any case; without it a request is GET, or POST once a body is set. HEAD and OPTIONS never carry a body.
+  arg word (string): GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS
+  example: variable ogrewebrequest R
+           R:Method[PUT]
+
+R:Query[name,value]
+  kind: method of ogrewebrequest
+  what: Adds name=value to the url's query, both encoded for you, so spaces, apostrophes, & and = are safe and a script never encodes by hand.
+  arg name (string): the field's name
+  arg value (string): its value
+  example: variable ogrewebrequest R
+           R:Query[server,"Maj'Dul"]
+
+R:ReadJson[jsonvalue]
+  kind: method of ogrewebrequest
+  what: Writes the whole JSON answer into that jsonvalue by name, the one step whose game-thread cost grows with size (about 8 ms per MB); for one value Reply costs nothing. If the answer is not JSON the jsonvalue is left alone and a line says so.
+  arg jsonvalue (name): the NAME of a jsonvalue variable visible here
+  example: variable ogrewebrequest R
+           variable jsonvalue Answer
+           R:ReadJson[Answer]
+
+R:Reset
+  kind: method of ogrewebrequest
+  what: Clears every setting and the last answer, cancelling a running request without an event. The variable is then like a new one.
+  example: variable ogrewebrequest R
+           R:Reset
+
+R:SaveTo[path]
+  kind: method of ogrewebrequest
+  what: Writes the answer straight into a file as it arrives, on the worker thread and never in memory, for binary files and downloads up to 1 GB; it is moved into place only when complete. SaveTo with no path keeps answers in memory again.
+  arg path (string): a full path, for example one built from ${LavishScript.HomeDirectory}
+  example: variable ogrewebrequest R
+           R:SaveTo["${LavishScript.HomeDirectory}/Scripts/download.zip"]
+
+R:Send
+  kind: method of ogrewebrequest
+  what: Sends the request and returns at once, and Done turns TRUE within the :Timeout - a setup problem ends it as failed with Error saying why, so a wait never hangs. A finished request can be sent again with the same setup, so a retry is just :Send.
+  example: variable ogrewebrequest R
+           R:Url["https://example.com/"]
+           R:Send
+
+R:Site[name,env]
+  kind: method of ogrewebrequest
+  what: Uses a saved site: the base url and token come from OgreSavePrivate\<game>\<name>.json and the token goes out as Authorization: Bearer, so the script never holds it. :Url is then a path, and Site with no name stops using one.
+  arg name (string): the saved file's name, for example codex
+  arg env (string, default: the file's active section): the section to use, for example dev
+  example: variable ogrewebrequest R
+           R:Site[codex]
+           R:Url[/api/items/examine/lease]
+
+R:Text[text,contentType]
+  kind: method of ogrewebrequest
+  what: Makes the body a short literal text, up to 16 KB, sent as text/plain unless a content type is given.
+  arg text (string): the body, up to 16 KB
+  arg contentType (string, default: text/plain; charset=utf-8): the Content-Type to send
+  example: variable ogrewebrequest R
+           R:Text["hello"]
+
+R:Timeout[seconds]
+  kind: method of ogrewebrequest
+  what: Sets how long the WHOLE request may take, 1 to 120 seconds from :Send, and time waiting behind other requests counts. Done always turns TRUE by then.
+  arg seconds (number, default: 30): 1 to 120
+  example: variable ogrewebrequest R
+           R:Timeout[60]
+
+R:Url[url]
+  kind: method of ogrewebrequest
+  what: Sets the address: a full http:// or https:// url, or a path starting with '/' when a :Site is used. Refused while the request is sending.
+  arg url (string): the address, or a path with a :Site
+  example: variable ogrewebrequest R
+           R:Url["https://example.com/api/thing"]
 

@@ -8,6 +8,14 @@ The events the bot fires. Attach an atom to one in your script to react to it.
 
 ## ISXOgreX events
 
+### `OgreEvent_WebRequestDone`
+
+Fires once per ogrewebrequest :Send when that request finishes (answered, failed, cancelled or timed out), after Done is TRUE and the answer can be read. It passes three arguments: the request's ID, its State word and its Status, so a handler compares the ID with its own request's.
+
+```text
+Event[OgreEvent_WebRequestDone]:AttachAtom[WebDone]
+```
+
 ### `OgreUI_Closed`
 
 Fires when a window on the Ogre HTML desktop goes away, passing two arguments: the window name, then the reason - "closed" (title-bar X or ISXOgreX.UI:Close) or "reload" (the desktop was reloaded and took the window with it). On a reload every open window fires it, so a script that wants its window back re-opens it from this event.

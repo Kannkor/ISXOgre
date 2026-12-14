@@ -71,15 +71,15 @@ Every Classic name these pages cover so far, by what happened to it:
 
 | What happened | Names |
 |---|---|
-| ⚠️ Arguments changed | 281 |
+| ⚠️ Arguments changed | 283 |
 | ⚠️ Argument order changed | 31 |
-| ✏️ Renamed | 550 |
-| ➡️ Moved | 168 |
+| ✏️ Renamed | 554 |
+| ➡️ Moved | 171 |
 | ➡️ Lives somewhere else | 301 |
 | 📄 In a data file now | 216 |
 | ⛔ Exists, does nothing yet | 8 |
-| ⛔ Not ported yet | 309 |
-| ⛔ Removed | 337 |
+| ⛔ Not ported yet | 296 |
+| ⛔ Removed | 341 |
 | ✅ Works as is | 458 |
 | **Total** | **2659** |
 

@@ -14,12 +14,12 @@ Everything Classic's *ISXOgre API Reference* page described (except the detrimen
 
 | What happened | Names |
 |---|---|
-| ⚠️ Arguments changed | 1 |
-| ✏️ Renamed | 5 |
-| ➡️ Moved | 2 |
+| ⚠️ Arguments changed | 3 |
+| ✏️ Renamed | 9 |
+| ➡️ Moved | 5 |
 | ➡️ Lives somewhere else | 10 |
-| ⛔ Not ported yet | 29 |
-| ⛔ Removed | 30 |
+| ⛔ Not ported yet | 16 |
+| ⛔ Removed | 34 |
 | **Total** | **77** |
 
 ## Worked examples
@@ -57,8 +57,6 @@ return "${OgreBotAPI.Util.MD5["${_Input}"]}"
 
 **Note A** (8 rows below): Nearest tier-0 reads: ${ISXOgreEQ2.Auth.Authorized} (signed in at all), ${ISXOgreEQ2.Auth.AccessLevel} (tier text), ${ISXOgreEQ2.Auth.AccessLevelNum} (number). No code maps those to client/tester/elite/all, so do not translate the flag to a threshold by guess.
 
-**Note B** (4 rows below): Classic callers were the codex capture scripts; the new bot does that upload itself.
-
 | Old call | Today | Write instead | What changed | Notes |
 |---|---|---|---|---|
 | `command:OgreA` | does nothing | — | ⛔ Removed | Old: registered as a command; its handler already returned at once in Classic - "With 64 bit this is retired unless people want it again". Nothing to port. Public doc: NOT in isxogre-api.md. |
@@ -77,9 +75,9 @@ return "${OgreBotAPI.Util.MD5["${_Input}"]}"
 | `ISXOgre.HasOgreCraftAccessClient` | does nothing | — | ⛔ Removed | Note A |
 | `ISXOgre.HasOgreCraftAccessElite` | does nothing | — | ⛔ Removed | Note A |
 | `ISXOgre.HasOgreCraftAccessTester` | does nothing | — | ⛔ Removed | Note A |
-| `ISXOgre.HttpLastSubmitError` | does nothing | — | ⛔ Not ported yet | Note B |
-| `ISXOgre.HttpRequest` | does nothing | — | ⛔ Not ported yet | Note B |
-| `ISXOgre.HttpRequestSubmit` | does nothing | — | ⛔ Not ported yet | Note B |
+| `ISXOgre.HttpLastSubmitError` | does nothing | `ogrewebrequest` | ✏️ Renamed | Read `${R.Error}` on the request itself: a send that could not start ends as failed with Error saying why. |
+| `ISXOgre.HttpRequest` | does nothing | — | ⛔ Removed | Keep the `variable ogrewebrequest R` that sent the request and read its members (`${R.Done}`, `${R.Ok}`, `${R.Status}`); there is no lookup by id.<br>A request belongs to the variable that made it, so no script can read or release another's. |
+| `ISXOgre.HttpRequestSubmit` | does nothing | `ogrewebrequest` | ⚠️ Arguments changed | Declare `variable ogrewebrequest R`, set it up with `R:Url[...]`, `R:Method[...]`, `R:Header[name,value]`, `R:Timeout[seconds]` and a body (`R:Json[jv]` or `R:Form[jv]`), then `R:Send` and `wait N ${R.Done}`. A callback atom becomes `Event[OgreEvent_WebRequestDone]:AttachAtom[...]`.<br>The spec jsonvalue's url / method / content_type / headers / timeout_sec are now one method each; the body jsonvalue is read by name with :Json or :Form, and there is no job id to look up - the variable is the request. |
 | `ISXOgre.IsCommand` | does nothing | — | ⛔ Not ported yet | Old: returns bool pISInterface-&gt;ResolveCommand(argv[0]) - is this a known command/alias. Classic uses it in its stats spew. Public doc: NOT in isxogre-api.md. |
 | `ISXOgre.IsPatching` | does nothing | `ogre patch status` | ➡️ Lives somewhere else | A script reads it as ${ISXOgreX.Patch.InProgress} (core TLO). |
 | `ISXOgre.IsReady` | does nothing | `ISXOgreEQ2.Auth.Authorized` | ✏️ Renamed | Old answered NULL (no object) when not ready; new answers FALSE. `!${...}` and `wait N ${...}` behave the same; a `(exists)` test does not - it is always TRUE now. |
@@ -107,21 +105,21 @@ return "${OgreBotAPI.Util.MD5["${_Input}"]}"
 | `ISXOgre:PatchLive` | does nothing | `ogre patch` | ➡️ Lives somewhere else |  |
 | `ISXOgre:ReportPing` | does nothing | `ogre sessions` | ➡️ Lives somewhere else | No call to make: every session's core now reports to the uplink on its own, every 5 s. See the uplink's table with `ogre sessions`. |
 | `ISXOgre:ResetSkin` | does nothing | — | ⛔ Removed | Old: re-applies the LGUI2 skin (pExtension-&gt;SetLGUI2Skin). The new bot has no LGUI (ISUI) layer; its windows are Ultralight HTML through ${ISXOgreX.UI}. Public doc: NOT in isxogre-api.md. |
-| `ISXOgre:SetFormBodyB64` | does nothing | — | ⛔ Not ported yet | Note B |
+| `ISXOgre:SetFormBodyB64` | does nothing | — | ⛔ Removed | The base64 form existed only to dodge InnerSpace's webrequest body corruption; ogrewebrequest never passes a body through LavishScript text. The eq2codex server takes plain JSON. |
 | `ISXOgre:SetSkinFile` | does nothing | — | ⛔ Removed | Old: loads an LGUI skin file (cISXConfig.SetSkin). The new bot has no LGUI (ISUI) layer; its windows are Ultralight HTML through ${ISXOgreX.UI}. Public doc: NOT in isxogre-api.md. |
 | `ISXOgre:SetSkinName` | does nothing | — | ⛔ Removed | Old: sets cISXConfig.SkinName (what ${ISXOgre.SkinName} answers). The new bot has no LGUI (ISUI) layer; its windows are Ultralight HTML through ${ISXOgreX.UI}. Public doc: NOT in isxogre-api.md. |
 | `ISXOgre:Test` | does nothing | — | ⛔ Removed | Old: - the whole body is commented out; it returns false and does nothing. Public doc: NOT in isxogre-api.md. |
 | `ISXOgre:TestIndex` | does nothing | — | ⛔ Removed | Old: is a developer sample of writing into a caller's index variable, "kept as a working sample". Not a feature; nothing in the new bot. Public doc: NOT in isxogre-api.md. |
 | `ISXOgre:TestJSON` | does nothing | — | ⛔ Removed | Not a feature; nothing in the new bot. Public doc: NOT in isxogre-api.md. |
-| `ogrehttpjob.Body` | does nothing | — | ⛔ Not ported yet | Old: returns the response body for the handle's job id. Public doc: YES - the classic docs' ISXOgre API page (ogrehttpjob Members). |
-| `ogrehttpjob.Complete` | does nothing | — | ⛔ Not ported yet | Old: returns TRUE iff Completed or Failed for the handle's job id. Public doc: YES - the classic docs' ISXOgre API page (ogrehttpjob Members). |
-| `ogrehttpjob.Error` | does nothing | — | ⛔ Not ported yet | Old: returns the libcurl error text for the handle's job id. Public doc: YES - the classic docs' ISXOgre API page (ogrehttpjob Members). |
-| `ogrehttpjob.Exists` | does nothing | — | ⛔ Not ported yet | Old: returns TRUE iff a job record exists for the handle's job id. Public doc: YES - the classic docs' ISXOgre API page (ogrehttpjob Members). |
-| `ogrehttpjob.ID` | does nothing | — | ⛔ Not ported yet | Old: returns the job id for the handle's job id. Public doc: YES - the classic docs' ISXOgre API page (ogrehttpjob Members). |
-| `ogrehttpjob.Ok` | does nothing | — | ⛔ Not ported yet | Old: returns TRUE iff Completed and 2xx for the handle's job id. Public doc: YES - the classic docs' ISXOgre API page (ogrehttpjob Members). |
-| `ogrehttpjob.State` | does nothing | — | ⛔ Not ported yet | Old: returns "Pending"/"Completed"/"Failed"/"None" for the handle's job id. Public doc: YES - the classic docs' ISXOgre API page (ogrehttpjob Members). |
-| `ogrehttpjob.Status` | does nothing | — | ⛔ Not ported yet | Old: returns the HTTP status code for the handle's job id. Public doc: YES - the classic docs' ISXOgre API page (ogrehttpjob Members). |
-| `ogrehttpjob:Release` | does nothing | — | ⛔ Not ported yet | Old: frees the job slot (OgreHttp::Release). Public doc: YES - the classic docs' ISXOgre API page (ogrehttpjob Methods). |
+| `ogrehttpjob.Body` | does nothing | `ogrewebrequest` | ✏️ Renamed | For one value of a JSON answer use `${R.Reply[key,...]}` (no jsonvalue built); for the whole answer `R:ReadJson[jv]`; for short text `${R.Text}` (up to 16 KB); for a file `R:SaveTo[path]` before :Send.<br>Reading a big body through `${...Body}` text wedged LavishScript; none of the new ways passes the body through script text. |
+| `ogrehttpjob.Complete` | does nothing | `ogrewebrequest` | ✏️ Renamed | `${R.Done}` - TRUE once finished in any way, and always within the request's :Timeout, so `wait N ${R.Done}` is a complete wait. |
+| `ogrehttpjob.Error` | does nothing | `ogrewebrequest` | ➡️ Moved | `${R.Error}` - NULL when there is no error. |
+| `ogrehttpjob.Exists` | does nothing | — | ⛔ Removed | Drop the check: a declared `variable ogrewebrequest R` always has its request; `${R.State}` says where it is.<br>Old: returns TRUE iff a job record exists for the handle's job id. New: LSType "ogrewebrequest": a variable the script declares OWNS one request; its rules are the web request rules header, its live half is the web request code, and it runs on the core's one HTTP client. |
+| `ogrehttpjob.ID` | does nothing | `ogrewebrequest` | ✏️ Renamed | `${R.ID}` - unique for the InnerSpace session, new on every :Send; OgreEvent_WebRequestDone passes it. |
+| `ogrehttpjob.Ok` | does nothing | `ogrewebrequest` | ➡️ Moved | `${R.Ok}` - answered with a 2xx status. |
+| `ogrehttpjob.State` | does nothing | `ogrewebrequest` | ⚠️ Arguments changed | `${R.State}` - the words are new, waiting, sending, answered, failed and cancelled (was Pending / Completed / Failed / None). |
+| `ogrehttpjob.Status` | does nothing | `ogrewebrequest` | ➡️ Moved | `${R.Status}` - the HTTP status, 0 with no answer. |
+| `ogrehttpjob:Release` | does nothing | — | ⛔ Removed | Drop the call: the variable frees its request when it goes away (its function returns, the script ends, deletevariable), and cancels it if it is still running.<br>Old: frees the job slot (OgreHttp::Release). New: LSType "ogrewebrequest": a variable the script declares OWNS one request; its rules are the web request rules header, its live half is the web request code, and it runs on the core's one HTTP client. |
 | `OgreOSA.Debug` | does nothing | — | ⛔ Not ported yet | Old: returns the OSA debug-log flag. New OSA: ${ISXOgreEQ2.OSA} registers only Open / Close / Target and has no members. Its settings are read from the OgreBot option store every pulse while the OSA is wanted. Public doc: no. |
 | `OgreOSA.Enabled` | does nothing | `OgreBotAPI.Options.Value` | ➡️ Lives somewhere else | There is no read of the OSA window's own open state; ${OgreBotAPI.Options.Value[checkbox_settings_enableonscreenassistant]} is the setting it follows. A window opened by hand with `ogre osa` while the box is unticked does not show up in it. |
 | `OgreOSA.ScanRadius` | does nothing | `OgreBotAPI.Options.Value` | ➡️ Lives somewhere else | The option is stored as text; the OSA clamps it to 200 and keeps its default of 50 when the option is missing. |
@@ -149,9 +147,6 @@ If your script needs one of these, leave it out for now and tell us - this list 
 - `ISXOgre.Base64EncodeString` - not ported yet
 - `ISXOgre.CleanString` - not ported yet
 - `ISXOgre.DevBuild` - not ported yet
-- `ISXOgre.HttpLastSubmitError` - not ported yet
-- `ISXOgre.HttpRequest` - not ported yet
-- `ISXOgre.HttpRequestSubmit` - not ported yet
 - `ISXOgre.IsCommand` - not ported yet
 - `ISXOgre.ResolveCommand` - not ported yet
 - `ISXOgre.TimeUTC` - not ported yet
@@ -159,16 +154,6 @@ If your script needs one of these, leave it out for now and tell us - this list 
 - `ISXOgre:Base64Encode` - not ported yet
 - `ISXOgre:DebugInfo` - not ported yet
 - `ISXOgre:FullScreen` - not ported yet
-- `ISXOgre:SetFormBodyB64` - not ported yet
-- `ogrehttpjob.Body` - not ported yet
-- `ogrehttpjob.Complete` - not ported yet
-- `ogrehttpjob.Error` - not ported yet
-- `ogrehttpjob.Exists` - not ported yet
-- `ogrehttpjob.ID` - not ported yet
-- `ogrehttpjob.Ok` - not ported yet
-- `ogrehttpjob.State` - not ported yet
-- `ogrehttpjob.Status` - not ported yet
-- `ogrehttpjob:Release` - not ported yet
 - `OgreOSA.Debug` - not ported yet
 - `OgreOSA:SetDebug` - not ported yet
 - `OgreOSA:Update` - not ported yet

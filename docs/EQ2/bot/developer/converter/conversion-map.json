@@ -47631,33 +47631,34 @@
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "Read `${R.Error}` on the request itself: a send that could not start ends as failed with Error saying why.",
    "id": "ISXOgre|ISXOgre.HttpLastSubmitError",
-   "note": "Classic callers were the codex capture scripts; the new bot does that upload itself.",
+   "newForm": "ogrewebrequest",
    "oldCall": "ISXOgre.HttpLastSubmitError",
    "oldName": "ISXOgre.HttpLastSubmitError",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "renamed",
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "Keep the `variable ogrewebrequest R` that sent the request and read its members (`${R.Done}`, `${R.Ok}`, `${R.Status}`); there is no lookup by id.",
    "id": "ISXOgre|ISXOgre.HttpRequest",
-   "note": "Classic callers were the codex capture scripts; the new bot does that upload itself.",
+   "note": "A request belongs to the variable that made it, so no script can read or release another's.",
    "oldCall": "ISXOgre.HttpRequest",
    "oldName": "ISXOgre.HttpRequest",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "removed",
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "Declare `variable ogrewebrequest R`, set it up with `R:Url[...]`, `R:Method[...]`, `R:Header[name,value]`, `R:Timeout[seconds]` and a body (`R:Json[jv]` or `R:Form[jv]`), then `R:Send` and `wait N ${R.Done}`. A callback atom becomes `Event[OgreEvent_WebRequestDone]:AttachAtom[...]`.",
    "id": "ISXOgre|ISXOgre.HttpRequestSubmit",
-   "note": "Classic callers were the codex capture scripts; the new bot does that upload itself.",
+   "newForm": "ogrewebrequest",
+   "note": "The spec jsonvalue's url / method / content_type / headers / timeout_sec are now one method each; the body jsonvalue is read by name with :Json or :Form, and there is no job id to look up - the variable is the request.",
    "oldCall": "ISXOgre.HttpRequestSubmit",
    "oldName": "ISXOgre.HttpRequestSubmit",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "signature",
    "surface": "ISXOgre"
   },
   {
@@ -47959,13 +47960,13 @@
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "No replacement is documented yet - stop and ask.",
    "id": "ISXOgre|ISXOgre:SetFormBodyB64",
-   "note": "Classic callers were the codex capture scripts; the new bot does that upload itself.",
+   "note": "The base64 form existed only to dodge InnerSpace's webrequest body corruption; ogrewebrequest never passes a body through LavishScript text. The eq2codex server takes plain JSON.",
    "oldCall": "ISXOgre:SetFormBodyB64",
    "oldName": "ISXOgre:SetFormBodyB64",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "removed",
    "surface": "ISXOgre"
   },
   {
@@ -48203,84 +48204,92 @@
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "For one value of a JSON answer use `${R.Reply[key,...]}` (no jsonvalue built); for the whole answer `R:ReadJson[jv]`; for short text `${R.Text}` (up to 16 KB); for a file `R:SaveTo[path]` before :Send.",
    "id": "ISXOgre|ogrehttpjob.Body",
+   "newForm": "ogrewebrequest",
+   "note": "Reading a big body through `${...Body}` text wedged LavishScript; none of the new ways passes the body through script text.",
    "oldCall": "ogrehttpjob.Body",
    "oldName": "ogrehttpjob.Body",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "renamed",
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "`${R.Done}` - TRUE once finished in any way, and always within the request's :Timeout, so `wait N ${R.Done}` is a complete wait.",
    "id": "ISXOgre|ogrehttpjob.Complete",
+   "newForm": "ogrewebrequest",
    "oldCall": "ogrehttpjob.Complete",
    "oldName": "ogrehttpjob.Complete",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "renamed",
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "`${R.Error}` - NULL when there is no error.",
    "id": "ISXOgre|ogrehttpjob.Error",
+   "newForm": "ogrewebrequest",
    "oldCall": "ogrehttpjob.Error",
    "oldName": "ogrehttpjob.Error",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "moved",
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "Drop the check: a declared `variable ogrewebrequest R` always has its request; `${R.State}` says where it is.",
    "id": "ISXOgre|ogrehttpjob.Exists",
    "oldCall": "ogrehttpjob.Exists",
    "oldName": "ogrehttpjob.Exists",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "removed",
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "`${R.ID}` - unique for the InnerSpace session, new on every :Send; OgreEvent_WebRequestDone passes it.",
    "id": "ISXOgre|ogrehttpjob.ID",
+   "newForm": "ogrewebrequest",
    "oldCall": "ogrehttpjob.ID",
    "oldName": "ogrehttpjob.ID",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "renamed",
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "`${R.Ok}` - answered with a 2xx status.",
    "id": "ISXOgre|ogrehttpjob.Ok",
+   "newForm": "ogrewebrequest",
    "oldCall": "ogrehttpjob.Ok",
    "oldName": "ogrehttpjob.Ok",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "moved",
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "`${R.State}` - the words are new, waiting, sending, answered, failed and cancelled (was Pending / Completed / Failed / None).",
    "id": "ISXOgre|ogrehttpjob.State",
+   "newForm": "ogrewebrequest",
    "oldCall": "ogrehttpjob.State",
    "oldName": "ogrehttpjob.State",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "signature",
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "`${R.Status}` - the HTTP status, 0 with no answer.",
    "id": "ISXOgre|ogrehttpjob.Status",
+   "newForm": "ogrewebrequest",
    "oldCall": "ogrehttpjob.Status",
    "oldName": "ogrehttpjob.Status",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "moved",
    "surface": "ISXOgre"
   },
   {
-   "howToFix": "Not ported - there is no replacement yet.",
+   "howToFix": "Drop the call: the variable frees its request when it goes away (its function returns, the script ends, deletevariable), and cancels it if it is still running.",
    "id": "ISXOgre|ogrehttpjob:Release",
    "oldCall": "ogrehttpjob:Release",
    "oldName": "ogrehttpjob:Release",
    "oldSpellingToday": "does nothing (the old extension is not loaded with the new bot)",
-   "status": "notPorted",
+   "status": "removed",
    "surface": "ISXOgre"
   },
   {
