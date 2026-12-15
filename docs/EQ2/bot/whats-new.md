@@ -10,6 +10,19 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.15.001 {#r2026-12-15-001}
+
+*Tuesday, December 15, 2026 at 6:00 AM EST*
+
+- **New** · Bot: **HUD shows the nearest shiny.** The OgreBot HUDs tab has a new Nearest Shiny line. Tick "Display nearest shiny" and the closest shiny in the zone shows on your screen: how far away it is, and how far above (+) or below (-) you it sits. Set where it sits with its X and Y boxes, like the other HUD lines (300, 250 if left blank).
+- **New** · Instance Controller: **Propose changes to the shipped zone files and fight files.** The zone files and fight files that ship with Ogre are now in a public GitHub repo, Kannkor/ISXOgreEQ2-Content, which matches each release. Made one better? Propose your change there from a web browser: the Ogre team checks and reads it, and it reaches everyone with the next release (see "Share your changes" in the docs).
+- **New** · Other: **Scripts can make web requests with ogrewebrequest.** A script can now send web requests: declare `variable ogrewebrequest R`, set it up, `R:Send`, and wait on `${R.Done}` or the OgreEvent_WebRequestDone event. Bodies and answers of any size go through a jsonvalue or a file, so nothing large passes through script text, and the request is cancelled and cleaned up when its variable goes away. Read one value of a JSON answer with `${R.Reply[...]}` without building a jsonvalue at all.
+- **Changed** · Bot: **The Brellspring: Khorroak, Rifki and Dreadmines Devourer.** On Heroic, the group now follows Khorroak each time he ports, and a fighter uses Rescue to clear Peeling Scales on Rifki the Rotscaled. Dreadmines Devourer has a fight file for the first time: the geodes are killed before he can eat them.
+- **Changed** · Instance Controller: **Harrowed Heights and Dunamis Fens: better walking, and Chironox on Heroic.** Both zones now walk on the navmesh instead of in straight lines. Harrowed Heights no longer stops before Chironox on Heroic: the bot fights him, and goes after the deadly spirebells first.
+- **Fixed** · Bot: **Profile Parts lists every tab on a new profile.** On a new profile, such as a fresh persona, the Tab list in Profile Parts only showed the few tabs that already had something saved, so you could not share a tab until you had changed a setting on it. It now lists every tab from the start, plus your class tab and anything else your profile already holds. A new profile also saves each tab's settings under that tab, where before some of them went into a catch-all section that Profile Parts could not share.
+- **Fixed** · Bot: **Tzarveth: only nearby ground markers count.** In Puppeteer's Playground, the group now dodges only the ground markers within 60 m during the Tzarveth fight. Before, similar objects elsewhere in the zone could count as markers.
+- **Fixed** · Instance Controller: **Duchy of the Dead: double doors no longer get clicked shut.** In Apokryphir Vaults and Inhumed Gardens, the leader now clicks only the door halves that are closed. Before, a half that was already open got clicked shut. If a door still does not open, the run stops there instead of walking into it.
+
 ## 2026.12.13.003 {#r2026-12-13-003}
 
 *Sunday, December 13, 2026 at 7:20 PM EST*

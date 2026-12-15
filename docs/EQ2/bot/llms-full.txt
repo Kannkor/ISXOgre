@@ -435,6 +435,19 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.15.001 {#r2026-12-15-001}
+
+*Tuesday, December 15, 2026 at 6:00 AM EST*
+
+- **New** · Bot: **HUD shows the nearest shiny.** The OgreBot HUDs tab has a new Nearest Shiny line. Tick "Display nearest shiny" and the closest shiny in the zone shows on your screen: how far away it is, and how far above (+) or below (-) you it sits. Set where it sits with its X and Y boxes, like the other HUD lines (300, 250 if left blank).
+- **New** · Instance Controller: **Propose changes to the shipped zone files and fight files.** The zone files and fight files that ship with Ogre are now in a public GitHub repo, Kannkor/ISXOgreEQ2-Content, which matches each release. Made one better? Propose your change there from a web browser: the Ogre team checks and reads it, and it reaches everyone with the next release (see "Share your changes" in the docs).
+- **New** · Other: **Scripts can make web requests with ogrewebrequest.** A script can now send web requests: declare `variable ogrewebrequest R`, set it up, `R:Send`, and wait on `${R.Done}` or the OgreEvent_WebRequestDone event. Bodies and answers of any size go through a jsonvalue or a file, so nothing large passes through script text, and the request is cancelled and cleaned up when its variable goes away. Read one value of a JSON answer with `${R.Reply[...]}` without building a jsonvalue at all.
+- **Changed** · Bot: **The Brellspring: Khorroak, Rifki and Dreadmines Devourer.** On Heroic, the group now follows Khorroak each time he ports, and a fighter uses Rescue to clear Peeling Scales on Rifki the Rotscaled. Dreadmines Devourer has a fight file for the first time: the geodes are killed before he can eat them.
+- **Changed** · Instance Controller: **Harrowed Heights and Dunamis Fens: better walking, and Chironox on Heroic.** Both zones now walk on the navmesh instead of in straight lines. Harrowed Heights no longer stops before Chironox on Heroic: the bot fights him, and goes after the deadly spirebells first.
+- **Fixed** · Bot: **Profile Parts lists every tab on a new profile.** On a new profile, such as a fresh persona, the Tab list in Profile Parts only showed the few tabs that already had something saved, so you could not share a tab until you had changed a setting on it. It now lists every tab from the start, plus your class tab and anything else your profile already holds. A new profile also saves each tab's settings under that tab, where before some of them went into a catch-all section that Profile Parts could not share.
+- **Fixed** · Bot: **Tzarveth: only nearby ground markers count.** In Puppeteer's Playground, the group now dodges only the ground markers within 60 m during the Tzarveth fight. Before, similar objects elsewhere in the zone could count as markers.
+- **Fixed** · Instance Controller: **Duchy of the Dead: double doors no longer get clicked shut.** In Apokryphir Vaults and Inhumed Gardens, the leader now clicks only the door halves that are closed. Before, a half that was already open got clicked shut. If a door still does not open, the run stops there instead of walking into it.
+
 ## 2026.12.13.003 {#r2026-12-13-003}
 
 *Sunday, December 13, 2026 at 7:20 PM EST*
@@ -3402,6 +3415,8 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 | **X** | How far from the left edge of the screen the Nearest NPC line starts, in pixels. | blank (300) |
 | **Y** | How far down from the top of the screen the Nearest NPC line sits, in pixels. | blank (400) |
 
+
+
 ## Nearest PC
 
 | Option | What it does | Default |
@@ -3412,6 +3427,8 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 | **Msg alerts to OgreConsole** | When a player comes within 150 metres, and again within 30, a line such as 'Kannkor --> Nearest PC: Serath: 24.1 < 30' is posted to OgreConsole. Each player is reported once per distance band, and alerts are at least 5 seconds apart.<br>*Needs 'Display nearest PC' ticked.* | off |
 | **Ding alerts** | Plays a short ding when a player comes within 30 metres. If 'Msg alerts' is also ticked, it dings at 150 metres too. A ding under 30 metres also posts the OgreConsole line, even without 'Msg alerts'.<br>*Needs 'Display nearest PC' ticked.* | off |
 | **Loud alarm when close** | When a player comes within 30 metres, plays a louder two-tone alarm instead of the short ding.<br>*Does nothing on its own. 'Msg alerts' or 'Ding alerts' must also be ticked.* | off |
+
+
 
 ## Group Information
 
@@ -3424,6 +3441,8 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 | **Hide names** | Leaves the slot number and name off each group line, so it shows only the distance, target and cast. Not used while your group follows the raid settings (Display raid information on, Only in a raid off). | off |
 | **Hide casting** | Leaves off the 'what they are casting' part of each group line. Not used while your group follows the raid settings (Display raid information on, Only in a raid off). | off |
 | **Name width** | How many letters of each name and target the group lines show. Longer ones are cut and shorter ones padded, so every line's cast starts in the same place. Not used while your group follows the raid settings (Display raid information on, Only in a raid off). | blank (6) |
+
+
 
 ## Raid Information
 
@@ -3440,6 +3459,8 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 | **Hide casting** | Leaves off the 'what they are casting' part of each line. Outside a raid your group's lines use it too, unless Only in a raid is ticked. | off |
 | **Name width** | How many letters of each name and target are shown. Longer ones are cut and shorter ones padded, so every line's cast starts in the same place. Outside a raid your group's lines use it too, unless Only in a raid is ticked. | blank (6) |
 
+
+
 ## Raid Options
 
 | Option | What it does | Default |
@@ -3448,6 +3469,8 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 | **X** | How far from the left edge of the screen the Raid Options messages start, in pixels. | blank (300) |
 | **Y** | How far down from the top of the screen the first Raid Options message sits, in pixels. | blank (300) |
 | **Line spacing** | How many pixels apart the Raid Options messages are. | blank (15) |
+
+
 
 ## OSA - NPC On-Screen-Assistant
 
@@ -3458,10 +3481,13 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 | **Display NPCs with Targets Only** | The OSA window only lists mobs that have a target, meaning mobs that are fighting someone. Idle mobs are hidden. | off |
 | **Clip Y Axis (only show mobs on the same floor as you)** | The OSA window hides mobs that are 8 or more above or below you, so the floors over and under you drop out of the list.<br>*Only used while the OSA is turned on.* | off |
 
+
+
 ## What you see
 
 - Nearest NPC - one white line: 'Named NPC: <name>: <distance>' for the closest named mob in the zone, or 'NPC: <name>: <distance>' when there is no named mob in the zone.
 - Nearest PC - one line: 'Nearest PC: <name>: <distance>' for the closest player in the zone who is not in your group or raid. It is red under 30 metres, yellow under 150 and white further out.
+- Nearest Shiny - one white line: 'Shiny: <distance>  H: <height>' for the closest shiny in the zone. H is how far above (+) or below (-) you it sits. The line is blank when there is no shiny.
 - Group information - one line per group member (you are not listed): '(2) Brutus: 12.3 * <their target> * <what they are casting>'. Names are cut to their first 6 letters so the columns line up.
 - Raid information - one line per raid slot, '(01)' to '(24)', in the same layout as the group lines. An empty slot leaves a blank line and there is an extra gap after every 6 slots, so each line sits beside the matching row of the game's raid window.
 - Group and raid line colours show distance: white under 20 metres, yellow under 30, orange under 75, red at 75 or more, grey when the game reports 0.
@@ -4466,10 +4492,12 @@ Profile Parts lets several characters share one tab's settings: you point a tab 
 | **Enable Profile Parts** | Master switch. On: each tab listed below loads from, and saves to, its shared file. Off: every tab uses your own profile, and the list is kept for later.<br>*Takes effect at once by reloading your profile. Save your other changes first.* | off |
 | **New file name** | Name for a new, empty shared file, without .json. | empty |
 | **Create** | Creates the empty shared file Profiles\Shared\<name>.json so it appears in the File list.<br>*Refuses if a file with that name already exists; pick it from the File list instead.* |  |
-| **Tab:** | Which part of your profile to share: the list shows your profile's saved sections, one per tab. | empty |
+| **Tab:** | Which part of your profile to share: every tab is listed, even one you have not saved anything on yet, plus your class tab and any other section your profile already holds. | empty |
 | **File:** | Which shared file that tab should use: the files in Profiles\Shared. | empty |
 | **Add AND load tab immediately** | Points the chosen tab at the chosen file and reloads your profile, so that tab now shows and saves the shared settings. When the chosen tab is already listed, the button says Update and moves it to the chosen file.<br>*Needs Enable Profile Parts ticked to have any effect.* |  |
 | **Profile Parts in use** | Each shared tab and the file it uses ('from <file>.json'). Click a row to put its tab and file in the Tab and File boxes above, to change its file and press Update. Double-click a row to switch it off or on: a struck-through row ('would use') is switched off and uses your own profile. The x stops sharing that tab. | empty |
+
+
 
 ## Profile Parts
 
@@ -4478,6 +4506,8 @@ Profile Parts lets several characters share one tab's settings: you point a tab 
 | **Click a row** | Puts that row's tab and file in the Tab and File boxes and highlights the row. The button then says Update AND load tab immediately: pick another File and press it to move that tab to the other file. |
 | **Double-click a row** | Switches that mapping off (the tab goes back to your own profile) or back on. The mapping is kept either way.<br>*Reloads your profile at once.* |
 | **x (stop sharing this tab)** | Removes the mapping. The tab goes back to your own profile's settings, which were never changed while it was shared.<br>*Reloads your profile at once. The shared file itself is not deleted.* |
+
+
 
 ## Good to know
 
