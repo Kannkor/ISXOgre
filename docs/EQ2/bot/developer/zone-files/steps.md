@@ -25,6 +25,7 @@ combat, then goes on.
 | `waitForCombat` | `true` | Stop for aggro. `true`: on a `nav` leg, aggro on the way gathers the group on the leader and holds until it is clear, then the leg goes on; at each spot (`nav` and `campspot`) the walk holds while anything is fighting the group. `false`: the walk never stops for aggro - the bots still fight, the walk does not wait for them. Or the keys of [`waitForCombat`](#waitforcombat). |
 | `fly` | `false` | With `nav`: fly where it can. |
 | `waitForStragglers` | `true` | With `nav`: wait for anyone who falls far behind on the way. |
+| `avoidAggro` | `false` | With `nav`, on foot: everyone keeps away from every aggressive mob, through walls too. `true`: 30 m, the way round at most 100 m longer. Or `{ "distance": 30, "maxAdded": 100, "strict": false }`. With no such way the walk goes past as few mobs as it can; with `strict` it waits up to 5 minutes for a gap, or does not go and the step fails. A mob already fighting the group does not count. |
 | `exitOnActorAggro` | | An actor's name. The walk ends the moment it is fighting the group. |
 | `fromStart` | `false` | With `campspot`: always start at the first spot. Without it, a group already near a later spot joins the walk there. |
 | `sendTo` | the whole group | Who walks. |

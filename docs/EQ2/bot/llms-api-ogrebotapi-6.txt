@@ -1,8 +1,231 @@
 # OgreBot for EverQuest II - API reference: OgreBotAPI (part 6 of 6)
 
 Plain text for AI assistants, generated from the same tables as the API reference pages (https://kannkor.github.io/ISXOgre/EQ2/bot/developer/api/).
-This file is ONE PIECE: OgreBotAPI (part 6 of 6) - OgreBotAPI.Zone.
+This file is ONE PIECE: OgreBotAPI (part 6 of 6) - OgreBotAPI.Windows, OgreBotAPI.Zone.
 How to read an entry, and every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-api.txt
+
+== OgreBotAPI.Windows ==
+
+${OgreBotAPI.Windows.CastingWindowVisible}
+  kind: member of OgreBotAPI.Windows
+  what: Whether the game's casting bar is on screen. Always FALSE while you are not in the world.
+  returns: bool: TRUE when the casting bar is visible; FALSE when it is hidden or you are not in the world.
+  example: echo ${OgreBotAPI.Windows.CastingWindowVisible}
+  oldbot: OgreBotAPI.IsCastingWindowVisible
+
+${OgreBotAPI.Windows.ReplyExists[text]}
+  kind: member of OgreBotAPI.Windows
+  what: Which reply of the open reply dialog (the window a clicked item or object opens) contains the text, in any case. It answers a number, not TRUE/FALSE, so test it with > 0; it does not look at the NPC conversation window.
+  arg text (string): Text to look for inside each reply. Matches anywhere in the reply, any case.
+  returns: int: the 1-based number of the first reply that contains the text; 0 when no reply dialog is open, nothing matches, or the text is empty.
+  example: echo ${OgreBotAPI.Windows.ReplyExists[Yes]}
+  oldbot: OgreBotAPI.ReplyDialog_ReplyExists
+
+${OgreBotAPI.Windows.RewardID[num|name,windowId]}
+  kind: member of OgreBotAPI.Windows
+  what: The number of one reward on a reward window, picked by number or by item name the same way AcceptReward picks it. A number past the window's reward count, a name that matches no row, an empty selection, or no reward window all answer 0.
+  arg num|name (number or text): The reward to pick: its number on the window (1 = the first), or its item name (trimmed, any case, first match). Empty or 0 picks nothing.
+  arg windowId (int, default: 0): The reward window id to read. Empty or 0 = the active reward window (the oldest one the bot saw open that is still up).
+  returns: int: the 1-based reward number; 0 when there is no reward window or nothing matches.
+  example: echo ${OgreBotAPI.Windows.RewardID[2,0]}
+  oldbot: OgreBotAPI.Get_RewardID
+
+${OgreBotAPI.Windows.RewardLinkID[num|name,windowId]}
+  kind: member of OgreBotAPI.Windows
+  what: The LinkID of one reward on a reward window, picked by number or by item name the same way AcceptReward picks it. Empty when there is no reward window, nothing matches, or the game has no LinkID for that row.
+  arg num|name (number or text): The reward to pick: its number on the window (1 = the first), or its item name (trimmed, any case, first match). Empty or 0 picks nothing.
+  arg windowId (int, default: 0): The reward window id to read. Empty or 0 = the active reward window (the oldest one the bot saw open that is still up).
+  returns: string: that reward's LinkID; empty when there is no window or no match.
+  example: echo ${OgreBotAPI.Windows.RewardLinkID[1,0]}
+  oldbot: OgreBotAPI.Get_RewardLinkID
+
+${OgreBotAPI.Windows.RewardName[num|name,windowId]}
+  kind: member of OgreBotAPI.Windows
+  what: The item name of one reward on a reward window, picked by number or by item name. Empty when there is no reward window, nothing matches, or the row does not read.
+  arg num|name (number or text): The reward to pick: its number on the window (1 = the first), or its item name (trimmed, any case, first match). Empty or 0 picks nothing.
+  arg windowId (int, default: 0): The reward window id to read. Empty or 0 = the active reward window (the oldest one the bot saw open that is still up).
+  returns: string: that reward's item name; empty when there is no window or no match.
+  example: echo ${OgreBotAPI.Windows.RewardName[1,0]}
+  oldbot: OgreBotAPI.Get_RewardName
+
+${OgreBotAPI.Windows.RewardWindowID}
+  kind: member of OgreBotAPI.Windows
+  what: The id of the active reward window: the oldest reward window the bot saw open that is still up, or with none held, the one open now. It reads 0 when no reward window is up.
+  returns: int64: the active reward window's id; 0 when none is open or you are not in the world.
+  example: echo ${OgreBotAPI.Windows.RewardWindowID}
+  oldbot: OgreBotAPI.RewardWindow_Get_WindowID
+
+${OgreBotAPI.Windows.SelectOption[n]}
+  kind: member of OgreBotAPI.Windows
+  what: Which option of the open select window matches, without clicking anything and without printing anything, so a script may read it as often as it likes. Options count from 1 (OldBot's numbers were one higher).
+  arg search... (number or text): The option to find: a number is that option's position; text must match the option name exactly (any case). Add -substring as another argument to match text anywhere in the name.
+  returns: int: the 1-based option position; 0 when no select window is open, nothing matches, or no argument is given.
+  example: echo ${OgreBotAPI.Windows.SelectOption[1]}
+  oldbot: OgreBotAPI.Select_Window_GetOption
+
+OgreBotAPI.Windows:AcceptNoChoiceReward[fw, windowId=0]
+  kind: method of OgreBotAPI.Windows
+  what: Presses Receive on a reward window that offers no choice. It refuses, with a console line, a window that offers a choice, a 'New Quest!' offer, or a window whose reward pack is not shown.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg windowId (int, default: 0): The reward window id. Empty or 0 = the active reward window (the oldest one the bot saw open that is still up).
+  example: OgreBotAPI.Windows:AcceptNoChoiceReward[${Me.Name},0]
+  oldbot: OgreBotAPI:AcceptNoChoiceReward
+
+OgreBotAPI.Windows:AcceptReward[fw, num|name=0, windowId=0]
+  kind: method of OgreBotAPI.Windows
+  what: Takes a reward from a reward window: on a choice window it accepts the reward you name, and on a single or no-choice window it presses Receive whatever you pass, but never on a 'New Quest!' offer. Each outcome, including no window or no match, prints a line to the console.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg num|name (number or text, default: 0): The reward to take on a choice window: its number (1 = the first) or its item name (any case). Ignored on a single-reward window.
+  arg windowId (int, default: 0): The reward window id. 0 = the active reward window (the oldest one the bot saw open that is still up).
+  example: OgreBotAPI.Windows:AcceptReward[${Me.Name},1,0]
+  oldbot: OgreBotAPI:AcceptReward, Obj_OgreIH:AcceptReward
+
+OgreBotAPI.Windows:Choice[fw, option=1]
+  kind: method of OgreBotAPI.Windows
+  what: Clicks one of the choice window's buttons: 1 is the first button, 2 the second. Another number is clamped to the nearer of the two, with a console line saying which it chose; does nothing when no choice window is open.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg option (int, default: 1): Which button to click: 1 or 2 (below 1 is 1, above 2 is 2).
+  example: OgreBotAPI.Windows:Choice[${Me.Name},1]
+  oldbot: OgreBotAPI:ChoiceWindow
+
+OgreBotAPI.Windows:Close[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Closes the top-most game window, exactly as the /close_top_window command does. Does nothing when you are not in the world.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:Close[${Me.Name}]
+  oldbot: OgreBotAPI:CloseWindow
+
+OgreBotAPI.Windows:CloseExamine[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Clicks the close button of the item examine window once. It closes one examine window per call, and it clicks even when none is open.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:CloseExamine[${Me.Name}]
+  oldbot: OgreBotAPI:CloseAllExamine, OgreBotAPI:CloseExamineWindow, OgreBotAPI:CloseExamine
+
+OgreBotAPI.Windows:DungeonMakerCancel[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Clicks Cancel on the Dungeon Maker save-rating window. It clicks only when that button is there and visible; with the window closed it does nothing.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:DungeonMakerCancel[${Me.Name}]
+  oldbot: OgreBotAPI:DungeonMakerCancel
+
+OgreBotAPI.Windows:F2PWindowCheck[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Closes the game's All-Access membership offer window by clicking its Cancel button, and prints a line to the console when it does. Does nothing when that window is not up; it runs only when called, nothing watches for the window.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:F2PWindowCheck[${Me.Name}]
+  oldbot: OgreBotAPI:F2PWindow_Check
+
+OgreBotAPI.Windows:InputTextAccept[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Clicks the first button of the choice window when that window is showing a text box (for example a password prompt). Does nothing when the text box is not visible.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:InputTextAccept[${Me.Name}]
+  oldbot: OgreBotAPI:InputTextWindow_Accept
+
+OgreBotAPI.Windows:InputTextAdd[fw, text]
+  kind: method of OgreBotAPI.Windows
+  what: Adds text to the end of the choice window's text box, after whatever is already there; use InputTextClear first to replace it. Does nothing when the text box is not visible or the text is empty.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg text (string): The text to add to the box. Quote it if it contains a comma.
+  example: OgreBotAPI.Windows:InputTextAdd[${Me.Name},"open sesame"]
+  oldbot: OgreBotAPI:InputTextWindow_AddText
+
+OgreBotAPI.Windows:InputTextClear[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Empties the choice window's text box. Does nothing when the text box is not visible.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:InputTextClear[${Me.Name}]
+  oldbot: OgreBotAPI:InputTextWindow_ClearText
+
+OgreBotAPI.Windows:OK[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Clicks the first button of the game's choice window (the pop-up with two buttons), but only when that button is visible. It does not touch any other window, and it does nothing when no choice window is up.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:OK[${Me.Name}]
+  oldbot: OgreBotAPI:OK_Button
+
+OgreBotAPI.Windows:ProvingGroundsExit[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Clicks Exit on the Proving Grounds score window. It clicks only when that button is there and visible; with the window closed it does nothing.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:ProvingGroundsExit[${Me.Name}]
+  oldbot: OgreBotAPI:ProvingGrounds_Exit
+
+OgreBotAPI.Windows:ProvingGroundsScoreboardClose[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Clicks the close button of the Proving Grounds leaderboard window. It clicks only when that button is there and visible; with the window closed it does nothing.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:ProvingGroundsScoreboardClose[${Me.Name}]
+  oldbot: OgreBotAPI:ProvingGrounds_Scoreboard_Close
+
+OgreBotAPI.Windows:Reply[fw, number|text=1]
+  kind: method of OgreBotAPI.Windows
+  what: Picks a reply in the open reply dialog (the window a clicked item or object opens): a number picks that reply, text picks the first reply that contains it in any case. When no dialog is open or nothing matches, nothing is clicked and a warning listing the replies goes to the console.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg number|text (number or text, default: 1): A reply number (1 = the first), or text to find inside a reply (any case).
+  example: OgreBotAPI.Windows:Reply[${Me.Name},1]
+  oldbot: OgreBotAPI:ReplyDialog, ReplyDialog
+
+OgreBotAPI.Windows:ReplyClose[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Closes the open reply dialog. Does nothing, silently, when no reply dialog is open.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:ReplyClose[${Me.Name}]
+  oldbot: OgreBotAPI:ReplyDialogClose
+
+OgreBotAPI.Windows:Select[fw, search...]
+  kind: method of OgreBotAPI.Windows
+  what: Picks an option in the open select window and then presses its OK. The match happens at once but the clicks are queued: the option first, then OK about 0.3 seconds later; each pick and each miss prints a line to the console.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg search... (number or text): The option to pick: a number is its position (1 = the first real option); text must match the option name exactly, any case. Flags may come before or after it as their own arguments: -substring (match text anywhere in the name), -test (click the option but not OK), -reportonly (say which option matches, click nothing) and -spew (list the options).
+  example: OgreBotAPI.Windows:Select[${Me.Name},1]
+  oldbot: OgreBotAPI:Select_Window
+
+OgreBotAPI.Windows:SelectCancel[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Clicks Cancel on the open select window. Does nothing, silently, when the Cancel button is not visible.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:SelectCancel[${Me.Name}]
+  oldbot: OgreBotAPI:Select_Window_Cancel
+
+OgreBotAPI.Windows:SelectSpew[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Prints every option of the open select window to the console, numbered from 1, with the row template it found. Prints a 'no select window open' line instead when there is none.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:SelectSpew[${Me.Name}]
+  oldbot: OgreBotAPI:Select_Window_Spew
+
+OgreBotAPI.Windows:ShowConsole[fw, on=TRUE]
+  kind: method of OgreBotAPI.Windows
+  what: Opens the OgreConsole window, or closes it for a no word (FALSE, 0, no or off). Empty, a yes word, or any other word opens it, so a typo never closes the console.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg on (bool, default: TRUE): FALSE, 0, no or off closes the console; anything else, empty included, opens it.
+  example: OgreBotAPI.Windows:ShowConsole[${Me.Name},TRUE]
+  oldbot: OgreBotAPI:ShowOgreConsole
+
+OgreBotAPI.Windows:SpewRewardWindowIDs[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Prints every reward window id the bot has seen open, oldest first, and whether each is still up. It keeps at most the last 16 windows.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:SpewRewardWindowIDs[${Me.Name}]
+  oldbot: OgreBotAPI:RewardWindow_Spew_WindowIDs
+
+OgreBotAPI.Windows:ToggleConsole[fw, value=toggle]
+  kind: method of OgreBotAPI.Windows
+  what: Flips the OgreConsole window between open and closed. A yes word (TRUE, 1, yes, on) always opens it and a no word (FALSE, 0, no, off) always closes it.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg value (string, default: toggle): TRUE opens, FALSE closes, anything else (or nothing) flips.
+  example: OgreBotAPI.Windows:ToggleConsole[${Me.Name}]
+  oldbot: OgreBotAPI:ToggleConsoleWindow
+
+OgreBotAPI.Windows:ToggleMain[fw]
+  kind: method of OgreBotAPI.Windows
+  what: Hides the main OgreBot window if it is shown, or shows it if it is hidden. It does not close OgreBot, and it does nothing when OgreBot is not open.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI.Windows:ToggleMain[${Me.Name}]
+  oldbot: OgreBotAPI:ToggleMainWindow
+
 
 == OgreBotAPI.Zone ==
 

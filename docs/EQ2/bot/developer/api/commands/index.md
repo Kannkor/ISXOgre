@@ -12,6 +12,6 @@ A console command is sent as `oc !c <command> <who> ...` - typed in the console,
 - [Console commands: ISXOgreX](console-isxogrex.md) - 9 commands
 - [Console commands: A-B](console-a-b.md) - 46 commands
 - [Console commands: C](console-c.md) - 73 commands
-- [Console commands: D-N](console-d-n.md) - 89 commands
+- [Console commands: D-N](console-d-n.md) - 90 commands
 - [Console commands: O-R](console-o-r.md) - 65 commands
 - [Console commands: S-Z](console-s-z.md) - 83 commands

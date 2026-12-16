@@ -3879,6 +3879,14 @@ OgreBotAPI.Inventory:InitAdornmentInfo[fw]
   example: OgreBotAPI.Inventory:InitAdornmentInfo[${Me.Name}]
   oldbot: OgreBotAPI:Initialize_AdornmentInfo
 
+OgreBotAPI.Inventory:MoveMountGear[fw, oldMount, newMount]
+  kind: method of OgreBotAPI.Inventory
+  what: Moves the gear on one of your mounts onto another, after opening as many extra barding slots on the new mount as the old one has (with the Extra Barding Slot items in your bags or Overseer Bag). Free bag slots, locked slots and the items are checked before anything moves; if a run is cut short, the next one finishes it.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg oldMount (string): the mount the gear is on: its name or a part of it. `stop` stops a move that is running
+  arg newMount (string, default: equipped): the mount the gear goes to: its name or a part of it. `equipped` is the mount you have equipped
+  example: OgreBotAPI.Inventory:MoveMountGear[${Me.Name},Qaysinnth,equipped]
+
 OgreBotAPI.Inventory:RedeemKrono[fw]
   kind: method of OgreBotAPI.Inventory
   what: Redeems a Krono from the Krono page of your character window and confirms it, then prints whether it worked and fires the Krono redemption event. With no Krono to redeem it prints a line and stops.
@@ -4497,7 +4505,7 @@ OgreBotAPI.Movement:NavStop[fw]
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Movement:NavStop[${Me.Name}]
 
-OgreBotAPI.Movement:NavTo[fw, x, y, z, mode=walk, resumemovementafter=]
+OgreBotAPI.Movement:NavTo[fw, x, y, z, mode=walk, resumemovementafter=, avoidaggro=]
   kind: method of OgreBotAPI.Movement
   what: Starts a nav trip over the navmesh to the location, replacing any trip under way; it waits while OgreBot is paused and stops when OgreBot closes. It leaves an encounter's trip alone and prints a line saying so, a missing x, y or z or one that is not a number prints an error, and a trip that cannot start prints why.
   arg fw (for-who): for-who: this runs only when this character is one it names
@@ -4506,6 +4514,7 @@ OgreBotAPI.Movement:NavTo[fw, x, y, z, mode=walk, resumemovementafter=]
   arg z (float): Z of the location. Not read when x holds the whole location.
   arg mode (string, default: walk): fly to fly there; any other word walks.
   arg resumemovementafter (word): Optional, after the mode: when the trip ends by itself, the camp spot or follow it stopped works again. Left out, they stay off until you resume them.
+  arg avoidaggro (word): Optional, after the mode, in any order with resumemovementafter: avoidaggro:30:100 keeps a walk 30 from every aggressive mob, through walls too, adding at most 100 to its length; with no such way it goes past as few as it can. avoidaggro:30:100:strict does not go at all then, and waits when a mob wanders into the way (5 minutes at most, then the trip fails). avoidaggro alone is avoidaggro:30:100.
   example: OgreBotAPI.Movement:NavTo[${Me.Name},100,20,-250,walk]
   oldbot: call Obj_OgreUtilities.NavTo, call Obj_OgreUtilities.NavToLoc
 
@@ -14328,6 +14337,15 @@ oc !c -Move2Area <who> <x> <y> <z> <precision>
   runs: OgreBotAPI.Movement:Move2Area
   example: oc !c -Move2Area igw:${Me.Name} ${Me.X} ${Me.Y} ${Me.Z} 3
 
+oc !c -MoveMountGear <who> <oldmount> <newmount>
+  kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
+  what: Moves all the gear on one of your mounts onto another. The new mount's extra barding slots are opened first with the Extra Barding Slot items in your bags or Overseer Bag, as many as the old mount has. Everything is checked before anything moves; if it is cut short, run it again to finish.
+  arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
+  arg oldmount (string): The mount the gear is on: its name or a part of it. stop = stop a move that is running.
+  arg newmount (string, default: equipped): The mount the gear goes to: its name or a part of it. equipped = the mount you have equipped.
+  runs: OgreBotAPI.Inventory:MoveMountGear
+  example: oc !c -MoveMountGear ${Me.Name} Qaysinnth
+
 oc !c -MoveToAreaNoTarget <who> <x> <y> <z> <precision>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
   also: -Move2AreaNoTarget
@@ -14348,7 +14366,7 @@ oc !c -NavStop <who>
   runs: OgreBotAPI.Movement:NavStop
   example: oc !c -NavStop igw:${Me.Name}
 
-oc !c -NavTo <who> <x> <y> <z> <fly>
+oc !c -NavTo <who> <x> <y> <z> <fly> <avoid>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
   also: -nav-to, -nav_to
   what: Nav (the mesh router) to an x y z, or to a point of interest in this zone. Left blank, x y z are where the box that sends the line stands, so everyone comes to you. It waits while OgreBot is paused and stops when OgreBot closes. It leaves an encounter's trip alone.
@@ -14357,6 +14375,7 @@ oc !c -NavTo <who> <x> <y> <z> <fly>
   arg y (float, default: ${Me.Y}): Y
   arg z (float, default: ${Me.Z}): Z
   arg fly (string, default: nofly): fly flies the trip; nofly walks it.
+  arg avoid (string, default: off): Keep off aggressive mobs on a walk: avoidaggro:<distance>:<most it may add to the walk>, with :strict on the end to not go at all when no way keeps off them all. avoidaggro alone is avoidaggro:30:100. off = do not.
   runs: OgreBotAPI.Movement:NavTo
   example: oc !c -NavTo igw:${Me.Name} 120.5 -14 380.25 nofly
 

@@ -1,7 +1,7 @@
 # OgreBot for EverQuest II - API reference: OgreBotAPI (part 4 of 6)
 
 Plain text for AI assistants, generated from the same tables as the API reference pages (https://kannkor.github.io/ISXOgre/EQ2/bot/developer/api/).
-This file is ONE PIECE: OgreBotAPI (part 4 of 6) - OgreBotAPI.IM, OgreBotAPI.Inventory, OgreBotAPI.Loot, OgreBotAPI.Merchant, OgreBotAPI.Movement, OgreBotAPI.Options, OgreBotAPI.Overseer, OgreBotAPI.Paths, OgreBotAPI.Pet, OgreBotAPI.POI.
+This file is ONE PIECE: OgreBotAPI (part 4 of 6) - OgreBotAPI.IM, OgreBotAPI.Inventory, OgreBotAPI.Loot, OgreBotAPI.Merchant, OgreBotAPI.Movement, OgreBotAPI.Options, OgreBotAPI.Overseer, OgreBotAPI.Paths, OgreBotAPI.Pet.
 How to read an entry, and every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-api.txt
 
 == OgreBotAPI.IM ==
@@ -448,6 +448,14 @@ OgreBotAPI.Inventory:InitAdornmentInfo[fw]
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Inventory:InitAdornmentInfo[${Me.Name}]
   oldbot: OgreBotAPI:Initialize_AdornmentInfo
+
+OgreBotAPI.Inventory:MoveMountGear[fw, oldMount, newMount]
+  kind: method of OgreBotAPI.Inventory
+  what: Moves the gear on one of your mounts onto another, after opening as many extra barding slots on the new mount as the old one has (with the Extra Barding Slot items in your bags or Overseer Bag). Free bag slots, locked slots and the items are checked before anything moves; if a run is cut short, the next one finishes it.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg oldMount (string): the mount the gear is on: its name or a part of it. `stop` stops a move that is running
+  arg newMount (string, default: equipped): the mount the gear goes to: its name or a part of it. `equipped` is the mount you have equipped
+  example: OgreBotAPI.Inventory:MoveMountGear[${Me.Name},Qaysinnth,equipped]
 
 OgreBotAPI.Inventory:RedeemKrono[fw]
   kind: method of OgreBotAPI.Inventory
@@ -1067,7 +1075,7 @@ OgreBotAPI.Movement:NavStop[fw]
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Movement:NavStop[${Me.Name}]
 
-OgreBotAPI.Movement:NavTo[fw, x, y, z, mode=walk, resumemovementafter=]
+OgreBotAPI.Movement:NavTo[fw, x, y, z, mode=walk, resumemovementafter=, avoidaggro=]
   kind: method of OgreBotAPI.Movement
   what: Starts a nav trip over the navmesh to the location, replacing any trip under way; it waits while OgreBot is paused and stops when OgreBot closes. It leaves an encounter's trip alone and prints a line saying so, a missing x, y or z or one that is not a number prints an error, and a trip that cannot start prints why.
   arg fw (for-who): for-who: this runs only when this character is one it names
@@ -1076,6 +1084,7 @@ OgreBotAPI.Movement:NavTo[fw, x, y, z, mode=walk, resumemovementafter=]
   arg z (float): Z of the location. Not read when x holds the whole location.
   arg mode (string, default: walk): fly to fly there; any other word walks.
   arg resumemovementafter (word): Optional, after the mode: when the trip ends by itself, the camp spot or follow it stopped works again. Left out, they stay off until you resume them.
+  arg avoidaggro (word): Optional, after the mode, in any order with resumemovementafter: avoidaggro:30:100 keeps a walk 30 from every aggressive mob, through walls too, adding at most 100 to its length; with no such way it goes past as few as it can. avoidaggro:30:100:strict does not go at all then, and waits when a mob wanders into the way (5 minutes at most, then the trip fails). avoidaggro alone is avoidaggro:30:100.
   example: OgreBotAPI.Movement:NavTo[${Me.Name},100,20,-250,walk]
   oldbot: call Obj_OgreUtilities.NavTo, call Obj_OgreUtilities.NavToLoc
 
@@ -1333,43 +1342,4 @@ OgreBotAPI.Pet:Off[fw]
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Pet:Off[igw:${Me.Name}]
   oldbot: OgreBotAPI:PetOff
-
-
-== OgreBotAPI.POI ==
-
-${OgreBotAPI.POI.Count}
-  kind: member of OgreBotAPI.POI
-  what: How many points of interest the current zone has, shipped and your own together. It reads 0 in a zone with none, while you are not settled in a zone and while the travel data loads.
-  returns: int: the current zone's total. A POI of yours that overrides a shipped one counts once.
-  example: echo ${OgreBotAPI.POI.Count}
-
-${OgreBotAPI.POI.Loc[name]}
-  kind: member of OgreBotAPI.POI
-  what: Where a point of interest of the current zone is, shipped or your own. It reads empty for an unknown name, for a POI that names only an actor, while you are not settled in a zone and while the travel data loads.
-  arg name (string): The POI's name, in any case.
-  returns: string: x,y,z to two decimals, or empty when there is no such location.
-  example: echo ${OgreBotAPI.POI.Loc[bell]}
-
-OgreBotAPI.POI:Add[name, x, y, z, sender]
-  kind: method of OgreBotAPI.POI
-  what: Saves a named point of interest in the zone you are in, where you stand or at x,y,z, for every character on this PC. A shipped name is overridden, a name of your own moves to the new spot, and a refusal prints one line and saves nothing.
-  arg name (string): The name, in any case. It cannot be empty, hold a comma or read as a number.
-  arg x (float): X of the spot. Leave x, y and z out to use where you stand. With any of them given all three are needed, and 0,0,0 is refused.
-  arg y (float): Y (height) of the spot.
-  arg z (float): Z of the spot.
-  arg sender (string): Leave this out in a script. The -POI_Add row fills it with the box that sent the line, and every other box does nothing.
-  example: OgreBotAPI.POI:Add["Quest giver",100,20,-250]
-
-OgreBotAPI.POI:Remove[name]
-  kind: method of OgreBotAPI.POI
-  what: Removes a point of interest of your own from the zone you are in, and a shipped POI it was overriding is back. A shipped POI cannot be removed: that and an unknown name print one line and change nothing.
-  arg name (string): The POI's name, in any case.
-  example: OgreBotAPI.POI:Remove["Quest giver"]
-
-OgreBotAPI.POI:Rename[old, new]
-  kind: method of OgreBotAPI.POI
-  what: Renames a point of interest of your own in the zone you are in. A shipped POI, an unknown name and a new name that another POI here holds each print one line and change nothing.
-  arg old (string): The POI's name now, in any case.
-  arg new (string): The new name. It cannot be empty, hold a comma or read as a number.
-  example: OgreBotAPI.POI:Rename["Quest giver","Quest giver east"]
 

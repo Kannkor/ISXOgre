@@ -38,7 +38,7 @@ Build command makes or changes what one MCP button does. You name the button, ch
 |---|---|---|
 | **Label** | The text shown on the button. Required. | the button's current label |
 | **Ask when pressed** | Pressing the button opens the [Ask](mcpask.md) window first, with a field for each of its settings. Blank keeps what the button says; a typed answer changes it for that press only. Greyed out for Raw, which has no settings to ask. |  |
-| **Ready-made** | Fills the builder with a ready-made asking button: Assist, Ogre Follow, OgreFollow Off, CampSpot, Door, Use Item, Auto Target List, Load Profile, the four Travel buttons, Share Quest, Share Mission, Delete Quest, the two Alias changes, Craft Recipe, Craft Last Scribed, CoV, Joust Off, Joust On and Upgrade Item. Save it as it is, or change it first. |  |
+| **Ready-made** | Fills the builder with a ready-made asking button: Assist, Ogre Follow, OgreFollow Off, CampSpot, Door, Use Item, Auto Target List, Load Profile, the four Travel buttons, Share Quest, Share Mission, Delete Quest, the two Alias changes, Craft Recipe, Craft Last Scribed, CoV, Joust Off, Joust On, Upgrade Item and Mount Gear. Save it as it is, or change it first. |  |
 | **OgreConsole** | The command goes through OgreConsole to your characters (the normal choice). | on |
 | **IRC** | The command is sent over IRC instead of OgreConsole. While IRC is not connected it goes through OgreConsole instead.<br>*If the For Who window is set to OC or IRC (not Auto), that choice wins over this one for OgreConsole and IRC buttons.* |  |
 | **Conn** | IRC only: which IRC connection(s) should act on it. Leave empty for every connection.<br>*Ignored when the command ends up going through OgreConsole.* | empty (all) |

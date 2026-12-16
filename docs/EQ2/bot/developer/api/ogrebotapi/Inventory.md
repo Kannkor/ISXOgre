@@ -1,8 +1,8 @@
-# OgreBotAPI.Inventory
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../../index.md).
 </div>
+
+# OgreBotAPI.Inventory
 
 ## Members
 
@@ -572,6 +572,22 @@ OgreBotAPI.Inventory:InitAdornmentInfo[${Me.Name}]
 ```
 
 *Was (OldBot):* `OgreBotAPI:Initialize_AdornmentInfo`
+
+### `MoveMountGear`
+
+`OgreBotAPI.Inventory:MoveMountGear[fw, oldMount, newMount]`
+
+Moves the gear on one of your mounts onto another, after opening as many extra barding slots on the new mount as the old one has (with the Extra Barding Slot items in your bags or Overseer Bag). Free bag slots, locked slots and the items are checked before anything moves; if a run is cut short, the next one finishes it.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `oldMount` | string |  | the mount the gear is on: its name or a part of it. `stop` stops a move that is running |
+| `newMount` | string | `equipped` | the mount the gear goes to: its name or a part of it. `equipped` is the mount you have equipped |
+
+```text
+OgreBotAPI.Inventory:MoveMountGear[${Me.Name},Qaysinnth,equipped]
+```
 
 ### `RedeemKrono`
 

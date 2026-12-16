@@ -1,8 +1,8 @@
-# Run your own fight files
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../index.md).
 </div>
+
+# Run your own fight files
 
 A **fight file** (an encounter file) tells the bot what to do in one named fight: where to stand, what to cast,
 and what to do when the mob does something. A zone file walks the group through the zone; the fight files do the
@@ -74,7 +74,35 @@ did not match your file to this zone.
   themselves.
 
 **By hand:** from a button, a zone file or a script, below. This works while paused and with Disable Auto Setups
-ticked, but the named must still be up in this zone, and either in range or in a fight.
+ticked, but the named must still be up in this zone, and either in range or in a fight. The one exception is a file
+with steps for [before the fight](#before-the-fight-starts).
+
+## Before the fight starts
+
+Some fights are won or lost while the named is still being spawned. `beforeFight` holds steps for that: they run while
+none of the file's nameds is up, and `setup` still runs by itself once the fight starts.
+
+```json
+"beforeFight": {
+  "heardLine": { "text": "gripped by an unyielding power" },
+  "nearSpot": { "spots": [[267.67, 231.24, -93.93]], "within": 40 },
+  "steps": [
+    { "do": "ogreBotUIOption", "id": "checkbox_settings_loot_do_not_loot_corpses", "value": true }
+  ]
+}
+```
+
+Give `heardLine`, `nearSpot` or both:
+
+- **`heardLine`**: a line of the game's own text starts the steps, on every character that gets the line. `text` is the line
+  or a part of it; case does not matter. A line a player types does not count. If the bot is paused, the steps run when it
+  resumes. With **Disable Auto Setups** ticked they do not run by themselves.
+- **`nearSpot`**: a setup you ask for by hand within that distance of one of the spots runs the steps, for a character that
+  missed the line. A setup that gives the named's name does the same; without a `nearSpot` it does so anywhere in the zone.
+
+**Options go back by themselves.** Whatever the steps change with `ogreBotUIOption` returns to each character's own setting
+when the named dies, when the fight ends without a kill, or when you leave the zone. Change an option on each character (no
+`sendTo`): one sent to another character is not put back.
 
 ## From an MCP button
 

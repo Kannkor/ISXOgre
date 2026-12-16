@@ -435,6 +435,12 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.16.036 {#r2026-12-16-036}
+
+*Wednesday, December 16, 2026 at 11:27 AM EST*
+
+- **Fixed** · Navigation: **Travel can open the Apokryphir Vaults door again.** Travelling to The Duchy of the Dead: Apokryphir Vaults, Solo or Heroic, now looks for the door by the name it has on the live servers.
+
 ## 2026.12.15.001 {#r2026-12-15-001}
 
 *Tuesday, December 15, 2026 at 6:00 AM EST*
@@ -5417,7 +5423,7 @@ Build command makes or changes what one MCP button does. You name the button, ch
 |---|---|---|
 | **Label** | The text shown on the button. Required. | the button's current label |
 | **Ask when pressed** | Pressing the button opens the [Ask](mcpask.md) window first, with a field for each of its settings. Blank keeps what the button says; a typed answer changes it for that press only. Greyed out for Raw, which has no settings to ask. |  |
-| **Ready-made** | Fills the builder with a ready-made asking button: Assist, Ogre Follow, OgreFollow Off, CampSpot, Door, Use Item, Auto Target List, Load Profile, the four Travel buttons, Share Quest, Share Mission, Delete Quest, the two Alias changes, Craft Recipe, Craft Last Scribed, CoV, Joust Off, Joust On and Upgrade Item. Save it as it is, or change it first. |  |
+| **Ready-made** | Fills the builder with a ready-made asking button: Assist, Ogre Follow, OgreFollow Off, CampSpot, Door, Use Item, Auto Target List, Load Profile, the four Travel buttons, Share Quest, Share Mission, Delete Quest, the two Alias changes, Craft Recipe, Craft Last Scribed, CoV, Joust Off, Joust On, Upgrade Item and Mount Gear. Save it as it is, or change it first. |  |
 | **OgreConsole** | The command goes through OgreConsole to your characters (the normal choice). | on |
 | **IRC** | The command is sent over IRC instead of OgreConsole. While IRC is not connected it goes through OgreConsole instead.<br>*If the For Who window is set to OC or IRC (not Auto), that choice wins over this one for OgreConsole and IRC buttons.* |  |
 | **Conn** | IRC only: which IRC connection(s) should act on it. Leave empty for every connection.<br>*Ignored when the command ends up going through OgreConsole.* | empty (all) |
@@ -5941,6 +5947,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **Where a run starts**, in the zone you are standing in: **named #** starts at that named's walk, **step #** at that step of the zone file (the number the log and the row show, such as "stopped at step 23 (walk6)"), and **Resume** where the last run stopped. 1 in either box starts from the top. With none of them, IC works it out: the walk to the first named still standing; with no named standing, the first step that begins where you stand (within 30 m, on your level), in a zone that runs in order; otherwise the top. Zoning in always starts from the top.
 > - **Options** decide what happens in and after each zone: loop the list, reset zones first, call home at the end, and more.
 > - **Summon merc if solo** (on by default): once you are inside the zone with nobody else in your group, it summons your mercenary (`merc resume`). On a zone-in that happens as you land, so the mercenary gets the rebuff time too.
+> - **Avoid aggro mobs on the run back** (on by default): a group member who revives and runs back to the group keeps 30 m away from every aggressive mob. The way round may be up to 100 m longer. With no such way it goes past as few mobs as it can.
 > - **Every option is also a command**: `ogre ic -skipshinies` turns one on, `ogre ic -skipshinies=off` turns it off, and one command can carry several. `ogre ic options` lists them all.
 > - **Zone file**: IC File Option 1-3 and IC File Args are for the zone you run. The zone file names the options and reads them.
 > - **Startup Options** are commands sent at the start of every zone, then undone when the run ends.
@@ -12628,7 +12635,7 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
 | `{{ic.zone.file}}` | The file's path inside its root. |
 | `{{ic.zone.entrance}}` | The file's `entrance`. |
 | `{{ic.zone.options.<name>}}` | The file's own `options`. |
-| `{{ic.options.<name>}}` | The IC window's options, as `TRUE`/`FALSE` (or text): `haltAtEnd`, `loop`, `zoneIn`, `resetZones`, `afterWipe`, `skipBoss`, `skipShinies`, `pauseForNoTradeShinies`, `doNotLootNoTradeBossChest`, `im`, `imAfterEachZone`, `imAllGroup`, `summonMenderToSell`, `callGHAfterEachZone`, `stayInZoneUntilZoneReady`, `skipGroupChecks`, `fileOption1` to `fileOption3`, `fileArgs`. |
+| `{{ic.options.<name>}}` | The IC window's options, as `TRUE`/`FALSE` (or text): `haltAtEnd`, `loop`, `zoneIn`, `resetZones`, `afterWipe`, `skipBoss`, `skipShinies`, `pauseForNoTradeShinies`, `doNotLootNoTradeBossChest`, `im`, `imAfterEachZone`, `imAllGroup`, `summonMenderToSell`, `callGHAfterEachZone`, `stayInZoneUntilZoneReady`, `skipGroupChecks`, `avoidAggroOnRunBack`, `fileOption1` to `fileOption3`, `fileArgs`. |
 | `{{ic.run.verdicts.<stepId>}}` | How a step ended, in one word: `killed`, `looted`, `zonedOut` and so on. Every step in [How each step ended](#how-each-step-ended) records one. |
 | `{{ic.run.id}}`, `{{ic.run.attempts}}` | This run's id, and how many tries it has had (1, then one more after each wipe recovery). |
 | `{{ic.run.completed}}`, `{{ic.run.skipped}}` | The steps (by `stepId`) known to be done or skipped. |
@@ -12745,6 +12752,7 @@ combat, then goes on.
 | `waitForCombat` | `true` | Stop for aggro. `true`: on a `nav` leg, aggro on the way gathers the group on the leader and holds until it is clear, then the leg goes on; at each spot (`nav` and `campspot`) the walk holds while anything is fighting the group. `false`: the walk never stops for aggro - the bots still fight, the walk does not wait for them. Or the keys of [`waitForCombat`](#waitforcombat). |
 | `fly` | `false` | With `nav`: fly where it can. |
 | `waitForStragglers` | `true` | With `nav`: wait for anyone who falls far behind on the way. |
+| `avoidAggro` | `false` | With `nav`, on foot: everyone keeps away from every aggressive mob, through walls too. `true`: 30 m, the way round at most 100 m longer. Or `{ "distance": 30, "maxAdded": 100, "strict": false }`. With no such way the walk goes past as few mobs as it can; with `strict` it waits up to 5 minutes for a gap, or does not go and the step fails. A mob already fighting the group does not count. |
 | `exitOnActorAggro` | | An actor's name. The walk ends the moment it is fighting the group. |
 | `fromStart` | `false` | With `campspot`: always start at the first spot. Without it, a group already near a later spot joins the walk there. |
 | `sendTo` | the whole group | Who walks. |
@@ -13131,7 +13139,35 @@ did not match your file to this zone.
   themselves.
 
 **By hand:** from a button, a zone file or a script, below. This works while paused and with Disable Auto Setups
-ticked, but the named must still be up in this zone, and either in range or in a fight.
+ticked, but the named must still be up in this zone, and either in range or in a fight. The one exception is a file
+with steps for [before the fight](#before-the-fight-starts).
+
+## Before the fight starts
+
+Some fights are won or lost while the named is still being spawned. `beforeFight` holds steps for that: they run while
+none of the file's nameds is up, and `setup` still runs by itself once the fight starts.
+
+```json
+"beforeFight": {
+  "heardLine": { "text": "gripped by an unyielding power" },
+  "nearSpot": { "spots": [[267.67, 231.24, -93.93]], "within": 40 },
+  "steps": [
+    { "do": "ogreBotUIOption", "id": "checkbox_settings_loot_do_not_loot_corpses", "value": true }
+  ]
+}
+```
+
+Give `heardLine`, `nearSpot` or both:
+
+- **`heardLine`**: a line of the game's own text starts the steps, on every character that gets the line. `text` is the line
+  or a part of it; case does not matter. A line a player types does not count. If the bot is paused, the steps run when it
+  resumes. With **Disable Auto Setups** ticked they do not run by themselves.
+- **`nearSpot`**: a setup you ask for by hand within that distance of one of the spots runs the steps, for a character that
+  missed the line. A setup that gives the named's name does the same; without a `nearSpot` it does so anywhere in the zone.
+
+**Options go back by themselves.** Whatever the steps change with `ogreBotUIOption` returns to each character's own setting
+when the named dies, when the fight ends without a kill, or when you leave the zone. Change an option on each character (no
+`sendTo`): one sent to another character is not put back.
 
 ## From an MCP button
 
@@ -21911,6 +21947,22 @@ OgreBotAPI.Inventory:InitAdornmentInfo[${Me.Name}]
 
 *Was (OldBot):* `OgreBotAPI:Initialize_AdornmentInfo`
 
+### `MoveMountGear`
+
+`OgreBotAPI.Inventory:MoveMountGear[fw, oldMount, newMount]`
+
+Moves the gear on one of your mounts onto another, after opening as many extra barding slots on the new mount as the old one has (with the Extra Barding Slot items in your bags or Overseer Bag). Free bag slots, locked slots and the items are checked before anything moves; if a run is cut short, the next one finishes it.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `oldMount` | string |  | the mount the gear is on: its name or a part of it. `stop` stops a move that is running |
+| `newMount` | string | `equipped` | the mount the gear goes to: its name or a part of it. `equipped` is the mount you have equipped |
+
+```text
+OgreBotAPI.Inventory:MoveMountGear[${Me.Name},Qaysinnth,equipped]
+```
+
 ### `RedeemKrono`
 
 `OgreBotAPI.Inventory:RedeemKrono[fw]`
@@ -23226,7 +23278,7 @@ OgreBotAPI.Movement:NavStop[${Me.Name}]
 
 ### `NavTo`
 
-`OgreBotAPI.Movement:NavTo[fw, x, y, z, mode=walk, resumemovementafter=]`
+`OgreBotAPI.Movement:NavTo[fw, x, y, z, mode=walk, resumemovementafter=, avoidaggro=]`
 
 Starts a nav trip over the navmesh to the location, replacing any trip under way; it waits while OgreBot is paused and stops when OgreBot closes. It leaves an encounter's trip alone and prints a line saying so, a missing x, y or z or one that is not a number prints an error, and a trip that cannot start prints why.
 
@@ -23238,6 +23290,7 @@ Starts a nav trip over the navmesh to the location, replacing any trip under way
 | `z` | float |  | Z of the location. Not read when x holds the whole location. |
 | `mode` | string | `walk` | fly to fly there; any other word walks. |
 | `resumemovementafter` | word |  | Optional, after the mode: when the trip ends by itself, the camp spot or follow it stopped works again. Left out, they stay off until you resume them. |
+| `avoidaggro` | word |  | Optional, after the mode, in any order with resumemovementafter: avoidaggro:30:100 keeps a walk 30 from every aggressive mob, through walls too, adding at most 100 to its length; with no such way it goes past as few as it can. avoidaggro:30:100:strict does not go at all then, and waits when a mob wanders into the way (5 minutes at most, then the trip fails). avoidaggro alone is avoidaggro:30:100. |
 
 ```text
 OgreBotAPI.Movement:NavTo[${Me.Name},100,20,-250,walk]
@@ -38297,7 +38350,7 @@ A console command is sent as `oc !c <command> <who> ...` - typed in the console,
 - [Console commands: ISXOgreX](console-isxogrex.md) - 9 commands
 - [Console commands: A-B](console-a-b.md) - 46 commands
 - [Console commands: C](console-c.md) - 73 commands
-- [Console commands: D-N](console-d-n.md) - 89 commands
+- [Console commands: D-N](console-d-n.md) - 90 commands
 - [Console commands: O-R](console-o-r.md) - 65 commands
 - [Console commands: S-Z](console-s-z.md) - 83 commands
 
@@ -43752,6 +43805,24 @@ Runs: `OgreBotAPI.Movement:Move2Area`
 oc !c -Move2Area igw:${Me.Name} ${Me.X} ${Me.Y} ${Me.Z} 3
 ```
 
+## `-MoveMountGear`
+
+`-MoveMountGear <who> <oldmount> <newmount>`
+
+Moves all the gear on one of your mounts onto another. The new mount's extra barding slots are opened first with the Extra Barding Slot items in your bags or Overseer Bag, as many as the old mount has. Everything is checked before anything moves; if it is cut short, run it again to finish.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `oldmount` | string |  | The mount the gear is on: its name or a part of it. stop = stop a move that is running. |
+| `newmount` | string | `equipped` | The mount the gear goes to: its name or a part of it. equipped = the mount you have equipped. |
+
+Runs: `OgreBotAPI.Inventory:MoveMountGear`
+
+```text
+oc !c -MoveMountGear ${Me.Name} Qaysinnth
+```
+
 ## `-MoveToAreaNoTarget`
 
 `-MoveToAreaNoTarget <who> <x> <y> <z> <precision>`
@@ -43794,7 +43865,7 @@ oc !c -NavStop igw:${Me.Name}
 
 ## `-NavTo`
 
-`-NavTo <who> <x> <y> <z> <fly>`
+`-NavTo <who> <x> <y> <z> <fly> <avoid>`
 
 Also: `-nav-to`, `-nav_to`
 
@@ -43807,6 +43878,7 @@ Nav (the mesh router) to an x y z, or to a point of interest in this zone. Left 
 | `y` | float | `${Me.Y}` | Y |
 | `z` | float | `${Me.Z}` | Z |
 | `fly` | string | `nofly` | fly flies the trip; nofly walks it. |
+| `avoid` | string | `off` | Keep off aggressive mobs on a walk: avoidaggro:&lt;distance>:&lt;most it may add to the walk>, with :strict on the end to not go at all when no way keeps off them all. avoidaggro alone is avoidaggro:30:100. off = do not. |
 
 Runs: `OgreBotAPI.Movement:NavTo`
 

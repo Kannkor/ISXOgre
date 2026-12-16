@@ -1468,6 +1468,24 @@ Runs: `OgreBotAPI.Movement:Move2Area`
 oc !c -Move2Area igw:${Me.Name} ${Me.X} ${Me.Y} ${Me.Z} 3
 ```
 
+## `-MoveMountGear`
+
+`-MoveMountGear <who> <oldmount> <newmount>`
+
+Moves all the gear on one of your mounts onto another. The new mount's extra barding slots are opened first with the Extra Barding Slot items in your bags or Overseer Bag, as many as the old mount has. Everything is checked before anything moves; if it is cut short, run it again to finish.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `oldmount` | string |  | The mount the gear is on: its name or a part of it. stop = stop a move that is running. |
+| `newmount` | string | `equipped` | The mount the gear goes to: its name or a part of it. equipped = the mount you have equipped. |
+
+Runs: `OgreBotAPI.Inventory:MoveMountGear`
+
+```text
+oc !c -MoveMountGear ${Me.Name} Qaysinnth
+```
+
 ## `-MoveToAreaNoTarget`
 
 `-MoveToAreaNoTarget <who> <x> <y> <z> <precision>`
@@ -1510,7 +1528,7 @@ oc !c -NavStop igw:${Me.Name}
 
 ## `-NavTo`
 
-`-NavTo <who> <x> <y> <z> <fly>`
+`-NavTo <who> <x> <y> <z> <fly> <avoid>`
 
 Also: `-nav-to`, `-nav_to`
 
@@ -1523,6 +1541,7 @@ Nav (the mesh router) to an x y z, or to a point of interest in this zone. Left 
 | `y` | float | `${Me.Y}` | Y |
 | `z` | float | `${Me.Z}` | Z |
 | `fly` | string | `nofly` | fly flies the trip; nofly walks it. |
+| `avoid` | string | `off` | Keep off aggressive mobs on a walk: avoidaggro:&lt;distance>:&lt;most it may add to the walk>, with :strict on the end to not go at all when no way keeps off them all. avoidaggro alone is avoidaggro:30:100. off = do not. |
 
 Runs: `OgreBotAPI.Movement:NavTo`
 
