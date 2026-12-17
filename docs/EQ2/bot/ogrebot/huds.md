@@ -35,9 +35,21 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 
 
 
+## Nearest Shiny
+
+[![Nearest Shiny](../assets/ogrebot/tab-huds-s3.png)](../assets/ogrebot/tab-huds-s3.png "Click for full size")
+
+| Option | What it does | Default |
+|---|---|---|
+| **Display nearest shiny** | Shows one line with the closest shiny in the zone: how far away it is, and how far above (+) or below (-) you it sits. A shiny is the same one the auto-loot would collect: a '?' or '!', or a resource with a '?' in its name. The line is blank when there is none. | off |
+| **X** | How far from the left edge of the screen the Nearest Shiny line starts, in pixels. | blank (300) |
+| **Y** | How far down from the top of the screen the Nearest Shiny line sits, in pixels. | blank (250) |
+
+
+
 ## Group Information
 
-[![Group Information](../assets/ogrebot/tab-huds-s3.png)](../assets/ogrebot/tab-huds-s3.png "Click for full size")
+[![Group Information](../assets/ogrebot/tab-huds-s4.png)](../assets/ogrebot/tab-huds-s4.png "Click for full size")
 
 | Option | What it does | Default |
 |---|---|---|
@@ -53,7 +65,7 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 
 ## Raid Information
 
-[![Raid Information](../assets/ogrebot/tab-huds-s4.png)](../assets/ogrebot/tab-huds-s4.png "Click for full size")
+[![Raid Information](../assets/ogrebot/tab-huds-s5.png)](../assets/ogrebot/tab-huds-s5.png "Click for full size")
 
 | Option | What it does | Default |
 |---|---|---|
@@ -72,7 +84,7 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 
 ## Raid Options
 
-[![Raid Options](../assets/ogrebot/tab-huds-s5.png)](../assets/ogrebot/tab-huds-s5.png "Click for full size")
+[![Raid Options](../assets/ogrebot/tab-huds-s6.png)](../assets/ogrebot/tab-huds-s6.png "Click for full size")
 
 | Option | What it does | Default |
 |---|---|---|
@@ -85,7 +97,7 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 
 ## OSA - NPC On-Screen-Assistant
 
-[![OSA - NPC On-Screen-Assistant](../assets/ogrebot/tab-huds-s6.png)](../assets/ogrebot/tab-huds-s6.png "Click for full size")
+[![OSA - NPC On-Screen-Assistant](../assets/ogrebot/tab-huds-s7.png)](../assets/ogrebot/tab-huds-s7.png "Click for full size")
 
 | Option | What it does | Default |
 |---|---|---|

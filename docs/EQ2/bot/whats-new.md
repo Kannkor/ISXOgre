@@ -10,6 +10,17 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.17.002 {#r2026-12-17-002}
+
+*Thursday, December 17, 2026 at 5:27 AM EST*
+
+- **New** · Bot: **Healers can walk to a body to res it.** Two new boxes on the Other tab, one for in combat and one for out of combat, let a healer whose res is ready walk on the navmesh to a body out of its reach, res it, and walk back to the camp spot, with offensive abilities held until it is back. The box beside them sets how far it may go, 50 meters when left blank. Healers also tell each other which body they are ressing, so two of them no longer spend a res on the same body.
+- **Fixed** · Bot: **Fly up and fly down no longer turn the camp spot off.** `-flyup` and `-flydown` now only hold the key until `-flystop`, as in Classic, and the camp spot keeps working the whole time. In a water fight that ports you under the water, you swim back to the top while the camp spot brings you back to your spot. Before, fly up turned the camp spot off and it stayed off after `-flystop`.
+- **Fixed** · Bot: **No Offensive and No Defensive now stop every cast the bot makes on its own.** Heroic opportunities, Bulwark of Order, Mortal Coil, channeler conduits, Intercept, Confront Fear, the stunned cure, Consume Items and Auto Hunt's pull now wait under No Offensive (harmful abilities) and No Defensive (beneficial ones), as the cast stack already did. What you or a fight file cast is not held. Anashti Sul's curse in Palace of the Ancient One now stops a character's casting on the pulse it lands.
+- **Fixed** · Bot: **Rezzes no longer stall after a refused or cancelled rez.** A rez that is refused, interrupted or cancelled no longer keeps every rez off that body for 10 seconds: the next body in reach is tried, and a refused body waits a little longer each time. A group rez such as Senescence now finishes while anyone is still dead, even if the body it aimed at gets up. Channeled Resurrection now waits for a body within its 8 meters instead of spending its reuse on one too far away.
+- **Fixed** · Instance Controller: **Looting no longer walks off big drops, and a death between walks starts the res run.** The instance controller no longer sends the group to a corpse or shiny whose way there drops more than 5 m off a ledge, and a walk that comes in reach of one partway down a drop keeps going until the toon lands. If the character running the instance controller dies before the group's next walk has started, the res run now begins (a res, else a revive and back) instead of the run waiting forever.
+- **Fixed** · Navigation: **Navigation flies down drops too tight to glide off.** On a flying mount where you can fly, navigation no longer walks off a drop whose landing has no room for the mount's glide. It flies down to the landing and walks on from there. Before, the glide could carry the character past a narrow ledge and into a fatal fall.
+
 ## 2026.12.16.037 {#r2026-12-16-037}
 
 *Wednesday, December 16, 2026 at 1:21 PM EST*

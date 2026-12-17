@@ -518,7 +518,7 @@ OgreBotAPI.Movement:FaceUnlock[${Me.Name}]
 
 `OgreBotAPI.Movement:FlyDown[fw]`
 
-Holds your fly down key (End unless you have bound another) until Movement:FlyStop, ending a nav trip or move that is under way; a movement block pauses it, and it lets go after 30 seconds without moving. Use Movement:LandFlyingMount to descend and stop on landing.
+Holds your fly down key (End unless you have bound another) until Movement:FlyStop, beside whatever moves you, with the same rules as Movement:FlyUp. Use Movement:LandFlyingMount to descend and stop on landing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -534,7 +534,7 @@ OgreBotAPI.Movement:FlyDown[${Me.Name}]
 
 `OgreBotAPI.Movement:FlyStop[fw]`
 
-Ends Movement:FlyUp or Movement:FlyDown and lets go of both fly keys, unless a nav flight is holding one.
+Ends Movement:FlyUp or Movement:FlyDown and lets go of both fly keys, unless a nav flight or another mover that steers up or down is holding one.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -550,7 +550,7 @@ OgreBotAPI.Movement:FlyStop[${Me.Name}]
 
 `OgreBotAPI.Movement:FlyUp[fw]`
 
-Holds your fly up key (Home unless you have bound another) until Movement:FlyStop, ending a nav trip or move that is under way; a movement block pauses it, and it lets go after 30 seconds without climbing. It only climbs when you are on a flying mount or swimming.
+Holds your fly up key (Home unless you have bound another) until Movement:FlyStop, beside whatever moves you: the camp spot and follow keep working, so in water you stay at the surface while the camp spot pulls you back. A mover that steers up or down itself (a nav flight, follow matching a flying or swimming leader) goes first, a movement block lifts the key until it ends, and camping, zoning, death or closing OgreBot let it go; it only climbs on a flying mount or swimming.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|

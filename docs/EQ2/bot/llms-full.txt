@@ -435,6 +435,17 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.17.002 {#r2026-12-17-002}
+
+*Thursday, December 17, 2026 at 5:27 AM EST*
+
+- **New** · Bot: **Healers can walk to a body to res it.** Two new boxes on the Other tab, one for in combat and one for out of combat, let a healer whose res is ready walk on the navmesh to a body out of its reach, res it, and walk back to the camp spot, with offensive abilities held until it is back. The box beside them sets how far it may go, 50 meters when left blank. Healers also tell each other which body they are ressing, so two of them no longer spend a res on the same body.
+- **Fixed** · Bot: **Fly up and fly down no longer turn the camp spot off.** `-flyup` and `-flydown` now only hold the key until `-flystop`, as in Classic, and the camp spot keeps working the whole time. In a water fight that ports you under the water, you swim back to the top while the camp spot brings you back to your spot. Before, fly up turned the camp spot off and it stayed off after `-flystop`.
+- **Fixed** · Bot: **No Offensive and No Defensive now stop every cast the bot makes on its own.** Heroic opportunities, Bulwark of Order, Mortal Coil, channeler conduits, Intercept, Confront Fear, the stunned cure, Consume Items and Auto Hunt's pull now wait under No Offensive (harmful abilities) and No Defensive (beneficial ones), as the cast stack already did. What you or a fight file cast is not held. Anashti Sul's curse in Palace of the Ancient One now stops a character's casting on the pulse it lands.
+- **Fixed** · Bot: **Rezzes no longer stall after a refused or cancelled rez.** A rez that is refused, interrupted or cancelled no longer keeps every rez off that body for 10 seconds: the next body in reach is tried, and a refused body waits a little longer each time. A group rez such as Senescence now finishes while anyone is still dead, even if the body it aimed at gets up. Channeled Resurrection now waits for a body within its 8 meters instead of spending its reuse on one too far away.
+- **Fixed** · Instance Controller: **Looting no longer walks off big drops, and a death between walks starts the res run.** The instance controller no longer sends the group to a corpse or shiny whose way there drops more than 5 m off a ledge, and a walk that comes in reach of one partway down a drop keeps going until the toon lands. If the character running the instance controller dies before the group's next walk has started, the res run now begins (a res, else a revive and back) instead of the run waiting forever.
+- **Fixed** · Navigation: **Navigation flies down drops too tight to glide off.** On a flying mount where you can fly, navigation no longer walks off a drop whose landing has no room for the mount's glide. It flies down to the landing and walks on from there. Before, the glide could carry the character past a narrow ledge and into a fatal fall.
+
 ## 2026.12.16.037 {#r2026-12-16-037}
 
 *Wednesday, December 16, 2026 at 1:21 PM EST*
@@ -3456,6 +3467,16 @@ HUDs puts live text straight onto your game screen: the nearest mob, the nearest
 
 
 
+## Nearest Shiny
+
+| Option | What it does | Default |
+|---|---|---|
+| **Display nearest shiny** | Shows one line with the closest shiny in the zone: how far away it is, and how far above (+) or below (-) you it sits. A shiny is the same one the auto-loot would collect: a '?' or '!', or a resource with a '?' in its name. The line is blank when there is none. | off |
+| **X** | How far from the left edge of the screen the Nearest Shiny line starts, in pixels. | blank (300) |
+| **Y** | How far down from the top of the screen the Nearest Shiny line sits, in pixels. | blank (250) |
+
+
+
 ## Group Information
 
 | Option | What it does | Default |
@@ -3857,7 +3878,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogre
 
 # Other
 
-Other holds options that do not have a tab of their own yet. The left column asks a dirge for Confront Fear when you have revive sickness, stops a few automatic cast cancels, and lets you accept group invites from any player nearby. The right column is a list of abilities the bot uses when you are stunned, stifled or rooted and have a detrimental on you, because the normal Cast Stack cannot act then.
+Other holds options that do not have a tab of their own yet. The left column asks a dirge for Confront Fear when you have revive sickness, stops a few automatic cast cancels, can walk a healer to a body to res it, and lets you accept group invites from any player nearby. The right column is a list of abilities the bot uses when you are stunned, stifled or rooted and have a detrimental on you, because the normal Cast Stack cannot act then.
 
 | Option | What it does | Default |
 |---|---|---|
@@ -3869,6 +3890,9 @@ Other holds options that do not have a tab of their own yet. The left column ask
 | **[NOT RECOMMENDED] Do not cancel group cures when no one has a detrimental.** | Normally the bot stops a group cure mid-cast when nobody needs it any more. Tick this to let it finish anyway.<br>*Some raid scripts tick this during a fight.* | off |
 | **[NOT RECOMMENDED] Do not cancel cure curse when no one has a curse.** | Normally the bot stops a Cure Curse mid-cast when the target no longer has a curse. Tick this to let it finish anyway. | off |
 | **[NOT RECOMMENDED] Do not cancel res when the person has been res'd already.** | Normally the bot stops a res mid-cast when the target is no longer a corpse, for example because someone else res'd them first. Tick this to let it finish anyway. | off |
+| **Move to a body to res it, in combat.** | Off unless you tick it. In combat, when your res is ready and a dead group or raid member is out of its reach or out of sight, the bot walks you on the navmesh to the nearest spot within the res's reach less 10% (and at least 2 m less) with a clear line to the body, casts the res as soon as your cast bar is free, then walks you back to the camp spot if one is on. Offensive abilities wait until you are back; heals and other defensive abilities still cast.<br>*It never walks to a body lying in lava or in water that hurts, nor while a fight's or the zone script's walk has you, and it goes only when the walk on the navmesh is within the limit too. Only a Res row that reses one body walks: a row that needs 2 or more bodies (its # count) never does. It waits at most 7 seconds at the body for the res to start; if it does not, the log says why (each Res row's state and what was on your cast bar). Healers tell each other which body they are ressing or walking to, so two of them do not go for the same one. Pausing, closing the bot or dying stops it where it stands. Leave it off in fights where walking can kill you, for example where the floor around a body hurts.* | off |
+| **Move to a body to res it, out of combat.** | Off unless you tick it. The same walk as the box above, out of combat. A walk keeps to the box it started under: a fight that starts or ends on the way does not turn it back.<br>*It never walks to a body lying in lava or in water that hurts, nor while a fight's or the zone script's walk has you, and it goes only when the walk on the navmesh is within the limit too. Only a Res row that reses one body walks: a row that needs 2 or more bodies (its # count) never does. It waits at most 7 seconds at the body for the res to start; if it does not, the log says why (each Res row's state and what was on your cast bar). Healers tell each other which body they are ressing or walking to, so two of them do not go for the same one. Pausing, closing the bot or dying stops it where it stands.* | off |
+| **Farthest to move for a res (meters)** | The farthest a body may be for the two boxes above, both in a straight line and on foot. Blank, 0 or not a number means 50 meters. | blank (50 m) |
 | **[NOT RECOMMENDED] Accept group/raid invites from ANYONE nearby.** | Accepts a group or raid invite from any player your client can see, not only from your own characters. It only works when 'Accept Invites' on the Settings tab is ticked too.<br>*Invites from your own characters are accepted by 'Accept Invites' alone.* | off |
 | **Use these while stunned / stifled / rooted:** | While the bot is running and you are stunned, stifled or rooted with a detrimental on you, it casts the first ready ability from the list below. Useful because the normal Cast Stack cannot cast in that state.<br>*Does nothing while 'Disable CS_Cure' on the Settings tab is ticked. The Enable/Disable Cures commands flip this box.* | off |
 | **Delay between casts (seconds)** | How long to wait after one of these abilities fires before the next one may. Decimals work. Blank or not a number means 3 seconds; 0 means no wait. | empty (3 seconds) |
@@ -12935,8 +12959,9 @@ not counting fights. For corpses, `within` and `corpsesWithin` go up to `100`, a
 `corpses` that is not `true` or `false`, or a `corpsesWithin` that is not a number above 0, is ignored. The load says
 each of these.
 
-A corpse or shiny lying in lava is left where it is, unless it can be looted from where the group already stands. The
-log says which ones were left.
+A corpse or shiny lying in lava is left where it is, unless it can be looted from where the group already stands. So is
+one whose way there drops more than 5 m off a ledge. The log says which ones were left, and why. A walk to a corpse or
+shiny never stops in mid-air: when it comes in reach partway down a drop, the walk goes on until the toon lands.
 
 It records `looted`, `nothingToLoot`, `left` (something was left, said in the log) or `skipped`. On a chest step it is
 the chest's result; the corpses are added to the same log line. A loot step never fails the zone.
@@ -23051,7 +23076,7 @@ OgreBotAPI.Movement:FaceUnlock[${Me.Name}]
 
 `OgreBotAPI.Movement:FlyDown[fw]`
 
-Holds your fly down key (End unless you have bound another) until Movement:FlyStop, ending a nav trip or move that is under way; a movement block pauses it, and it lets go after 30 seconds without moving. Use Movement:LandFlyingMount to descend and stop on landing.
+Holds your fly down key (End unless you have bound another) until Movement:FlyStop, beside whatever moves you, with the same rules as Movement:FlyUp. Use Movement:LandFlyingMount to descend and stop on landing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -23067,7 +23092,7 @@ OgreBotAPI.Movement:FlyDown[${Me.Name}]
 
 `OgreBotAPI.Movement:FlyStop[fw]`
 
-Ends Movement:FlyUp or Movement:FlyDown and lets go of both fly keys, unless a nav flight is holding one.
+Ends Movement:FlyUp or Movement:FlyDown and lets go of both fly keys, unless a nav flight or another mover that steers up or down is holding one.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -23083,7 +23108,7 @@ OgreBotAPI.Movement:FlyStop[${Me.Name}]
 
 `OgreBotAPI.Movement:FlyUp[fw]`
 
-Holds your fly up key (Home unless you have bound another) until Movement:FlyStop, ending a nav trip or move that is under way; a movement block pauses it, and it lets go after 30 seconds without climbing. It only climbs when you are on a flying mount or swimming.
+Holds your fly up key (Home unless you have bound another) until Movement:FlyStop, beside whatever moves you: the camp spot and follow keep working, so in water you stay at the surface while the camp spot pulls you back. A mover that steers up or down itself (a nav flight, follow matching a flying or swimming leader) goes first, a movement block lifts the key until it ends, and camping, zoning, death or closing OgreBot let it go; it only climbs on a flying mount or swimming.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|

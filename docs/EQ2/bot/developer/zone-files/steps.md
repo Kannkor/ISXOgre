@@ -115,8 +115,9 @@ not counting fights. For corpses, `within` and `corpsesWithin` go up to `100`, a
 `corpses` that is not `true` or `false`, or a `corpsesWithin` that is not a number above 0, is ignored. The load says
 each of these.
 
-A corpse or shiny lying in lava is left where it is, unless it can be looted from where the group already stands. The
-log says which ones were left.
+A corpse or shiny lying in lava is left where it is, unless it can be looted from where the group already stands. So is
+one whose way there drops more than 5 m off a ledge. The log says which ones were left, and why. A walk to a corpse or
+shiny never stops in mid-air: when it comes in reach partway down a drop, the walk goes on until the toon lands.
 
 It records `looted`, `nothingToLoot`, `left` (something was left, said in the log) or `skipped`. On a chest step it is
 the chest's result; the corpses are added to the same log line. A loot step never fails the zone.
