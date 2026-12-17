@@ -33,6 +33,13 @@ combat, then goes on.
 | `killTypes` | `["NPC"]` | With `killWithin`: the kinds of mob to stop for, as for [`trash`](#trash): `"NPC"`, `"NamedNPC"`, `"Special"`. |
 | `killLimitMs` | `120000` | With `killWithin`: the longest one stop may take. Then the mob is left behind, the console says so, and the walk goes on. |
 
+**How a `campspot` walk starts.** If the IC character is more than 30 m from the first spot when the step begins,
+everyone navs there first, then the campspot walk starts. If the first spot is 30 m away or less, the group goes
+straight there. After the first spot, every leg is a straight line, however far. If that first nav fails, a first
+spot up to 60 m away is walked to in a straight line anyway; farther than that, the step fails. So a spot just
+through a wall, in the room next door, is close enough for a straight line, and the group runs into the wall. Use
+`nav` for any leg that has to go around something: a `nav` walk still turns everyone's camp spot on at its last spot.
+
 **Example: walk to the named, killing the trash on the way.** The group walks past two spots to the named. Any mob
 that comes within 15 m of the IC character stops the walk until it is dead. A mob that is not dead after a minute is
 left behind.
