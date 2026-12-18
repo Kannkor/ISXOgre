@@ -435,6 +435,22 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.18.002 {#r2026-12-18-002}
+
+*Friday, December 18, 2026 at 5:30 AM EST*
+
+- **New** · Bot: **New Game Features tab - what each character can use that the bot cannot see.** The Game Features tab, beside Admin, keeps what the game knows but a script cannot read: the guild hall's Neriondalon teleporter and the Friends & Family teleporters. The bot learns most by itself, travel routes through the Neriondalon teleporter by it, and a script asks with ${OgreBotAPI.Roster.GameFeature[Name,neriondalon_teleporter]}. Set or Reset a row any time.
+- **New** · Instance Controller: **Instance controller can go on after a failed zone.** A new option in the IC window, Go on after a failed zone (off by default), is for a list nobody is watching, such as overnight: when a zone fails and everyone is alive and in it, the group evacuates and tries the zone once more, and otherwise everyone is revived, the After a lost zone choice runs, and the list moves on to the next zone. Each zone it gives up is marked red, said in the log and on the console, and listed again when the list ends; if 3 zones in a row are given up, the list stops.
+- **Changed** · Bot: **Mercenary training restarts at once, with no window.** When training stops on your mercenary, the bot starts the next one straight away with the game's own command, instead of opening the character window, picking the Mercenary tab and clicking through it. Your windows are left exactly as they were. A mercenary you have out stays out, and one that is put away is summoned and then put away again.
+- **Changed** · Bot: **Mount Gear shows how far a move is.** The Mount Gear window now has a progress bar that counts every piece taken off, every barding slot opened and every piece put on, with a line saying what it is doing. The window opens by itself whenever a move starts, including **-MoveMountGear** with **auto** or a named mount.
+- **Changed** · Bot: **The mercenary training ding sounds at most once an hour.** Levelling a mercenary with training potions stops its training after every potion, and each stop used to ding. The message still goes to the group every time, but the ding sounds at most once an hour.
+- **Changed** · Navigation: **One toon pulls the group into the Descent to Val'Zyroth hubs.** A group traveling to Keramos Caverns, Khor Boldir or The Duchy of the Dead now sends one toon to the hub door, and everyone else waits where they land, because one click takes the whole group in. A toon whose account has the guild hall's Neriondalon teleporter goes straight to the hub, comes back out, and pulls the group in once they arrive. With nobody like that, the first toon to reach Val'Zyroth Ness pulls, and for The Duchy of the Dead everyone still runs.
+- **Changed** · Console: **Depot window clean-up no longer shows as an error.** When `ogre im depot` closes a depot window the game left open, or one that reopened itself after Deposit All, it now writes that only to the session log. It no longer appears as an error in OgreConsole, because it is normal game behaviour that the depot run handles.
+- **Fixed** · Bot: **Mercenary and mount training restart while the bot is paused.** When the game says training has stopped on your mercenary, the bot now starts it again even while it is paused, as the classic bot did. The same goes for restarting mount training and the Auto Temp training items. A mercenary you have out stays out; only one the bot had to summon is put away again afterwards.
+- **Fixed** · Bot: **Mercenary training restarts in a full group.** When training stopped on your mercenary and you were in a full group, the bot gave up with "In a full group. Can't summon a merc." even though your mercenary was already out. Now it stops only when it would have to summon the mercenary.
+- **Fixed** · Bot: **Profile Parts can be made from a tab you already have.** On the Profile Parts tab, choose the Tab, type a name and press Create: the new shared file starts with that tab's current settings, and the tab is added to it, so nothing on screen changes. Adding a tab to a file that does not hold that tab yet also copies the tab's settings in, instead of loading it blank. A file that already holds the tab is not changed, and its shared settings are what load.
+- **Fixed** · Navigation: **A paused bot fights when travel stops for aggro.** When a trip stops because something attacked the character (you cannot take off with aggro), a paused bot is now resumed so it can fight, and paused again when the fight is over. Before, the character stood still taking hits, and the group's combat could hold other members in place too.
+
 ## 2026.12.17.003 {#r2026-12-17-003}
 
 *Thursday, December 17, 2026 at 5:44 AM EST*
@@ -2705,7 +2721,7 @@ Settings covers the bot's everyday conveniences outside combat. 'Pop up windows'
 | Option | What it does | Default |
 |---|---|---|
 | **Auto Follow Mode** | Turns Auto Follow on: out of combat, with nothing to attack, the bot starts the game's own /follow on the person named in 'Auto Follow:' on the Setup tab, when they are in your group, alive and within 'Auto Follow within'. It also lets the `-forcefollow` command start that follow. When off, neither does anything.<br>*It will not follow a character who is dead or nearly dead.* | off |
-| **Do not auto-level Mercenary** | Unticked, when the game says training has stopped on your mercenary, the bot starts it again three seconds later (the -CheckMercenaryTraining command). Tick this to leave it stopped.<br>*The fleet is told "<name> -> <the line>" with a ding either way. When training stops on your mount, the bot always starts it again; that has no box.* | off |
+| **Do not auto-level Mercenary** | Unticked, when the game says training has stopped on your mercenary, the bot starts it again at once with the game's own command (the -CheckMercenaryTraining command), without opening any window. Tick this to leave it stopped.<br>*It runs while the bot is paused too. A merc you have out stays out; one the check had to summon is put away again when it is done. The fleet is told "<name> -> <the line>" either way, with a ding at most once an hour (levelling with potions stops training each time). When training stops on your mount, the bot always starts it again; that has no box.* | off |
 | **Disable OgreFly** | When following, the bot normally takes off, flies at the leader's height and lands with them. Tick this to keep following on the ground only. Swimming to the leader's depth still works. | off |
 | **Skip cutscenes** | While a cutscene plays (the game moves you onto a flythrough), the bot presses Esc a second after it starts, and again every three seconds if it is still playing.<br>*It only acts while the bot is running; paused, it leaves the cutscene alone.* | off |
 | **Close F2P upsell window** | Closes the All-Access upsell window when the game shows it, checking once a second while you are out of combat. For free-to-play accounts. | off |
@@ -4449,6 +4465,39 @@ EQ2Chars is your list of characters. It does two jobs. Every character on it is 
 
 ---
 
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogrebot/game-features.md
+
+# Game Features
+
+Game Features holds things the game knows about a character that the bot cannot read for itself: whether the account may use the guild hall's Neriondalon teleporter, and the Friends & Family teleporters. The bot fills most of them in by itself, and travel uses them to plan routes. Any script can ask with ${OgreBotAPI.Roster.GameFeature[<character>,<feature>]}, even far from the guild hall.
+
+| Option | What it does | Default |
+|---|---|---|
+| **This character's answers** | One row per feature, for the character you are playing, with its answer (Yes, No or Not set) and who gave it: you, the game, or the account features list. Hover a row to see how it is learned. | every feature Not set |
+| **Reset All** | Puts every feature of this character back to Not set. It asks first. |  |
+
+
+
+## Game Features
+
+| Control | What it does |
+|---|---|
+| **Yes / No** | Saves this character's answer for that feature at once. The chosen answer is the solid button. |
+| **Reset** | Puts that feature back to Not set, for when the answer has changed, such as after an account upgrade. Shown only when the feature has an answer. |
+
+
+
+## Good to know
+
+- Each feature has three answers: Yes, No, and Not set. Not set means nobody has said yet, and a script reads it as Unknown, never as No.
+- The bot learns by itself: clicking the Neriondalon teleporter answers No when the game refuses it and Yes when its destination window opens, and the Scars of Destruction Friends & Family row comes from the game's account features list. The row says who answered.
+- Your own Yes or No is never changed by the bot. Reset puts a row back to Not set, so the bot can learn it again, for example after an account upgrade.
+- Travel uses the answers: Yes is a way to go and No is not. A Neriondalon teleporter that is Not set is tried, and a refusal on the way is recorded and the trip planned again. The Friends & Family rows are only used once they say Yes.
+- The answers belong to the character, not the profile: each character has its own file, Scripts\OgreSave\EQ2\GameFeatures\<server>_<character>.json. Answers travel kept before are moved here by themselves.
+
+
+---
+
 Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogrebot/key-binds.md
 
 # Key Binds
@@ -4541,16 +4590,16 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogre
 
 # Profile Parts
 
-Profile Parts lets several characters share one tab's settings: you point a tab (for example the Cast Stack) at a shared file, and every character pointed at that file reads and saves that tab there. Click a row in the list to change which file that tab uses.
+Profile Parts lets several characters share one tab's settings: you point a tab (for example the Cast Stack) at a shared file, and every character pointed at that file reads and saves that tab there. To make one from a tab you already have, choose the Tab, type a name and press Create. Click a row in the list to change which file that tab uses.
 
 | Option | What it does | Default |
 |---|---|---|
 | **Enable Profile Parts** | Master switch. On: each tab listed below loads from, and saves to, its shared file. Off: every tab uses your own profile, and the list is kept for later.<br>*Takes effect at once by reloading your profile. Save your other changes first.* | off |
-| **New file name** | Name for a new, empty shared file, without .json. | empty |
-| **Create** | Creates the empty shared file Profiles\Shared\<name>.json so it appears in the File list.<br>*Refuses if a file with that name already exists; pick it from the File list instead.* |  |
+| **New file name** | Name for the new shared file, without .json. | empty |
+| **Create** | Creates Profiles\Shared\<name>.json holding the chosen Tab's current settings, and adds that tab to it: the tab looks the same, and now loads from and saves to the shared file. Copy that file to another PC or character, choose it in File and press Add to use it there.<br>*Choose the Tab first. Unsaved changes on that tab go into the new file. Refuses if a file with that name already exists; pick it from the File list instead.* |  |
 | **Tab:** | Which part of your profile to share: every tab is listed, even one you have not saved anything on yet, plus your class tab and any other section your profile already holds. | empty |
 | **File:** | Which shared file that tab should use: the files in Profiles\Shared. | empty |
-| **Add AND load tab immediately** | Points the chosen tab at the chosen file and reloads your profile, so that tab now shows and saves the shared settings. When the chosen tab is already listed, the button says Update and moves it to the chosen file.<br>*Needs Enable Profile Parts ticked to have any effect.* |  |
+| **Add AND load tab immediately** | Points the chosen tab at the chosen file and reloads your profile, so that tab now shows and saves the shared settings. A file that does not hold that tab yet first gets the tab's current settings, so the tab never loads blank. When the chosen tab is already listed, the button says Update and moves it to the chosen file.<br>*Needs Enable Profile Parts ticked to have any effect. A file that already holds the tab is not changed: its shared settings are what load.* |  |
 | **Profile Parts in use** | Each shared tab and the file it uses ('from <file>.json'). Click a row to put its tab and file in the Tab and File boxes above, to change its file and press Update. Double-click a row to switch it off or on: a struck-through row ('would use') is switched off and uses your own profile. The x stops sharing that tab. | empty |
 
 
@@ -6006,7 +6055,8 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 >
 > - Zone files are read once: after you add, delete or change one (your custom folder too), press **Reload** at the top, or type `ogre ic reload`. Reopening OgreBot does not read them again. A zone already running keeps the steps it started with.
 > - Closing this window stops a running list, the same as End.
-> - If a zone fails, the group stays in that zone and the list stops.
+> - If a zone fails, the group stays in that zone and the list stops, so it can be looked at.
+> - **Go on after a failed zone** (End of each zone, off by default) is for a list nobody is watching, such as overnight. When a zone fails and everyone is alive and in it, the group evacuates and tries the zone once more. Otherwise, or if that fails too, everyone is revived, the **After a lost zone** choice runs, and the list moves on. If 3 zones in a row are given up, the list stops.
 > - Every zone file must say how it leaves the zone (a `zoneOut` step). A zone file with a problem still shows in the list, in red and marked "not valid": click it, and the bar under the list says what to fix. It cannot be queued until it is fixed.
 > - While IC travels the group to a zone, the bots keep running and fight what they meet on the way. Nobody follows anyone during the trip: each toon walks its own route. On arrival everyone has a few seconds to rebuff before the zone starts.
 > - **Pause the group for the trip** (under Zone in first, off by default): OgreBot is paused while IC travels the group, so buffs that drop at each zone line are not recast out in the world. A toon that gets attacked on the way is resumed to fight, then paused again. On arrival everyone is resumed.
@@ -6102,7 +6152,8 @@ When the window is too short for every option, the option grid scrolls (the list
 | **Halt at end of zone** | When a zone's steps finish cleanly, IC pauses itself inside the zone, before the exit and zone-out steps. OgreBot keeps running. The Pause button becomes Resume; pressing it runs the zone-out and the list continues. If the group leaves the zone while held, the zone counts as done and IC stays paused until Resume.<br>*A zone file's own zone-out step can do the hold instead. That way also sends an OgreConsole message and speaks '<name> IC' aloud (text-to-speech). Not applied to a failed zone. Also a console switch: `ogre ic -haltAtEnd` (`=off` turns it off).* | off |
 | **Call to GH after each zone** | When a zone's steps are done (after any Halt at end of zone), the group is called to the guild hall INSTEAD of zoning out: the group's bots are paused, you run GetToGH and the rest of the group is sent the same, and the bots are resumed when everyone has landed. Nothing of the zone file's exit runs; the next zone starts from the guild hall. A call that fails, or takes more than 180 seconds, ends the zone all the same (a carry-on failure, like a failed exit).<br>*When it is on, Stay until a zone is ready is not used. Also a console switch: `ogre ic -callGHAfterEachZone` (`=off` turns it off).* | off |
 | **Stay until a zone is ready** | When a zone's steps are done, before the zone-out, the group waits INSIDE the zone until a zone still on the list can be run: not locked, or resettable. The zone you are in counts too: it is zoned out of, reset and run again. The lockout table is read once; when nothing is ready, it is read again when the first lockout among those zones ends. Untick it to let the group go.<br>*Not used when Call to GH after each zone is on, or when Stop after this zone is ticked (there is no next zone to wait for). Also a console switch: `ogre ic -stayInZoneUntilZoneReady` (`=off` turns it off).* | off |
-| **After a lost zone: Call to guild hall / Call to home / nothing** | When a zone is given up because all its wipe-recovery tries are used: everyone is revived first (up to 60 seconds), then this runs. 'Call to guild hall' = go to the guild hall (GetToGH), up to 180 seconds. 'Call to home' = cast Call to Home, up to 90 seconds. 'nothing' = revive only. The list then moves on to the next row.<br>*A zone file with its own after-wipe list replaces this completely. Also a console switch: `ogre ic -afterWipe=callgh` (or `callhome`, `none`).* | Call to guild hall (callgh) |
+| **Go on after a failed zone** | For a list nobody is watching, such as overnight. When a zone fails (a step fails, a fight file gives up, or Max wait per zone runs out), the list does not stop. If everyone is alive and in the zone, the group evacuates (a class evac, or a Totem of Escape when no class evac is ready) and the zone starts again, leaving out what is already done. That happens once a zone. Otherwise, or when the evacuation does not work, or the zone fails again, the zone is given up: everyone is revived, the After a lost zone choice runs, and the list moves on. A zone that failed on the way in gets the same give-up. Each zone given up shows red in the queue and is said in the log and on the console. When the list ends, the zones it gave up are listed again.<br>*Off, a failed zone stops the list and leaves the group there so it can be looked at. After Max wait per zone there is no second try. If 3 zones in a row are given up, the list stops and the end-of-list actions run. A zone that runs a script is never given up while its script still runs. Also a console switch: `ogre ic -goOnAfterFailure` (`=off` turns it off).* | off |
+| **After a lost zone: Call to guild hall / Call to home / nothing** | When a zone is given up, because all its wipe-recovery tries are used or because it failed with Go on after a failed zone ticked: everyone is revived first (up to 60 seconds), then this runs. 'Call to guild hall' = go to the guild hall (GetToGH), up to 180 seconds. 'Call to home' = cast Call to Home, up to 90 seconds. 'nothing' = revive only. The list then moves on to the next row.<br>*A zone file with its own after-wipe list replaces this completely. Also a console switch: `ogre ic -afterWipe=callgh` (or `callhome`, `none`).* | Call to guild hall (callgh) |
 | **Skip the boss** | A named that the zone file marks as the boss is not fought. It ends as 'skipped - Do NOT Kill Boss is on'.<br>*Only affects nameds the zone file marks as the boss. Also a console switch: `ogre ic -skipBoss` (`=off` turns it off).* | off |
 | **Skip shinies** | No shiny is looted at all: every shinies step of the zone file ends at once as 'skipped - the Skip shinies option is on', and the group's OgreBot **Do NOT loot shinies** box (Loot tab) is ticked for the run, so the shinies the trash drops are left too.<br>*Wins over whatever the zone file says about no-trade shinies, and over the setup list's row that unticks Do NOT loot shinies: the box is ticked after the list, at every zone start, and at once when you tick Skip shinies during a run. The profile reload at the run's end puts each character's own box back. Also a console switch: `ogre ic -skipShinies` (`=off` turns it off).* | off |
 | **Pause for no-trade shinies** | For the whole IC run, whenever the auto-loot harvests a shiny whose loot window holds a no-trade item, that item is NOT looted: the rest of the window is taken, the no-trade item is left in it with the window open for you, and IC pauses itself (the group keeps playing), with a console message and a '<name> shiny' text-to-speech. Take the item, then press Resume. Only shinies: corpses and chests loot as your settings say.<br>*A zone file that sets its own no-trade rule on the step overrides this option. Also a console switch: `ogre ic -pauseForNoTradeShinies` (`=off` turns it off).* | off |
@@ -6131,7 +6182,7 @@ When the window is too short for every option, the option grid scrolls (the list
 | **Stop after this zone** | Shown only while a list runs. The zone you are in finishes as always (its steps, then Halt at end of zone or Call to GH after each zone), then the list stops as if that were its last row - no Ogre IM, no loop wait, no next zone, no Stay until a zone is ready - and the end-of-list actions run. Untick it to carry on.<br>*Run clears it, and so does the list stopping. Not saved. A failed zone still stops the list without the end-of-list actions. Also a console switch: `ogre ic -stopAfterZone` (`=off` turns it off).* | off |
 | **Pause / Resume** | Turns IC's own pause on or off. While paused, IC does nothing: no zone steps advance, the zone-in stops, and the list waits. Actions already started keep going. OgreBot's pause is NOT touched. Also releases a Halt at end of zone hold.<br>*The window keeps updating while IC is paused (for example when OgreBot is paused or resumed). Run also clears the pause.* | running |
 | **Resume** | Only shown when you stand in a queued zone whose last run was stopped mid-zone. That row restarts at the step where it stopped, then Run fires.<br>*The stop point is not saved to disk.* | hidden |
-| **Run** | Starts the list. It starts at the queue row for the zone you are standing in, otherwise row 1, never the highlighted row. It clears IC's pause, checks the row's choices against the zone file again, and runs the safety checks (at least 10 free slots, nobody dead). Each row then runs in turn: zone-in, apply startup options, zone steps, exit.<br>*Greyed out while running, while the end-of-list actions of the last list are still going (press End to cancel them first), with an empty queue, or if OgreBot is not loaded with a profile. Refuses right after a zone-in while the bot is still learning what is around it. A failed zone stops the list and IC stays in the zone.* |  |
+| **Run** | Starts the list. It starts at the queue row for the zone you are standing in, otherwise row 1, never the highlighted row. It clears IC's pause, checks the row's choices against the zone file again, and runs the safety checks (at least 10 free slots, nobody dead). Each row then runs in turn: zone-in, apply startup options, zone steps, exit.<br>*Greyed out while running, while the end-of-list actions of the last list are still going (press End to cancel them first), with an empty queue, or if OgreBot is not loaded with a profile. Refuses right after a zone-in while the bot is still learning what is around it. A failed zone stops the list and IC stays in the zone, unless Go on after a failed zone is ticked.* |  |
 | **End** | Stops the run where it stands and clears IC's pause. A list waiting for its next zone (a loop list waiting for a lockout, Ogre IM after a zone) is stopped there too. The current step is cancelled, exit steps do NOT run, and the list stops. The stop step is remembered for Resume, and the startup options are reverted. During a zone-in, IC's travel route is stopped and the group stays put. End-of-list actions are not triggered. For a zone run by a LavishScript (.iss) file, IC stops following it but the script itself keeps running. While the end-of-list actions are running, End cancels them: nothing that has not started yet runs (no camp, no exit), and an unfinished camp is stopped so the client is not closed. A trip to the guild hall or a Call to Home already under way finishes on its own, and the group stays paused - resume OgreBot when you are ready. The console says what was left behind.<br>*Greyed out only when nothing is running, no list is waiting for its next zone, and no end-of-list action is running. If the game had already begun the /camp countdown, the camp can still take the character to the login screen; the client stays open.* |  |
 
 
@@ -6190,7 +6241,7 @@ When the window is too short for every option, the option grid scrolls (the list
 - Pausing IC does not pause OgreBot, and pausing OgreBot does not stop IC. A paused OgreBot with IC running is the normal way to move through a zone.
 - The Difficulty setting is saved on the row but a run does not use it yet.
 - When the window is short, the options scroll: scroll them down for At end of list and Zone file.
-- A failed zone stops the list and leaves the group in that zone so it can be looked at. No end-of-list action (guild hall, home, camp) runs.
+- A failed zone stops the list and leaves the group in that zone so it can be looked at. No end-of-list action (guild hall, home, camp) runs. Go on after a failed zone changes that, for a list nobody is watching.
 - A zone lost to a wipe is different: everyone is revived, the After a lost zone choice runs, and the list moves on.
 - A fight only a few are still standing in counts as a wipe: in a group of 5 or 6 with 2 or fewer alive, or a group of 3 or 4 with one alive, and every one of them in combat, IC pauses their OgreBot so the wipe recovery can start. They get OgreBot back when the recovery starts, when the fight around them ends, after 60 seconds, or when the run ends. A group of 2 is never paused.
 - End-of-list actions run only when the list completes or a safety check stops it (fewer than 10 free bag slots, someone left the group, or someone is dead). Never after End.
@@ -7961,8 +8012,9 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - If something is missing it tells you, and nothing is moved.
 > - If it is cut short, open this window again and press **Finish the move**.
 > - The old mount is a guess: the game only shows a mount's gear while it is out. Check it before you start.
+> - While a move runs, the bar shows how far it is and the line under it says what it is doing.
 > - Closing the window stops a move that is running.
-> - To skip this window, run **-MoveMountGear** with **auto** as the old mount: it moves the gear off the mount this window would pick.
+> - To skip this window, run **-MoveMountGear** with **auto** as the old mount: it moves the gear off the mount this window would pick. This window still opens to show how far it is.
 
 **Open it:** Press the **Mount Gear** ready-made MCP button, or run `-MoveMountGear` with no mount name (`oc !c -MoveMountGear igw:${Me.Name}` opens it for your whole group, each on its own screen). To skip the window, say `auto` and it moves the gear off the mount this window would pick: `oc !c -MoveMountGear igw:${Me.Name} auto`. Or name the old mount; a part of the name is enough.
 
@@ -7984,7 +8036,7 @@ Every mount you own is in both lists, with its training rank. The best trained o
 
 ## Moving the gear
 
-It takes about a minute for a fully geared mount. The line at the bottom shows each step and how it ended, and the result also goes to OgreConsole.
+It takes about a minute for a fully geared mount. While it runs, a bar shows how far it is (every piece off, every slot opened, every piece on), the line under it shows each step and how it ended, and the result also goes to OgreConsole. The window opens by itself whenever a move starts, with auto or a named mount too.
 
 
 | Control | What it does |
@@ -12583,7 +12635,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/deve
 | `rerunWholeZoneAfterWipe` | | `true`: after a wipe recovery, run the whole file again from the top. For zones with teleporters inside, where the group cannot walk back to where it died. Such a zone only starts where the group already stands. From the top, that means within 30 m of the `entrance` and no more than 5 m above or below it. Part-way, it means by that part's walk or named. |
 | `wipeAttempts` | | How many times wipe recovery may run before IC gives the zone up: `0` to `10`, `2` if left out. |
 | `onWipe` | | Your own wipe recovery steps (see [`recover`](steps.md#recover)). Leave it out for the built-in recovery. `[]` means no recovery: the first wipe gives the zone up. |
-| `afterWipe` | | Your own steps for when the zone is given up. Leave it out for the built-in ones: revive, then whatever the IC window's **After a lost zone** says. |
+| `afterWipe` | | Your own steps for when the zone is given up: after its last wipe recovery, or after a failure when the IC window's **Go on after a failed zone** is ticked. Leave it out for the built-in ones: revive, then whatever the IC window's **After a lost zone** says. |
 | `fileOptions` | | Up to 3 names for the IC window's **IC File Option 1-3** boxes: `["Skip the side named"]`. Your steps read the boxes as `{{ic.options.fileOption1}}` (`TRUE` or `FALSE`), and the **IC File Args** box as `{{ic.options.fileArgs}}`. |
 | `options` | | Your own values for this file. Steps read them as `{{ic.zone.options.<name>}}`. IC itself does nothing with them. |
 | `difficulty` | | A difficulty menu for the IC window: `{ "choices": ["Easy", "Hard"] }` or `{ "minValue": 1, "maxValue": 5 }`. The run does not use it yet. |
@@ -12602,7 +12654,7 @@ names the key and the nearest key IC does read (see [Checking your file](checkin
   IC. Steps like `path`, `named`, `loot` and `zoneOut` move the whole group; most other actions act on the IC
   character alone unless they take `sendTo` (see [Other actions](other-actions.md)).
 - **A step that fails** ends its list (see `onFail` below). If `enter` fails, `steps` does not run. `exit` still runs
-  after a failure.
+  after a failure. With **Go on after a failed zone** ticked, a failure goes another way (see below).
 - **When `steps` finish**, **Halt at end of zone** pauses IC right there, inside the zone. The zone end options
   (Call to guild hall after each zone, Stay in zone until a zone is ready) run at the `zoneOut` step.
 - **A `zoneOut` that takes the group out ends its list.** Anything after it in that list is skipped.
@@ -12617,6 +12669,11 @@ names the key and the nearest key IC does read (see [Checking your file](checkin
   every one of them in combat, IC pauses the survivors' OgreBot so they die and the wipe recovery runs. They get
   OgreBot back when the recovery starts, when the fight around them ends, after 60 seconds, or when the run ends.
   A group of 2 is never paused.
+- **Go on after a failed zone** (an IC window option, off by default) is for a list nobody is watching, such as
+  overnight. When the zone fails in `enter`, `steps` or `exit` (a step, `IC:Fail`, or Max wait per zone) and everyone
+  is alive and in the zone, the group evacuates and the zone starts again, leaving out what is already done. That
+  happens once a zone. Otherwise, or when the zone fails again, IC gives the zone up as it does after a wipe: the
+  `afterWipe` steps run, `exit` does not, and the list moves on. After Max wait per zone there is no second try.
 - **Starting part-way.** The IC window's **named #** starts a zone at a named: IC backs up over the steps that lead
   to it (its walk, for instance) so they run too. It only works when you are already standing in that zone. A run
   that zones in always starts from the top.
@@ -19362,7 +19419,7 @@ OgreBotAPI.Consumables:CheckFamiliar[all]
 
 `OgreBotAPI.Consumables:CheckMercenaryTraining[fw]`
 
-Queues a check that resumes your mercenary if needed, opens Persona on the Mercenary tab and starts training when the button is enabled (it reports training already running or max level instead), then closes Persona, and suspends the mercenary again only when this check summoned it. It refuses in a full group of 6, reports every step to the console, and a new call replaces an earlier one.
+Starts your mercenary's next training with the game's own command, without opening any window. A mercenary that is put away is summoned first (not in a full group of 6) and put away again after; one you have out stays out, and a new call replaces an earlier one.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -24576,6 +24633,23 @@ echo ${OgreBotAPI.Roster.Flagged[2]}
 
 *Was (OldBot):* `GetInfoOb.FlaggedToon`, `GetInfoOb:ToonFlagged`, `OgreBotAPI.ToonFlagged`
 
+### `GameFeature`
+
+`${OgreBotAPI.Roster.GameFeature[character,feature]}`
+
+What a character on your server answered on its OgreBot Game Features tab, for something the game knows but a script cannot read, such as whether it may use the guild hall's Neriondalon teleporter. Unknown means nobody has said yet, never No; it reads NULL for a feature it does not know, and when you are not in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `character` | string |  | The character to ask about, on your server. Blank asks about you. |
+| `feature` | string |  | The feature's key as the tab lists it, such as neriondalon_teleporter or sod_friends_and_family, or its full name. |
+
+**Returns:** string - Yes, No or Unknown.
+
+```text
+if ${OgreBotAPI.Roster.GameFeature[${Me.Name},neriondalon_teleporter].Equal[Yes]}
+```
+
 ### `GroupIDBy`
 
 `${OgreBotAPI.Roster.GroupIDBy[mode,search,rank=1]}`
@@ -25653,12 +25727,12 @@ OgreBotAPI.Travel:Mesh[${Me.Name},"Antonica"]
 
 `OgreBotAPI.Travel:MeshFeatures[fw, flag="", on=""]`
 
-With no flag, echoes the account travel features the route planner knows for this character (the Friends and Family unlocks) and starts a scan for any still unanswered. With a flag and a yes or no, saves your answer for this character, which the planner then trusts and never scans again; a flag with no answer prints an error and saves nothing.
+With no flag, echoes this character's Game Features answers, the ones the route planner uses, and starts a scan for any the game's account features list can still answer. With a flag and a yes or no, saves your answer on the Game Features tab, which the planner then trusts and no scan or click changes; a flag with no answer prints an error and saves nothing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `flag` | string | `""` | The feature id to set: sod_friends_and_family or roc_friends_and_family, in any case. Empty lists every feature instead of setting one; an id that is not one of those prints a line naming them and saves nothing. |
+| `flag` | string | `""` | The feature key to set, as the Game Features tab lists it: neriondalon_teleporter, sod_friends_and_family or roc_friends_and_family, in any case. Empty lists every feature instead of setting one; a key that is not one of those prints a line naming them and saves nothing. |
 | `on` | bool |  | TRUE when the character holds the feature, FALSE when it does not. Needed with a flag; a word that is not a yes or no word leaves the feature as it is. |
 
 ```text
@@ -36659,11 +36733,11 @@ ISXOgreEQ2.TravelMesh:SetBias[druid,0.5]
 
 `ISXOgreEQ2.TravelMesh:SetFeature[flag,value]`
 
-Saves your own answer for one account feature for this character in OgreSave/EQ2/Travel/account-features.json; it is permanent and never scanned over, and the answer is echoed. A feature name the travel data does not use is refused with a line naming the ones it does, a blank value prints an error, and a word that is not yes or no leaves the feature as it is and says so.
+Saves your own answer for one account feature for this character on its OgreBot Game Features tab; no scan or click ever changes it, and the answer is echoed. A name the tab does not list is refused with a line naming the ones it does, a blank value prints an error, and a word that is not yes or no leaves the feature as it is and says so.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `flag` | string |  | the account feature name as TMFeatures shows it, such as roc_friends_and_family, in any case |
+| `flag` | string |  | the feature's key as the Game Features tab lists it, such as roc_friends_and_family, in any case |
 | `value` | bool |  | TRUE, 1, yes or on means this character has the feature; FALSE, 0, no or off means it does not |
 
 ```text

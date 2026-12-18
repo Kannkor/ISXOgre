@@ -22,8 +22,9 @@
 > - If something is missing it tells you, and nothing is moved.
 > - If it is cut short, open this window again and press **Finish the move**.
 > - The old mount is a guess: the game only shows a mount's gear while it is out. Check it before you start.
+> - While a move runs, the bar shows how far it is and the line under it says what it is doing.
 > - Closing the window stops a move that is running.
-> - To skip this window, run **-MoveMountGear** with **auto** as the old mount: it moves the gear off the mount this window would pick.
+> - To skip this window, run **-MoveMountGear** with **auto** as the old mount: it moves the gear off the mount this window would pick. This window still opens to show how far it is.
 
 **Open it:** Press the **Mount Gear** ready-made MCP button, or run `-MoveMountGear` with no mount name (`oc !c -MoveMountGear igw:${Me.Name}` opens it for your whole group, each on its own screen). To skip the window, say `auto` and it moves the gear off the mount this window would pick: `oc !c -MoveMountGear igw:${Me.Name} auto`. Or name the old mount; a part of the name is enough.
 
@@ -47,7 +48,7 @@ Every mount you own is in both lists, with its training rank. The best trained o
 
 ## Moving the gear
 
-It takes about a minute for a fully geared mount. The line at the bottom shows each step and how it ended, and the result also goes to OgreConsole.
+It takes about a minute for a fully geared mount. While it runs, a bar shows how far it is (every piece off, every slot opened, every piece on), the line under it shows each step and how it ended, and the result also goes to OgreConsole. The window opens by itself whenever a move starts, with auto or a named mount too.
 
 
 | Control | What it does |

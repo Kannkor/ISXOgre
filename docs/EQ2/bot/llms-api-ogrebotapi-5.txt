@@ -270,6 +270,14 @@ ${OgreBotAPI.Roster.Flagged[n=1]}
   example: echo ${OgreBotAPI.Roster.Flagged[2]}
   oldbot: GetInfoOb.FlaggedToon, GetInfoOb:ToonFlagged, OgreBotAPI.ToonFlagged
 
+${OgreBotAPI.Roster.GameFeature[character,feature]}
+  kind: member of OgreBotAPI.Roster
+  what: What a character on your server answered on its OgreBot Game Features tab, for something the game knows but a script cannot read, such as whether it may use the guild hall's Neriondalon teleporter. Unknown means nobody has said yet, never No; it reads NULL for a feature it does not know, and when you are not in the world.
+  arg character (string): The character to ask about, on your server. Blank asks about you.
+  arg feature (string): The feature's key as the tab lists it, such as neriondalon_teleporter or sod_friends_and_family, or its full name.
+  returns: string - Yes, No or Unknown.
+  example: if ${OgreBotAPI.Roster.GameFeature[${Me.Name},neriondalon_teleporter].Equal[Yes]}
+
 ${OgreBotAPI.Roster.GroupIDBy[mode,search,rank=1]}
   kind: member of OgreBotAPI.Roster
   what: The actor ID of the rank-th group member, you included, that matches mode and search, with matches sorted alphabetically by name. Only player characters are considered (a corpse is skipped); reads 0 when nobody matches or rank is past the last match.
@@ -776,9 +784,9 @@ OgreBotAPI.Travel:Mesh[fw, zone, poi=""]
 
 OgreBotAPI.Travel:MeshFeatures[fw, flag="", on=""]
   kind: method of OgreBotAPI.Travel
-  what: With no flag, echoes the account travel features the route planner knows for this character (the Friends and Family unlocks) and starts a scan for any still unanswered. With a flag and a yes or no, saves your answer for this character, which the planner then trusts and never scans again; a flag with no answer prints an error and saves nothing.
+  what: With no flag, echoes this character's Game Features answers, the ones the route planner uses, and starts a scan for any the game's account features list can still answer. With a flag and a yes or no, saves your answer on the Game Features tab, which the planner then trusts and no scan or click changes; a flag with no answer prints an error and saves nothing.
   arg fw (for-who): for-who: this runs only when this character is one it names
-  arg flag (string, default: ""): The feature id to set: sod_friends_and_family or roc_friends_and_family, in any case. Empty lists every feature instead of setting one; an id that is not one of those prints a line naming them and saves nothing.
+  arg flag (string, default: ""): The feature key to set, as the Game Features tab lists it: neriondalon_teleporter, sod_friends_and_family or roc_friends_and_family, in any case. Empty lists every feature instead of setting one; a key that is not one of those prints a line naming them and saves nothing.
   arg on (bool): TRUE when the character holds the feature, FALSE when it does not. Needed with a flag; a word that is not a yes or no word leaves the feature as it is.
   example: OgreBotAPI.Travel:MeshFeatures[${Me.Name},sod_friends_and_family,TRUE]
   oldbot: OgreBotAPI:TravelMeshFeatures

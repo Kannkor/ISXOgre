@@ -8,6 +8,71 @@ Index of every page and of every file like this one: https://kannkor.github.io/I
 
 ---
 
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogrebot/ability-embargo.md
+
+# Ability Embargo
+
+The tab is for abilities that only one of your characters should use at a time. When this character casts an ability on the list, it tells your other characters not to cast that same ability for a set time (the Duration, or the ability's own duration if left blank). It works while 'Enable Ability Embargo' is ticked on the Settings tab, on the character that casts it and on the ones that should hold off. To build the list, click an ability on the left, set the options in the form under the Ability Embargo List, then press Add. Click a row on the right to change it, double-click a row to switch it off, drag a row to move it, and use the X to remove it.
+
+## Ability Embargo
+
+| Option | What it does | Default |
+|---|---|---|
+| **Full Ability list** | All of this character's abilities. Click one to put it in the form under the Ability Embargo List, or double-click it to add it straight to the list with no options. The search box above filters it. | your abilities |
+
+
+
+## Options
+
+| Option | What it does | Default |
+|---|---|---|
+| **Globally Mute messages** | Sends every embargo from this tab without showing it in OgreConsole, as if every row had Hide from OgreConsole ticked. Nothing is stopped: the embargo still goes out, over IRC too if the row has IRC ticked.<br>*Some Instance Controller setups tick it for you.* | off |
+| **Ability Embargo List** | The abilities that are embargoed when you cast them, each with its Duration and options. When you cast an ability on this list, the other characters hold off that ability for its Duration. Click a row to load it into the form below and change it, double-click to switch it off, drag to reorder, X to remove. | empty |
+
+
+
+## Add form (under the list)
+
+| Control | What it does | Default |
+|---|---|---|
+| **Ability name** | The ability for the new row. Clicking an ability on the left fills it in, or you can type and pick from the suggestions. |  |
+| **Duration** | How many seconds your other characters should hold off. Leave it blank to use the ability's own duration. | blank |
+| **Add** | Seconds added to the duration, for example to hold off a little longer than the ability's own duration. | blank |
+| **Subtract** | Seconds taken off the duration, for example so the next character is ready just before the first one's runs out. | blank |
+| **IRC** | Also sends the embargo over IRC, to characters on other computers. | off |
+| **Group** | Sends the embargo only to characters in this character's group. | off |
+| **Me** | Stops only this character from recasting the ability for the duration. Nothing is sent to anyone else. | off |
+| **Incl. caster** | Adds who cast it and the ability's name to the end of the embargo line, so anyone reading OgreConsole or IRC can see where it came from. | off |
+| **Hide from OgreConsole** | Sends the embargo without showing it in OgreConsole. It still reaches your other characters. | off |
+| **Add** | Adds the ability in the form, with the Duration and ticks you set, to the Ability Embargo List. Pressing Enter in a box does the same. After you click a row it becomes Update and saves your changes to that row instead (Cancel backs out). |  |
+| **Clear Options** | Unticks every option in the form. Ticks otherwise carry over to the next Add. The Duration box is left as it is. |  |
+
+
+
+## Good to know
+
+- Nothing is sent unless 'Enable Ability Embargo' (Settings tab) is ticked on the character that casts the ability. The characters that should hold off need it ticked too, or they ignore the embargo.
+- A row is matched by the ability, whatever its rank, and the embargo is sent by name, so a character with a different rank of it holds off too.
+- An instant ability sends when it is cast. An ability with a cast time sends when the cast bar shows it, so a cast that never started sends nothing. If something makes it instant, so there is no cast bar, it sends once the ability is seen on cooldown, up to 3 seconds later. Casting a listed ability by hand counts too, if it shows on the cast bar.
+- If a row has no Duration and the ability has none of its own (some last until cancelled), nothing is sent and the console says so. Give the row a Duration.
+- The embargo is sent with the -AbilityEmbargo command, so you can watch it go out in OgreConsole (unless Hide from OgreConsole or Globally Mute is ticked). The character that cast the ability gets it too, as in the old bot. You can also send one yourself: -AbilityEmbargo takes an ability name or an ID.
+- Loading a profile clears every ability and item embargo still running on that character.
+
+## Taking turns on one ability
+
+Several characters of the same class can share one ability, so only one casts it at a time and the next one picks it up when it runs out - for example Perfection of the Maestro on your troubadors, Cacophony of Blades on your dirges or Intellectual Remedy on your coercers. (OgreBot Classic did this with a "rotation text to listen for" box on the class tab; this tab replaces it.)
+
+1. On the **Settings** tab of every character that should take part, tick **Enable Ability Embargo**.
+2. On each of those characters, open this tab and click the ability in **Full Ability list** (type its name in the search box above it).
+3. In **Duration**, put how many seconds the others should hold off. OgreBot Classic used 35 for Perfection of the Maestro, 20 for Cacophony of Blades and 40 for Intellectual Remedy. Leave it blank to use the ability's own duration.
+4. Tick **IRC** if some of them play on another computer, or **Group** if only the ones in the same group should hold off.
+5. Press **Add**.
+
+Now whichever of them casts it first tells the others, who skip it until the Duration is up; then the next one ready casts it and tells the rest. Unlike OgreBot Classic's box, this only hears your own characters: a player who is not running OgreBot and calls it out in chat is not heard.
+
+
+---
+
 Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogrebot/ability-research.md
 
 # Ability Research
@@ -1042,41 +1107,3 @@ OnZone does two things each time you finish zoning. It runs the commands in the 
 - Commas and ] are removed from a command when you add it.
 - The cancel list matches any rank: 'Assault' also cancels 'Assault XIII'. It only cancels spells you are maintaining (your own buffs and effects in the maintained window).
 - To add a spell to the cancel list, click it in the Full Ability list and press Add, or double-click it. In the cancel list, double-click a spell to switch it off, and the x removes it. The cancel list is shown A to Z because order does not matter there.
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogrebot/other.md
-
-# Other
-
-Other holds options that do not have a tab of their own yet. The left column asks a dirge for Confront Fear when you have revive sickness, stops a few automatic cast cancels, can walk a healer to a body to res it, and lets you accept group invites from any player nearby. The right column is a list of abilities the bot uses when you are stunned, stifled or rooted and have a detrimental on you, because the normal Cast Stack cannot act then.
-
-| Option | What it does | Default |
-|---|---|---|
-| **Request confront fear via uplink.** | When you get revive sickness, send a request to your other characters over the uplink. A dirge among them, with OgreBot running (not paused) and in your group or raid in the same zone, casts Confront Fear on you. Used only if the raid and group chat requests below did not go out.<br>*Needs no message and no dirge in view; the other sessions decide if they can help. Fighters are cured first, then priests, then everyone else.* | off |
-| **Request confront fear via group chat:** | When you get revive sickness and another dirge in your group is within 100 m, say the text in the box beside this in group chat.<br>*Nothing is said if the box is empty. If you are a dirge yourself, nothing is asked.* | off |
-| **(group chat message)** | What to say in group chat to ask for Confront Fear.<br>*A message containing the word NULL is not sent.* | empty |
-| **Request confront fear via raid chat:** | When you get revive sickness and another dirge in your raid is within 100 m, say the text in the box beside this in raid chat. This is tried before group chat.<br>*Nothing is said if the box is empty.* | off |
-| **(raid chat message)** | What to say in raid chat to ask for Confront Fear.<br>*A message containing the word NULL is not sent.* | empty |
-| **[NOT RECOMMENDED] Do not cancel group cures when no one has a detrimental.** | Normally the bot stops a group cure mid-cast when nobody needs it any more. Tick this to let it finish anyway.<br>*Some raid scripts tick this during a fight.* | off |
-| **[NOT RECOMMENDED] Do not cancel cure curse when no one has a curse.** | Normally the bot stops a Cure Curse mid-cast when the target no longer has a curse. Tick this to let it finish anyway. | off |
-| **[NOT RECOMMENDED] Do not cancel res when the person has been res'd already.** | Normally the bot stops a res mid-cast when the target is no longer a corpse, for example because someone else res'd them first. Tick this to let it finish anyway. | off |
-| **Move to a body to res it, in combat.** | Off unless you tick it. In combat, when your res is ready and a dead group or raid member is out of its reach or out of sight, the bot walks you on the navmesh to the nearest spot within the res's reach less 10% (and at least 2 m less) with a clear line to the body, casts the res as soon as your cast bar is free, then walks you back to the camp spot if one is on. Offensive abilities wait until you are back; heals and other defensive abilities still cast.<br>*It never walks to a body lying in lava or in water that hurts, nor while a fight's or the zone script's walk has you, and it goes only when the walk on the navmesh is within the limit too. Only a Res row that reses one body walks: a row that needs 2 or more bodies (its # count) never does. It waits at most 7 seconds at the body for the res to start; if it does not, the log says why (each Res row's state and what was on your cast bar). Healers tell each other which body they are ressing or walking to, so two of them do not go for the same one. Pausing, closing the bot or dying stops it where it stands. Leave it off in fights where walking can kill you, for example where the floor around a body hurts.* | off |
-| **Move to a body to res it, out of combat.** | Off unless you tick it. The same walk as the box above, out of combat. A walk keeps to the box it started under: a fight that starts or ends on the way does not turn it back.<br>*It never walks to a body lying in lava or in water that hurts, nor while a fight's or the zone script's walk has you, and it goes only when the walk on the navmesh is within the limit too. Only a Res row that reses one body walks: a row that needs 2 or more bodies (its # count) never does. It waits at most 7 seconds at the body for the res to start; if it does not, the log says why (each Res row's state and what was on your cast bar). Healers tell each other which body they are ressing or walking to, so two of them do not go for the same one. Pausing, closing the bot or dying stops it where it stands.* | off |
-| **Farthest to move for a res (meters)** | The farthest a body may be for the two boxes above, both in a straight line and on foot. Blank, 0 or not a number means 50 meters. | blank (50 m) |
-| **[NOT RECOMMENDED] Accept group/raid invites from ANYONE nearby.** | Accepts a group or raid invite from any player your client can see, not only from your own characters. It only works when 'Accept Invites' on the Settings tab is ticked too.<br>*Invites from your own characters are accepted by 'Accept Invites' alone.* | off |
-| **Use these while stunned / stifled / rooted:** | While the bot is running and you are stunned, stifled or rooted with a detrimental on you, it casts the first ready ability from the list below. Useful because the normal Cast Stack cannot cast in that state.<br>*Does nothing while 'Disable CS_Cure' on the Settings tab is ticked. The Enable/Disable Cures commands flip this box.* | off |
-| **Delay between casts (seconds)** | How long to wait after one of these abilities fires before the next one may. Decimals work. Blank or not a number means 3 seconds; 0 means no wait. | empty (3 seconds) |
-| **Full Ability list** | All of this character's abilities. Double-click one to add it to the end of the 'Use while disabled' list. |  |
-| **Use while disabled (in order)** | The abilities to use while stunned, stifled or rooted, best first. The bot casts the first one that is ready; one on cooldown just lets the next one try.<br>*Group or raid cures are skipped while 'Disable Group/Raid Cures in CS' is ticked on Settings, and single-target ones while 'Disable Single Target Cures in CS' is ticked.* | empty |
-
-
-
-## Good to know
-
-- Confront Fear requests go out only once per revive sickness, and only while the bot is running. If you are paused when the sickness lands, the request waits until you resume. A revive at a scout camp is ignored.
-- Only one channel is ever used for a request. Raid chat is tried first, then group chat, then the uplink.
-- The stunned list only fires when you have an Arcane, Noxious, Elemental or Trauma detrimental. It does not check that the ability cures that type, so abilities that give immunity work too.
-- 'Disable CS_Cure' on the Settings tab switches the stunned list off. The Enable Cures and Disable Cures commands also tick and untick 'Use these while stunned / stifled / rooted'.
-- To add to the stunned list, double-click an ability in the Full Ability list. In the saved list, drag rows to set priority, double-click to switch one off, and the x removes it.

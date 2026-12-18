@@ -104,12 +104,12 @@ OgreBotAPI.Travel:Mesh[${Me.Name},"Antonica"]
 
 `OgreBotAPI.Travel:MeshFeatures[fw, flag="", on=""]`
 
-With no flag, echoes the account travel features the route planner knows for this character (the Friends and Family unlocks) and starts a scan for any still unanswered. With a flag and a yes or no, saves your answer for this character, which the planner then trusts and never scans again; a flag with no answer prints an error and saves nothing.
+With no flag, echoes this character's Game Features answers, the ones the route planner uses, and starts a scan for any the game's account features list can still answer. With a flag and a yes or no, saves your answer on the Game Features tab, which the planner then trusts and no scan or click changes; a flag with no answer prints an error and saves nothing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
-| `flag` | string | `""` | The feature id to set: sod_friends_and_family or roc_friends_and_family, in any case. Empty lists every feature instead of setting one; an id that is not one of those prints a line naming them and saves nothing. |
+| `flag` | string | `""` | The feature key to set, as the Game Features tab lists it: neriondalon_teleporter, sod_friends_and_family or roc_friends_and_family, in any case. Empty lists every feature instead of setting one; a key that is not one of those prints a line naming them and saves nothing. |
 | `on` | bool |  | TRUE when the character holds the feature, FALSE when it does not. Needed with a flag; a word that is not a yes or no word leaves the feature as it is. |
 
 ```text

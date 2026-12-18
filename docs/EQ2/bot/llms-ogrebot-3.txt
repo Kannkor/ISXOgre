@@ -8,6 +8,44 @@ Index of every page and of every file like this one: https://kannkor.github.io/I
 
 ---
 
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogrebot/other.md
+
+# Other
+
+Other holds options that do not have a tab of their own yet. The left column asks a dirge for Confront Fear when you have revive sickness, stops a few automatic cast cancels, can walk a healer to a body to res it, and lets you accept group invites from any player nearby. The right column is a list of abilities the bot uses when you are stunned, stifled or rooted and have a detrimental on you, because the normal Cast Stack cannot act then.
+
+| Option | What it does | Default |
+|---|---|---|
+| **Request confront fear via uplink.** | When you get revive sickness, send a request to your other characters over the uplink. A dirge among them, with OgreBot running (not paused) and in your group or raid in the same zone, casts Confront Fear on you. Used only if the raid and group chat requests below did not go out.<br>*Needs no message and no dirge in view; the other sessions decide if they can help. Fighters are cured first, then priests, then everyone else.* | off |
+| **Request confront fear via group chat:** | When you get revive sickness and another dirge in your group is within 100 m, say the text in the box beside this in group chat.<br>*Nothing is said if the box is empty. If you are a dirge yourself, nothing is asked.* | off |
+| **(group chat message)** | What to say in group chat to ask for Confront Fear.<br>*A message containing the word NULL is not sent.* | empty |
+| **Request confront fear via raid chat:** | When you get revive sickness and another dirge in your raid is within 100 m, say the text in the box beside this in raid chat. This is tried before group chat.<br>*Nothing is said if the box is empty.* | off |
+| **(raid chat message)** | What to say in raid chat to ask for Confront Fear.<br>*A message containing the word NULL is not sent.* | empty |
+| **[NOT RECOMMENDED] Do not cancel group cures when no one has a detrimental.** | Normally the bot stops a group cure mid-cast when nobody needs it any more. Tick this to let it finish anyway.<br>*Some raid scripts tick this during a fight.* | off |
+| **[NOT RECOMMENDED] Do not cancel cure curse when no one has a curse.** | Normally the bot stops a Cure Curse mid-cast when the target no longer has a curse. Tick this to let it finish anyway. | off |
+| **[NOT RECOMMENDED] Do not cancel res when the person has been res'd already.** | Normally the bot stops a res mid-cast when the target is no longer a corpse, for example because someone else res'd them first. Tick this to let it finish anyway. | off |
+| **Move to a body to res it, in combat.** | Off unless you tick it. In combat, when your res is ready and a dead group or raid member is out of its reach or out of sight, the bot walks you on the navmesh to the nearest spot within the res's reach less 10% (and at least 2 m less) with a clear line to the body, casts the res as soon as your cast bar is free, then walks you back to the camp spot if one is on. Offensive abilities wait until you are back; heals and other defensive abilities still cast.<br>*It never walks to a body lying in lava or in water that hurts, nor while a fight's or the zone script's walk has you, and it goes only when the walk on the navmesh is within the limit too. Only a Res row that reses one body walks: a row that needs 2 or more bodies (its # count) never does. It waits at most 7 seconds at the body for the res to start; if it does not, the log says why (each Res row's state and what was on your cast bar). Healers tell each other which body they are ressing or walking to, so two of them do not go for the same one. Pausing, closing the bot or dying stops it where it stands. Leave it off in fights where walking can kill you, for example where the floor around a body hurts.* | off |
+| **Move to a body to res it, out of combat.** | Off unless you tick it. The same walk as the box above, out of combat. A walk keeps to the box it started under: a fight that starts or ends on the way does not turn it back.<br>*It never walks to a body lying in lava or in water that hurts, nor while a fight's or the zone script's walk has you, and it goes only when the walk on the navmesh is within the limit too. Only a Res row that reses one body walks: a row that needs 2 or more bodies (its # count) never does. It waits at most 7 seconds at the body for the res to start; if it does not, the log says why (each Res row's state and what was on your cast bar). Healers tell each other which body they are ressing or walking to, so two of them do not go for the same one. Pausing, closing the bot or dying stops it where it stands.* | off |
+| **Farthest to move for a res (meters)** | The farthest a body may be for the two boxes above, both in a straight line and on foot. Blank, 0 or not a number means 50 meters. | blank (50 m) |
+| **[NOT RECOMMENDED] Accept group/raid invites from ANYONE nearby.** | Accepts a group or raid invite from any player your client can see, not only from your own characters. It only works when 'Accept Invites' on the Settings tab is ticked too.<br>*Invites from your own characters are accepted by 'Accept Invites' alone.* | off |
+| **Use these while stunned / stifled / rooted:** | While the bot is running and you are stunned, stifled or rooted with a detrimental on you, it casts the first ready ability from the list below. Useful because the normal Cast Stack cannot cast in that state.<br>*Does nothing while 'Disable CS_Cure' on the Settings tab is ticked. The Enable/Disable Cures commands flip this box.* | off |
+| **Delay between casts (seconds)** | How long to wait after one of these abilities fires before the next one may. Decimals work. Blank or not a number means 3 seconds; 0 means no wait. | empty (3 seconds) |
+| **Full Ability list** | All of this character's abilities. Double-click one to add it to the end of the 'Use while disabled' list. |  |
+| **Use while disabled (in order)** | The abilities to use while stunned, stifled or rooted, best first. The bot casts the first one that is ready; one on cooldown just lets the next one try.<br>*Group or raid cures are skipped while 'Disable Group/Raid Cures in CS' is ticked on Settings, and single-target ones while 'Disable Single Target Cures in CS' is ticked.* | empty |
+
+
+
+## Good to know
+
+- Confront Fear requests go out only once per revive sickness, and only while the bot is running. If you are paused when the sickness lands, the request waits until you resume. A revive at a scout camp is ignored.
+- Only one channel is ever used for a request. Raid chat is tried first, then group chat, then the uplink.
+- The stunned list only fires when you have an Arcane, Noxious, Elemental or Trauma detrimental. It does not check that the ability cures that type, so abilities that give immunity work too.
+- 'Disable CS_Cure' on the Settings tab switches the stunned list off. The Enable Cures and Disable Cures commands also tick and untick 'Use these while stunned / stifled / rooted'.
+- To add to the stunned list, double-click an ability in the Full Ability list. In the saved list, drag rows to set priority, double-click to switch one off, and the x removes it.
+
+
+---
+
 Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogrebot/overseer.md
 
 # Overseer
@@ -539,6 +577,39 @@ EQ2Chars is your list of characters. It does two jobs. Every character on it is 
 
 ---
 
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogrebot/game-features.md
+
+# Game Features
+
+Game Features holds things the game knows about a character that the bot cannot read for itself: whether the account may use the guild hall's Neriondalon teleporter, and the Friends & Family teleporters. The bot fills most of them in by itself, and travel uses them to plan routes. Any script can ask with ${OgreBotAPI.Roster.GameFeature[<character>,<feature>]}, even far from the guild hall.
+
+| Option | What it does | Default |
+|---|---|---|
+| **This character's answers** | One row per feature, for the character you are playing, with its answer (Yes, No or Not set) and who gave it: you, the game, or the account features list. Hover a row to see how it is learned. | every feature Not set |
+| **Reset All** | Puts every feature of this character back to Not set. It asks first. |  |
+
+
+
+## Game Features
+
+| Control | What it does |
+|---|---|
+| **Yes / No** | Saves this character's answer for that feature at once. The chosen answer is the solid button. |
+| **Reset** | Puts that feature back to Not set, for when the answer has changed, such as after an account upgrade. Shown only when the feature has an answer. |
+
+
+
+## Good to know
+
+- Each feature has three answers: Yes, No, and Not set. Not set means nobody has said yet, and a script reads it as Unknown, never as No.
+- The bot learns by itself: clicking the Neriondalon teleporter answers No when the game refuses it and Yes when its destination window opens, and the Scars of Destruction Friends & Family row comes from the game's account features list. The row says who answered.
+- Your own Yes or No is never changed by the bot. Reset puts a row back to Not set, so the bot can learn it again, for example after an account upgrade.
+- Travel uses the answers: Yes is a way to go and No is not. A Neriondalon teleporter that is Not set is tried, and a refusal on the way is recorded and the trip planned again. The Friends & Family rows are only used once they say Yes.
+- The answers belong to the character, not the profile: each character has its own file, Scripts\OgreSave\EQ2\GameFeatures\<server>_<character>.json. Answers travel kept before are moved here by themselves.
+
+
+---
+
 Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogrebot/key-binds.md
 
 # Key Binds
@@ -631,16 +702,16 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogre
 
 # Profile Parts
 
-Profile Parts lets several characters share one tab's settings: you point a tab (for example the Cast Stack) at a shared file, and every character pointed at that file reads and saves that tab there. Click a row in the list to change which file that tab uses.
+Profile Parts lets several characters share one tab's settings: you point a tab (for example the Cast Stack) at a shared file, and every character pointed at that file reads and saves that tab there. To make one from a tab you already have, choose the Tab, type a name and press Create. Click a row in the list to change which file that tab uses.
 
 | Option | What it does | Default |
 |---|---|---|
 | **Enable Profile Parts** | Master switch. On: each tab listed below loads from, and saves to, its shared file. Off: every tab uses your own profile, and the list is kept for later.<br>*Takes effect at once by reloading your profile. Save your other changes first.* | off |
-| **New file name** | Name for a new, empty shared file, without .json. | empty |
-| **Create** | Creates the empty shared file Profiles\Shared\<name>.json so it appears in the File list.<br>*Refuses if a file with that name already exists; pick it from the File list instead.* |  |
+| **New file name** | Name for the new shared file, without .json. | empty |
+| **Create** | Creates Profiles\Shared\<name>.json holding the chosen Tab's current settings, and adds that tab to it: the tab looks the same, and now loads from and saves to the shared file. Copy that file to another PC or character, choose it in File and press Add to use it there.<br>*Choose the Tab first. Unsaved changes on that tab go into the new file. Refuses if a file with that name already exists; pick it from the File list instead.* |  |
 | **Tab:** | Which part of your profile to share: every tab is listed, even one you have not saved anything on yet, plus your class tab and any other section your profile already holds. | empty |
 | **File:** | Which shared file that tab should use: the files in Profiles\Shared. | empty |
-| **Add AND load tab immediately** | Points the chosen tab at the chosen file and reloads your profile, so that tab now shows and saves the shared settings. When the chosen tab is already listed, the button says Update and moves it to the chosen file.<br>*Needs Enable Profile Parts ticked to have any effect.* |  |
+| **Add AND load tab immediately** | Points the chosen tab at the chosen file and reloads your profile, so that tab now shows and saves the shared settings. A file that does not hold that tab yet first gets the tab's current settings, so the tab never loads blank. When the chosen tab is already listed, the button says Update and moves it to the chosen file.<br>*Needs Enable Profile Parts ticked to have any effect. A file that already holds the tab is not changed: its shared settings are what load.* |  |
 | **Profile Parts in use** | Each shared tab and the file it uses ('from <file>.json'). Click a row to put its tab and file in the Tab and File boxes above, to change its file and press Update. Double-click a row to switch it off or on: a struck-through row ('would use') is switched off and uses your own profile. The x stops sharing that tab. | empty |
 
 

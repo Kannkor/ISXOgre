@@ -98,6 +98,23 @@ echo ${OgreBotAPI.Roster.Flagged[2]}
 
 *Was (OldBot):* `GetInfoOb.FlaggedToon`, `GetInfoOb:ToonFlagged`, `OgreBotAPI.ToonFlagged`
 
+### `GameFeature`
+
+`${OgreBotAPI.Roster.GameFeature[character,feature]}`
+
+What a character on your server answered on its OgreBot Game Features tab, for something the game knows but a script cannot read, such as whether it may use the guild hall's Neriondalon teleporter. Unknown means nobody has said yet, never No; it reads NULL for a feature it does not know, and when you are not in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `character` | string |  | The character to ask about, on your server. Blank asks about you. |
+| `feature` | string |  | The feature's key as the tab lists it, such as neriondalon_teleporter or sod_friends_and_family, or its full name. |
+
+**Returns:** string - Yes, No or Unknown.
+
+```text
+if ${OgreBotAPI.Roster.GameFeature[${Me.Name},neriondalon_teleporter].Equal[Yes]}
+```
+
 ### `GroupIDBy`
 
 `${OgreBotAPI.Roster.GroupIDBy[mode,search,rank=1]}`

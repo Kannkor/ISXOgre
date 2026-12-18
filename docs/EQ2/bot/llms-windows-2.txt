@@ -36,7 +36,8 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 >
 > - Zone files are read once: after you add, delete or change one (your custom folder too), press **Reload** at the top, or type `ogre ic reload`. Reopening OgreBot does not read them again. A zone already running keeps the steps it started with.
 > - Closing this window stops a running list, the same as End.
-> - If a zone fails, the group stays in that zone and the list stops.
+> - If a zone fails, the group stays in that zone and the list stops, so it can be looked at.
+> - **Go on after a failed zone** (End of each zone, off by default) is for a list nobody is watching, such as overnight. When a zone fails and everyone is alive and in it, the group evacuates and tries the zone once more. Otherwise, or if that fails too, everyone is revived, the **After a lost zone** choice runs, and the list moves on. If 3 zones in a row are given up, the list stops.
 > - Every zone file must say how it leaves the zone (a `zoneOut` step). A zone file with a problem still shows in the list, in red and marked "not valid": click it, and the bar under the list says what to fix. It cannot be queued until it is fixed.
 > - While IC travels the group to a zone, the bots keep running and fight what they meet on the way. Nobody follows anyone during the trip: each toon walks its own route. On arrival everyone has a few seconds to rebuff before the zone starts.
 > - **Pause the group for the trip** (under Zone in first, off by default): OgreBot is paused while IC travels the group, so buffs that drop at each zone line are not recast out in the world. A toon that gets attacked on the way is resumed to fight, then paused again. On arrival everyone is resumed.
@@ -132,7 +133,8 @@ When the window is too short for every option, the option grid scrolls (the list
 | **Halt at end of zone** | When a zone's steps finish cleanly, IC pauses itself inside the zone, before the exit and zone-out steps. OgreBot keeps running. The Pause button becomes Resume; pressing it runs the zone-out and the list continues. If the group leaves the zone while held, the zone counts as done and IC stays paused until Resume.<br>*A zone file's own zone-out step can do the hold instead. That way also sends an OgreConsole message and speaks '<name> IC' aloud (text-to-speech). Not applied to a failed zone. Also a console switch: `ogre ic -haltAtEnd` (`=off` turns it off).* | off |
 | **Call to GH after each zone** | When a zone's steps are done (after any Halt at end of zone), the group is called to the guild hall INSTEAD of zoning out: the group's bots are paused, you run GetToGH and the rest of the group is sent the same, and the bots are resumed when everyone has landed. Nothing of the zone file's exit runs; the next zone starts from the guild hall. A call that fails, or takes more than 180 seconds, ends the zone all the same (a carry-on failure, like a failed exit).<br>*When it is on, Stay until a zone is ready is not used. Also a console switch: `ogre ic -callGHAfterEachZone` (`=off` turns it off).* | off |
 | **Stay until a zone is ready** | When a zone's steps are done, before the zone-out, the group waits INSIDE the zone until a zone still on the list can be run: not locked, or resettable. The zone you are in counts too: it is zoned out of, reset and run again. The lockout table is read once; when nothing is ready, it is read again when the first lockout among those zones ends. Untick it to let the group go.<br>*Not used when Call to GH after each zone is on, or when Stop after this zone is ticked (there is no next zone to wait for). Also a console switch: `ogre ic -stayInZoneUntilZoneReady` (`=off` turns it off).* | off |
-| **After a lost zone: Call to guild hall / Call to home / nothing** | When a zone is given up because all its wipe-recovery tries are used: everyone is revived first (up to 60 seconds), then this runs. 'Call to guild hall' = go to the guild hall (GetToGH), up to 180 seconds. 'Call to home' = cast Call to Home, up to 90 seconds. 'nothing' = revive only. The list then moves on to the next row.<br>*A zone file with its own after-wipe list replaces this completely. Also a console switch: `ogre ic -afterWipe=callgh` (or `callhome`, `none`).* | Call to guild hall (callgh) |
+| **Go on after a failed zone** | For a list nobody is watching, such as overnight. When a zone fails (a step fails, a fight file gives up, or Max wait per zone runs out), the list does not stop. If everyone is alive and in the zone, the group evacuates (a class evac, or a Totem of Escape when no class evac is ready) and the zone starts again, leaving out what is already done. That happens once a zone. Otherwise, or when the evacuation does not work, or the zone fails again, the zone is given up: everyone is revived, the After a lost zone choice runs, and the list moves on. A zone that failed on the way in gets the same give-up. Each zone given up shows red in the queue and is said in the log and on the console. When the list ends, the zones it gave up are listed again.<br>*Off, a failed zone stops the list and leaves the group there so it can be looked at. After Max wait per zone there is no second try. If 3 zones in a row are given up, the list stops and the end-of-list actions run. A zone that runs a script is never given up while its script still runs. Also a console switch: `ogre ic -goOnAfterFailure` (`=off` turns it off).* | off |
+| **After a lost zone: Call to guild hall / Call to home / nothing** | When a zone is given up, because all its wipe-recovery tries are used or because it failed with Go on after a failed zone ticked: everyone is revived first (up to 60 seconds), then this runs. 'Call to guild hall' = go to the guild hall (GetToGH), up to 180 seconds. 'Call to home' = cast Call to Home, up to 90 seconds. 'nothing' = revive only. The list then moves on to the next row.<br>*A zone file with its own after-wipe list replaces this completely. Also a console switch: `ogre ic -afterWipe=callgh` (or `callhome`, `none`).* | Call to guild hall (callgh) |
 | **Skip the boss** | A named that the zone file marks as the boss is not fought. It ends as 'skipped - Do NOT Kill Boss is on'.<br>*Only affects nameds the zone file marks as the boss. Also a console switch: `ogre ic -skipBoss` (`=off` turns it off).* | off |
 | **Skip shinies** | No shiny is looted at all: every shinies step of the zone file ends at once as 'skipped - the Skip shinies option is on', and the group's OgreBot **Do NOT loot shinies** box (Loot tab) is ticked for the run, so the shinies the trash drops are left too.<br>*Wins over whatever the zone file says about no-trade shinies, and over the setup list's row that unticks Do NOT loot shinies: the box is ticked after the list, at every zone start, and at once when you tick Skip shinies during a run. The profile reload at the run's end puts each character's own box back. Also a console switch: `ogre ic -skipShinies` (`=off` turns it off).* | off |
 | **Pause for no-trade shinies** | For the whole IC run, whenever the auto-loot harvests a shiny whose loot window holds a no-trade item, that item is NOT looted: the rest of the window is taken, the no-trade item is left in it with the window open for you, and IC pauses itself (the group keeps playing), with a console message and a '<name> shiny' text-to-speech. Take the item, then press Resume. Only shinies: corpses and chests loot as your settings say.<br>*A zone file that sets its own no-trade rule on the step overrides this option. Also a console switch: `ogre ic -pauseForNoTradeShinies` (`=off` turns it off).* | off |
@@ -161,7 +163,7 @@ When the window is too short for every option, the option grid scrolls (the list
 | **Stop after this zone** | Shown only while a list runs. The zone you are in finishes as always (its steps, then Halt at end of zone or Call to GH after each zone), then the list stops as if that were its last row - no Ogre IM, no loop wait, no next zone, no Stay until a zone is ready - and the end-of-list actions run. Untick it to carry on.<br>*Run clears it, and so does the list stopping. Not saved. A failed zone still stops the list without the end-of-list actions. Also a console switch: `ogre ic -stopAfterZone` (`=off` turns it off).* | off |
 | **Pause / Resume** | Turns IC's own pause on or off. While paused, IC does nothing: no zone steps advance, the zone-in stops, and the list waits. Actions already started keep going. OgreBot's pause is NOT touched. Also releases a Halt at end of zone hold.<br>*The window keeps updating while IC is paused (for example when OgreBot is paused or resumed). Run also clears the pause.* | running |
 | **Resume** | Only shown when you stand in a queued zone whose last run was stopped mid-zone. That row restarts at the step where it stopped, then Run fires.<br>*The stop point is not saved to disk.* | hidden |
-| **Run** | Starts the list. It starts at the queue row for the zone you are standing in, otherwise row 1, never the highlighted row. It clears IC's pause, checks the row's choices against the zone file again, and runs the safety checks (at least 10 free slots, nobody dead). Each row then runs in turn: zone-in, apply startup options, zone steps, exit.<br>*Greyed out while running, while the end-of-list actions of the last list are still going (press End to cancel them first), with an empty queue, or if OgreBot is not loaded with a profile. Refuses right after a zone-in while the bot is still learning what is around it. A failed zone stops the list and IC stays in the zone.* |  |
+| **Run** | Starts the list. It starts at the queue row for the zone you are standing in, otherwise row 1, never the highlighted row. It clears IC's pause, checks the row's choices against the zone file again, and runs the safety checks (at least 10 free slots, nobody dead). Each row then runs in turn: zone-in, apply startup options, zone steps, exit.<br>*Greyed out while running, while the end-of-list actions of the last list are still going (press End to cancel them first), with an empty queue, or if OgreBot is not loaded with a profile. Refuses right after a zone-in while the bot is still learning what is around it. A failed zone stops the list and IC stays in the zone, unless Go on after a failed zone is ticked.* |  |
 | **End** | Stops the run where it stands and clears IC's pause. A list waiting for its next zone (a loop list waiting for a lockout, Ogre IM after a zone) is stopped there too. The current step is cancelled, exit steps do NOT run, and the list stops. The stop step is remembered for Resume, and the startup options are reverted. During a zone-in, IC's travel route is stopped and the group stays put. End-of-list actions are not triggered. For a zone run by a LavishScript (.iss) file, IC stops following it but the script itself keeps running. While the end-of-list actions are running, End cancels them: nothing that has not started yet runs (no camp, no exit), and an unfinished camp is stopped so the client is not closed. A trip to the guild hall or a Call to Home already under way finishes on its own, and the group stays paused - resume OgreBot when you are ready. The console says what was left behind.<br>*Greyed out only when nothing is running, no list is waiting for its next zone, and no end-of-list action is running. If the game had already begun the /camp countdown, the camp can still take the character to the login screen; the client stays open.* |  |
 
 
@@ -220,7 +222,7 @@ When the window is too short for every option, the option grid scrolls (the list
 - Pausing IC does not pause OgreBot, and pausing OgreBot does not stop IC. A paused OgreBot with IC running is the normal way to move through a zone.
 - The Difficulty setting is saved on the row but a run does not use it yet.
 - When the window is short, the options scroll: scroll them down for At end of list and Zone file.
-- A failed zone stops the list and leaves the group in that zone so it can be looked at. No end-of-list action (guild hall, home, camp) runs.
+- A failed zone stops the list and leaves the group in that zone so it can be looked at. No end-of-list action (guild hall, home, camp) runs. Go on after a failed zone changes that, for a list nobody is watching.
 - A zone lost to a wipe is different: everyone is revived, the After a lost zone choice runs, and the list moves on.
 - A fight only a few are still standing in counts as a wipe: in a group of 5 or 6 with 2 or fewer alive, or a group of 3 or 4 with one alive, and every one of them in combat, IC pauses their OgreBot so the wipe recovery can start. They get OgreBot back when the recovery starts, when the fight around them ends, after 60 seconds, or when the run ends. A group of 2 is never paused.
 - End-of-list actions run only when the list completes or a safety check stops it (fewer than 10 free bag slots, someone left the group, or someone is dead). Never after End.
@@ -865,209 +867,3 @@ Groups for other classes are listed after yours, greyed out:
 ### Not in the world
 
 ![Not in world](../assets/hideeffects/notinworld.png)
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/windows/eq2radar.md
-
-# Radar
-
-> **:bulb: In game - the ? button on this window says**
->
-> A live map of what is around you. You are the ringed dot in the middle; the cyan wedge is the way you face. Click any dot to target it.
->
-> **What you can do here**
->
-> - **zoom / dim / height** - how far you see, how solid the background is, and hiding other floors. Zoom and height are saved as soon as you let go of the slider.
-> - **types** - pick which kinds of things are drawn (saved at once).
-> - **verify** - check the radar's list against the game; the answer is in the console.
-> - **Gear** - colours, rotation, labels, full screen, click-through, name lists, and **Save**.
-> - **auto-hide** (clean mode) - no title bar, controls fade; point at the top-left corner to get them back.
->
-> **Good to know**
->
-> - Zoom, height and the types save themselves. Dim and the gear settings only stick if you press **Save**.
-> - Stuck behind click-through? `ogre radar settings` or `ogre radar click off`.
-> - A line under the title tells you when no data has come in for a while, and who a clicked dot targeted.
-> - The X (or `ogre end radar`) turns the radar off. `ogre radar` does nothing if it is already open.
-
-**Open it:** Type `ogre radar` in the console. `ogre end radar` (or the X on its title bar) turns it off again. The OgreBot Load tab boxes "Radar on" / "Radar off" do the same when a profile loads.
-
-## What it is for
-
-A live map of everything around you: mobs, players, pets, corpses, chests, doors and more, each drawn as a coloured dot around you in the middle. Click a dot to target it. It only shows things; it never moves or fights for you, and it keeps working while OgreBot is paused. The title bar reads Ogre Radar. Your look (zoom, colours, lists, and so on) is saved to one file shared by every character on this PC.
-
-## Toolbar
-
-The strip across the top. The zoom, dim and height sliders change only what you see; they do not change what the bot reads.
-
-| Control | What it does | Default |
-|---|---|---|
-| **zoom** | How far the radar reaches, in game units from you to the nearer edge of the window. Drag left to zoom in, right to see further (10 to 400). Display only - changes what you see, not what the bot does.<br>*Saved as soon as you let go of the slider (2026-11-15) - no Save needed.* | 100 (the radar radius) |
-| **dim** | How solid the radar's background is. 100% is a solid panel, 0% is see-through so only the dots are drawn over the game. The same setting as background in the settings.<br>*Only kept for good if you press Save in the settings.* | 94% |
-| **height** | Hides things more than this many units above or below you, so in a tower or a building you see your own floor. Shows ±N when on. Either end of the slider means off.<br>*Saved as soon as you let go of the slider (2026-11-15) - no Save needed.* | off |
-| **types** | Opens the Radar Types window, where you pick which kinds of things are drawn. Press again to close it. |  |
-| **verify** | Checks the bot's list of nearby things against a fresh read of the game and prints the result in the console. If the list had gone wrong it is rebuilt.<br>*The answer is in the console, not on the radar.* |  |
-| **⚙ (gear, in the toolbar)** | Opens and closes the settings drawer over the radar. |  |
-| **⚙ (gear, in the title bar)** | The same as the toolbar gear: opens and closes the settings drawer. |  |
-| **Title bar close (X)** | Turns the radar off and closes it and the Radar Types window. Same as `ogre end radar`. |  |
-
-
-
-## The scope
-
-You are the white dot with the cyan ring in the middle; the cyan wedge shows which way you face. The rings mark a third, two thirds and all of the zoom distance. In the top right of the toolbar is the zone name.
-
-| Control | What it does |
-|---|---|
-| **Click a dot** | Targets that actor. It works while OgreBot is paused, and it takes priority over the bot's own targeting for that click.<br>*Dots stay clickable even when click-through is on. For 4 seconds the line at the top of the radar says what you targeted (name, level, distance, health, type), whether or not the readout is switched on.* |
-
-
-
-## Settings - Display
-
-Open with either gear. The drawer covers the radar; Close (at the bottom) or the gear puts it away. While it is open the radar always takes the mouse, even if click-through is on.
-
-| Control | What it does | Default |
-|---|---|---|
-| **colour by: type** | Colours each dot by what it is (npc, named, player, pet...), using the Colours - by type list. | on |
-| **colour by: con** | Colours each dot by its con colour (grey, green, blue, white, yellow, orange, red) using the Colours - by con list. Things with no con keep their type colour. | off |
-| **rotation (heading-up / north-up)** | heading-up turns the map with you, so straight ahead is always up. north-up keeps north at the top and turns the facing wedge instead. | heading-up |
-| **labels** | Writes each dot's name beside it. | on |
-| **grid** | The outline, range rings and crosshair. Off leaves only the dots. | on |
-| **updates: −** | Reads the game one time fewer per second. |  |
-| **updates (slider)** | How many times a second the radar re-reads the game, 1 to 30. More gives fresher positions but costs more game time. This is the only setting in the drawer that costs anything.<br>*Not saved by Save: it goes back to 5 when the extension reloads.* | 5 / sec |
-| **updates: +** | Reads the game one time more per second (up to 30). |  |
-| **chunk: − / +** | Steps through off, 25, 50, 100, 150, 250, 400. When more actors are around than this number, one update is spread over several game frames, which smooths out the worst frame but makes positions a little older.<br>*Not saved by Save. With 100 things or fewer around, the default 100 does nothing, so there is no need to turn it off. The hint next to it says the same.* | 100 /frame |
-| **glide** | Slides dots smoothly between updates instead of letting them jump. Costs the game nothing. | on |
-| **blip size** | Size of each dot, 4 to 18 pixels. Named mobs are drawn 3 pixels bigger. | 8px |
-| **label size** | Size of the name text, 7 to 20 pixels. | 9.5px |
-| **name box** | A box behind each name so it can be read on any floor. The on/off button turns it off and keeps your other choices; the slider is how solid it is (0% see-through, 100% solid); the swatch sets its colour. | on, 45%, black |
-| **background** | The same setting as dim on the toolbar: 0% is fully see-through (the radar is still clickable), 100% solid. | 94% |
-| **auto-hide** | Turns clean mode on or off. In clean mode the title bar is removed and the toolbar fades out; hover the top-left corner of the radar to bring the controls back. See Clean mode below. | off |
-| **click-through** | When ON, your mouse clicks go through the radar to the game, except on the dots and the toolbar, which still work.<br>*If you get stuck, `ogre radar click off` gives the mouse back and `ogre radar settings` opens this drawer.* | off |
-
-
-
-## Settings - Full screen
-
-| Control | What it does | Default |
-|---|---|---|
-| **Full screen: on / off** | Stretches the radar over the whole game screen, minus the offsets below. Turning it on also turns click-through on, so you can still play. Turning it off puts the window back where it was. | off |
-| **offsets px: top / right / bottom / left** | Pixels to leave free at each edge of the screen when full screen is on (for example to keep your hot bars clear).<br>*Typing a number does nothing until you press apply.* | 0 |
-| **apply** | Re-fits the full-screen radar using the offsets you typed.<br>*Only does something while full screen is on.* |  |
-
-
-
-## Settings - Colours
-
-One row per kind of thing (by type) and one per con colour. Click a swatch to open the colour picker above the list.
-
-| Control | What it does |
-|---|---|
-| **Swatch (coloured dot)** | Opens the colour picker for that row. The picker's heading uses the row's own name (named, craft, nokill...). |
-| **#hex box** | Type a colour as # plus six hex digits (for example #ff8a3d). It applies as soon as the text is a valid colour.<br>*Anything else is ignored.* |
-| **Picker: #hex box** | The picked colour as text; type a colour here to set it. |
-| **Picker: R / G / B sliders** | Mix the colour from red, green and blue (0 to 255). The dots change as you drag. |
-| **Picker: preset swatches** | Click one to use that colour. |
-| **Picker: done** | Closes the picker. The colour you picked stays. |
-
-
-
-## Settings - Lists
-
-Each entry is part of a name and is matched without caring about capitals: 'darkpaw' matches 'a Darkpaw brute'. Saved lists are kept when you press Save. Temporary lists are never saved; they last until the game's UI reloads.
-
-| Control | What it does | Default |
-|---|---|---|
-| **whitelist ON / off (saved)** | When ON, only things whose name matches an entry are drawn.<br>*An empty whitelist is ignored rather than hiding everything.* | off |
-| **blacklist ON / off (saved)** | When ON, things whose name matches an entry are hidden. | off |
-| **whitelist ON / off (temporary)** | Same as the saved whitelist, for this session only. | off |
-| **blacklist ON / off (temporary)** | Same as the saved blacklist, for this session only. | off |
-| **name fragment, then Enter or Add (placeholder)** | Type part of a name. Enter does the same as Add. | empty |
-| **Add** | Adds the typed text to that list (skipped if it is already there). |  |
-| **✕ (remove entry)** | Removes that entry from the list. |  |
-
-
-
-## Settings - Debug, Save and Reset
-
-The report buttons print to the console, not the radar. They are for tracking down problems.
-
-| Control | What it does | Default |
-|---|---|---|
-| **readout (shown / hidden)** | Shows a line at the top of the radar: how many things are drawn out of how many were read, and what the radar costs the game (time per frame and share of the CPU).<br>*Messages for you use the same line and show even when the readout is hidden: "no data for N s" when the radar has had nothing from the game for over 3 seconds, and what a clicked dot targeted.* | hidden |
-| **verify cache** | Same as the verify button on the toolbar. |  |
-| **perf** | Prints the radar's cost report to the console. |  |
-| **status** | Prints the radar's current settings and state to the console. |  |
-| **ui dump** | Prints the radar window's own drawing numbers to the console. |  |
-| **dump** | Prints the first 10 things from the last update (name, type, distance, level, health, con, position) to the console. |  |
-| **fields: full** | Reads everything the radar can show, including level, health and con. The lit button is the one in use. | full |
-| **fields: lean** | Stops reading level, health and con: fewer game reads, but those three stop updating on the radar.<br>*Not saved. It goes back to full when the extension reloads.* |  |
-| **reset perf** | Zeroes the radar's cost counters so the next perf report starts from now. |  |
-| **force a scan** | Makes the radar re-read the game once, right away. |  |
-| **Save** | Saves the radar's look and lists (everything in this drawer except updates and chunk, plus zoom, dim and height) to OgreSave\EQ2\Radar.json. The next time the radar opens it starts this way. One file for every character on this PC.<br>*The grey text next to Close confirms the save.* |  |
-| **Reset all** | Puts every setting in the drawer back to the defaults, including zoom, dim, height, colours, the type choices and the saved lists (they are emptied). Nothing is written until you press Save.<br>*Close and reopen the radar without saving to get your saved settings back.* |  |
-| **Close** | Closes the drawer. Unsaved changes stay in effect until the radar closes. |  |
-
-
-
-## Clean mode (auto-hide)
-
-With auto-hide on, the radar becomes a clean overlay: the title bar is gone (so no X, lock or ?) and the toolbar fades out. The space stays reserved at the top. A faint corner mark in the top-left shows where to point.
-
-| Control | What it does |
-|---|---|
-| **Hot corner (top-left)** | Point the mouse at the top-left corner of the radar (about 130 by 24 pixels) and the toolbar comes back. Move away and it fades again after a moment.<br>*The controls stay up while the settings drawer is open.* |
-| **? (beside the gear)** | Opens this help. It only appears in clean mode, because the title bar and its ? are gone. |
-
-
-
-## What the window shows
-
-- Your character: the white dot with the cyan ring in the middle. The cyan wedge is the way you face.
-- Dot colours (colour by type, the default - the same colours the old ISXEQ2 radar used): npc olive yellow, named gold and bigger with a glow, nokill (guards, merchants) white, special pink, players light green, pets purple, your pet blue, mercenaries bright blue, corpses grey, craft (crafting stations) brown, resources (harvest nodes) dark green, chests violet, doors brick red, anything else bright yellow. Every colour can be changed in the settings. Colours you picked yourself are kept; ones still on the old defaults change to these once. A name next to a dark dot (special, pets, mercenaries, chests, resources) is drawn in a lighter shade of its colour so it can be read on a dark floor; the dot keeps the colour.
-- Dot shapes: players and mercenaries are rounded squares; everything else is round. Named mobs are 3 pixels bigger with an orange glow.
-- Faded dots: corpses and anything at 0% health.
-- Your target: its dot turns white with a white halo and its name goes white and bold.
-- Rings: a third, two thirds and all of the zoom distance, measured to the nearer edge of the window. A tall window sees further up and down than sideways.
-- Top right of the toolbar: the zone you are in.
-- Only the 250 nearest things are drawn.
-
-## Good to know
-
-- Zoom, dim, height and every setting in the drawer are only kept for good if you press Save. Close and reopen the radar without saving and they go back to what you last saved (if you have never saved, your changes last until the game's UI reloads). Exception: choices in the Radar Types window save themselves. Only the type choice is saved - your other changes still wait for Save.
-- updates and chunk are not saved at all; they return to 5 per second and 100 when the extension reloads.
-- In clean mode there is no title bar and no X. Use the hot corner to get the controls back, or type `ogre end radar` to close it.
-- If the radar stops you clicking the game, turn click-through on. If you then cannot reach the radar's settings, type `ogre radar settings`; `ogre radar click off` gives the mouse back, and `ogre radar uireset` puts every radar setting back to default (like Reset all - not saved until you press Save).
-- Full screen turns click-through on for you.
-- `ogre radar` when the radar is already open does nothing and prints nothing.
-
-## Clean mode, step by step
-
-![Clean mode: nothing but the dots and a faint corner mark](../assets/eq2radar/clean.png)
-
-![The hot corner](../assets/eq2radar/hotcorner.png)
-
-Point at the top-left corner and the controls come back, with a **?** beside the gear:
-
-![Clean mode with the controls shown](../assets/eq2radar/clean-revealed.png)
-
-## The readout line
-
-Turn on **readout** in the Debug part of the settings to get a line at the top of the radar: how many things are drawn out of how many were read, and what the radar costs.
-
-![The readout line](../assets/eq2radar/readout.png)
-
-Clicking a dot writes what you targeted there for 4 seconds - even with the readout off:
-
-![After clicking a dot](../assets/eq2radar/blipclick.png)
-
-## The colour picker
-
-![The colour picker](../assets/eq2radar/picker.png)
-
-## The whole settings drawer
-
-![All settings](../assets/eq2radar/settings.png)

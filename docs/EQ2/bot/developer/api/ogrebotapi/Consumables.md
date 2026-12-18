@@ -1,8 +1,8 @@
-# OgreBotAPI.Consumables
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../../index.md).
 </div>
+
+# OgreBotAPI.Consumables
 
 ## Methods
 
@@ -42,7 +42,7 @@ OgreBotAPI.Consumables:CheckFamiliar[all]
 
 `OgreBotAPI.Consumables:CheckMercenaryTraining[fw]`
 
-Queues a check that resumes your mercenary if needed, opens Persona on the Mercenary tab and starts training when the button is enabled (it reports training already running or max level instead), then closes Persona, and suspends the mercenary again only when this check summoned it. It refuses in a full group of 6, reports every step to the console, and a new call replaces an earlier one.
+Starts your mercenary's next training with the game's own command, without opening any window. A mercenary that is put away is summoned first (not in a full group of 6) and put away again after; one you have out stays out, and a new call replaces an earlier one.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|

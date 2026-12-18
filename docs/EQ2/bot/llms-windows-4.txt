@@ -1,9 +1,348 @@
 # OgreBot for EverQuest II - documentation, Windows (part 4 of 5)
 
 OgreBot is in beta testing. For OgreBot Classic see https://kannkor.github.io/ISXOgre/EQ2/
-This file is ONE PIECE of the documentation: Windows (part 4 of 5) - Windows - Crafting; Windows - Groups and accounts; Windows - Tools.
+This file is ONE PIECE of the documentation: Windows (part 4 of 5) - Windows - Crafting; Windows - Groups and accounts.
 The entire documentation in one document: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-full.txt
 Index of every page and of every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms.txt
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/windows/craft.md
+
+# Ogre Craft 3
+
+> **:bulb: In game - the ? button on this window says**
+>
+> The crafting bot. It crafts a queue of recipes, runs writs, levels tinkering or a new crafter, and casts the reaction arts for you.
+>
+> **What you can do here**
+>
+> - **Recipes** tab: filter your recipe book, pick a recipe, set a Quantity and **Add Recipe** (or double-click).
+> - **Start Queue** crafts the setup queue. **Stop** ends any run. **Pause** holds it.
+> - **Queues** tab: change amounts, see what the setup queue needs, and save or load named queues.
+> - **Queue window** opens the queue in its own window, so you can watch it while you pick recipes.
+> - **Crafting Options** and **Navigation**: quality, power, buying, movement.
+> - **Writs**, **Auto Tinkering** and **Low Level Leveling** tabs each have their own Start button.
+>
+> **Good to know**
+>
+> - Settings save by themselves a second after a change.
+> - Closing this window (the X) or `ogre end craft` stops everything crafting is doing. **Stop** ends only the run.
+> - Minimize (the title-bar button or `ogre craft minimize`) keeps the run controls showing and crafting going; `ogre craft` brings the window back.
+> - The list shows at most 200 recipes - use the filters to narrow it.
+
+**Open it:** Type `ogre craft` (also `ogre craft2`). `ogre end craft` (or the window's X) closes the window AND ends all crafting: the run, craft's own movement, a summoned station and Craft Lite. `ogre craft minimize` (or the title-bar minimize) rolls the window up to its run controls while crafting keeps going; `ogre craft` brings it back.
+
+## What it is for
+
+The crafting bot. Pick recipes from your recipe book into a queue and craft them; or let it run rush-order writs, level tinkering, level a new crafter from 1 to 19, or craft the steps of a crafting quest. It walks to the right station, buys missing fuel, and while crafting it casts the reaction arts for you. Opening the window also turns on Craft Lite (the part that casts the reaction arts); the footer shows whether it is on. Settings save by themselves.
+
+## Run controls (top of the window)
+
+Always visible. The green text next to OGRE CRAFT is what the bot is doing right now. Under it: 'Crafted N of M' for the current (or last) run, plus 'Writ N of M' during a writ run or 'Quest: <name>' during a quest run.
+
+| Control | What it does | Default |
+|---|---|---|
+| **Start Queue** | Crafts everything in the setup queue (Queues tab). The setup queue moves into the Active queue, the bot works out the resources, buys missing fuel, walks to each station and crafts.<br>*Refused if the setup queue is empty. Needs at least 2 free bag slots. The queue you started is also saved as 'LastRecipeQueue' so you can load it again.* |  |
+| **Start Writs** | Runs rush-order writs using the settings on the Writs tab. Same as the Start Writs button on that tab.<br>*Needs tradeskill level 20 or higher.* |  |
+| **Stop** | Stops whatever is running (queue, writs, quest, tinkering or leveling). A walk in progress stops too.<br>*Stop also cancels a Pause. Stop never empties the setup queue: recipes you added while a run was going are still there.* |  |
+| **Pause** | Holds the run where it is without ending it: a craft already begun finishes, nothing new starts and craft's walking stands still. Untick to carry on.<br>*A pause with nothing running is dropped when the next run starts.* | off |
+
+
+
+## Save and Reload (bottom of the window)
+
+The grey text on the right: how many recipes are in your recipe book, how many reaction arts were cast, which server type (live or Origins), and whether Craft Lite is on (green) or off (red).
+
+| Control | What it does |
+|---|---|
+| **Save Settings** | Writes the settings to disk now. You rarely need it: every change saves by itself about a second later.<br>*Settings live in OgreSave/EQ2/Craft/settings.json.* |
+| **Reload** | Re-reads the settings and the craft data files from disk, the same as `ogre craft reload`. A setting change that has not been saved yet is thrown away. |
+| **Tab list (left)** | Switches between the seven tabs. Display only. |
+
+
+
+## Recipes tab - Show, Sort and Filter
+
+These decide which recipes from your book appear in the list below. They are also what Auto Tinkering and Low Level Leveling pick from when their Auto Sort box is off.
+
+| Control | What it does | Default |
+|---|---|---|
+| **Show Standard Recipes** | Lists normal recipes (anything not advanced, imbued, tinkering or adorning). | on |
+| **Show Imbue Recipes** | Lists imbue recipes (the name contains 'imbued' or the technique is imbuing). | off |
+| **Show Advanced Recipes** | Lists recipes from advanced or mastercraft recipe books. | off |
+| **Show Tinker Recipes** | Lists tinkering recipes. | off |
+| **Show Adornment Recipes** | Lists adorning recipes. | off |
+| **Name** | Sorts the list A to Z. Ticking it unticks Level. | off |
+| **Level** | Sorts the list highest level first (ties A to Z). Ticking it unticks Name. | on |
+| **Limit Levels:** | Only lists recipes whose level is between Min and Max (inclusive). | off |
+| **Min** | Lowest recipe level shown when Limit Levels is ticked. 1 to 999.<br>*Min and Max can be typed either way round.* | 1 |
+| **Max** | Highest recipe level shown when Limit Levels is ticked. 1 to 999. | 999 |
+| **Search with:** | Only lists recipes whose name contains the text in the box. Not case-sensitive. | off |
+| **part of a recipe name (search box)** | The text to search for when Search with is ticked. | empty |
+| **C** | Clears the search box. |  |
+
+
+
+## Recipes tab - adding to the setup queue
+
+| Control | What it does | Default |
+|---|---|---|
+| **Quantity:** | How many to craft when you add a recipe. 1 to 9999. | 1 |
+| **Add Recipe** | Adds the highlighted recipe to the setup queue with the Quantity. If it is already queued, the quantity is added on top.<br>*Click a recipe in the list first. Double-clicking a recipe does the same.* |  |
+| **Start quest** | Crafts the quest that is selected in your quest journal: one of each recipe the quest's steps ask for, then re-reads the quest and goes again, until no craft step is left. Each pass empties the setup queue, then adds that pass's recipes and crafts them.<br>*Select the quest in your journal first. Greyed out while anything is running. If a step needs a component you do not have yet (one the quest has you gather), it waits for it, counting again whenever your bags change (at most every 5 seconds); after 60 minutes it stops and says what is still missing.* |  |
+| **Rescan recipe book** | Reads every recipe in your recipe book again. Use it after learning new recipes if they do not show up. |  |
+
+
+
+## Recipes tab - the recipe list
+
+Level, name and technique of each recipe that passes the filters. Click a row to highlight it; double-click to add it with the current Quantity. Hover a row for its tradeskill. The line under the list says 'Showing X of Y recipes'.
+
+| Control | What it does |
+|---|---|
+| **Click / double-click a recipe row** | Click highlights the recipe for Add Recipe. Double-click adds it straight away. |
+
+
+
+## Queues tab - the setup queue
+
+The recipes waiting to be crafted by Start Queue. There is one setup queue, and every button on this tab works on it. Writs, quest crafting, auto tinkering and low level leveling empty it each round, just before they add that round's recipes, and so do merchant craft (`ogre mc`) and Craft Grandmasters. So to craft your own recipes, stop the run first. Stop never empties it.
+
+| Control | What it does |
+|---|---|
+| **− (one fewer)** | Lowers that row's quantity by 1. At 0 the row is removed. |
+| **+ (one more)** | Raises that row's quantity by 1. |
+| **× (remove from the queue)** | Removes the recipe from the setup queue. |
+| **Clear Queue** | Empties the setup queue. No confirmation. |
+
+
+
+## Queues tab - save and load a queue
+
+| Control | What it does | Default |
+|---|---|---|
+| **Queue name** | The name to save the setup queue under, or to load. | empty |
+| **Save Queue** | Saves the setup queue to disk under that name (overwrites a queue with the same name).<br>*Queues live in OgreSave/EQ2/Craft/queues. A failed save shows a red message at the top.* |  |
+| **Load Queue** | Replaces the setup queue with the saved queue of that name. Recipes this character does not know are left out and named in the console. |  |
+| **Saved queue names (buttons)** | One button per saved queue. Click one to put its name in the Queue name box. It does not load it. |  |
+
+
+
+## Queues tab - the active queue
+
+What the running (or last) queue is crafting, with 'done / wanted' per recipe. A recipe the bot had to skip says 'skipped'; hover it to see why.
+
+## Queues tab - resources
+
+Built when a queue starts: every component and fuel the queue needs, how many it needs and how many you have. Red rows are short. Rows marked FUEL are bought from the fuel merchant; missing components are only reported - the bot crafts anyway, except in a quest run, which waits for them.
+
+## Crafting Options tab - craft targets
+
+| Control | What it does | Default |
+|---|---|---|
+| **Quality Level** | The bot clicks Stop on a craft once its quality climbs past this level. At 4 every craft runs to the end. | 4 |
+| **Min. Durability** | When to switch to durability-saving reactions. The value is times 10 on the game's 0-1000 durability scale: at 100 the bot protects durability as soon as it drops below full; at 50 only once it is down to 500. | 100 |
+| **Power to craft** | The bot waits before starting each craft until your power is at least this much. The status shows 'waiting for power'. | 40 |
+| **Power to save** | Reaction arts that cost power are not used while your power is at or below this, so you keep a reserve. | 20 |
+
+
+
+## Crafting Options tab - behaviour
+
+| Control | What it does | Default |
+|---|---|---|
+| **Buy standard recipes prior to crafting** | During writs and Low Level Leveling: once at the start of the run and again each time your tradeskill level goes up, walk to the recipe merchant and buy the standard recipe books for your level range that you do not know or have in your bags.<br>*Not used by a normal Start Queue.* | off |
+| **Buy advanced recipes prior to crafting** | Same as above for the advanced recipe books. | off |
+| **Scribe recipes** | On that same recipe-book trip, scribe the books you bought and any other book of your series and level already in your bags.<br>*Only happens when a recipe-book trip happens (one of the Buy boxes on, or tinkering).* | off |
+| **Use Mass Production** | On a normal queue craft of 5 or more, if you know Mass Production, set the largest batch size that fits what is left.<br>*Not used for writs, quest or leveling runs.* | off |
+| **Use Blueprint** | Ticks the game's Blueprint box on a normal queue craft. Writs and the loops always untick it. | off |
+| **If ADORNING is NOT max level, do quality 1 while adorning** | While your adorning skill is not maxed, adorning crafts are stopped as soon as they reach quality 1 (faster skill-ups). | off |
+| **If TINKERING is NOT max level, do quality 1 while tinkering** | Same for tinkering crafts while your tinkering skill is not maxed. | off |
+| **Do not process resources. Just craft.** | Skips the resource step when a queue starts: no resource tally and no fuel buying. The bot just crafts with what you have. It still looks up which station each recipe needs. | off |
+| **Skip Fuel Merchant** | Never walks to the fuel merchant to buy missing fuel. | off |
+| **Do NOT load recipes on startup** | Opening the window no longer reads your recipe book automatically. It is read when a run or Rescan needs it. | off |
+
+
+
+## Crafting Options tab - commissions and server calls
+
+| Control | What it does | Default |
+|---|---|---|
+| **Accept commissions** | When someone opens a commissioned-work window on you and accepts the terms, the bot accepts too and crafts it.<br>*Only while the craft window is open (`ogre craft` until `ogre end craft`); Craft Lite alone does not accept.* | off |
+| **Only from characters in your account list** | Only accepts commissions from characters in your saved account list (the same list that may send the bot chat commands). Off = anyone who opens a commission on you is accepted. | on |
+| **Allow recipe-info server call (required to craft)** | Lets the bot ask the game server for a recipe's station and component list (the station and list are remembered per recipe; how many you have is read each time a queue is planned). Off: a queue stops because it cannot plan resources. With 'Do not process resources' ticked it still crafts, but skips any recipe whose station it has not remembered yet.<br>*Turning it off shows an orange warning at the top of the window.* | on |
+
+
+
+## Navigation tab
+
+| Control | What it does | Default |
+|---|---|---|
+| **Use OgreNav (Recommended)** | Walk to stations and merchants with OgreNav's navigation mesh.<br>*Both boxes on = OgreNav first, then a straight line if OgreNav cannot get there. Both off = the bot never moves and skips anything out of reach.* | on |
+| **Use direct line (Recommended)** | Walk in a straight line to the station or merchant. | on |
+| **Use the closest station** | On = the nearest station that can make the recipe. Off = the first one in the order the station list gives. | on |
+| **[SCRIPTERS] Use EVENTS to manage movement yourself** | For script writers: before walking, craft fires an event and waits for your script to move the character (or hand the walk back).<br>*Leave off unless you have a script that answers it - otherwise craft waits until you press Stop or untick this box.* | off |
+
+
+
+## Writs tab
+
+| Control | What it does | Default |
+|---|---|---|
+| **Writ Count** | How many rush-order writs to do in one run. 1 to 200. | 10 |
+| **Writ Option** | Which reply to click at the rush order agent, counted from the top (1 to 4). It is a position, not a level - if you get the wrong tier of writ, change it. | 1 |
+| **Camp when finished writs** | Camps to the desktop when a writ run ends by itself (finished or failed).<br>*Never camps after you press Stop, or after a death.* | off |
+| **Start Writs** | Starts the writ run. Each pass empties the setup queue, then adds that pass's recipes and crafts them.<br>*Greyed out while anything is running. Needs tradeskill level 20+.* |  |
+
+
+
+## Auto Tinkering tab
+
+| Control | What it does | Default |
+|---|---|---|
+| **Recipe Count** | How many of the chosen tinkering recipe to craft each round. 1 to 50. | 10 |
+| **Auto Sort Recipe list** | On = each round crafts your highest tinkering recipe. Off = it uses your own Recipes-tab filter and crafts its highest-level recipe (with the Name sort ticked: the name last in the alphabet, which is the bottom of the list, not the top). | on |
+| **Sell to a vendor what is crafted** | Sells the items the run made. | on |
+| **Destroy what is crafted (selling wins if both are set)** | Destroys the items the run made. If Sell is also ticked, they are sold instead. | off |
+| **Sell/Destroy after each round instead of at the end** | On = get rid of the items after every round. Off = keep them until the run ends, then sell/destroy them all in one trip. | on |
+| **Start Auto Tinkering** | Repeats rounds (buy tinkering books, craft, sell/destroy) until tinkering is maxed. Each round empties the setup queue, then adds its recipe and crafts it.<br>*Greyed out while anything is running.* |  |
+
+
+
+## Low Level Leveling tab
+
+| Control | What it does | Default |
+|---|---|---|
+| **Recipe Count** | How many of the chosen recipe to craft each round. 1 to 20. | 5 |
+| **Auto Sort Recipe list** | On = each round crafts your highest standard recipe at or below your level. Off = it uses your own Recipes-tab filter and crafts its highest-level recipe (with the Name sort ticked: the name last in the alphabet). | on |
+| **Sell to a vendor what is crafted** | Sells the items the run made. | on |
+| **Destroy what is crafted (selling wins if both are set)** | Destroys the items the run made. If Sell is also ticked, they are sold instead. | off |
+| **Sell/Destroy after each round instead of at the end** | On = after every round. Off = once at the end of the run. | on |
+| **Start Low Level Leveling** | Levels a crafter from 1 to 9 and from 10 to 19. It stops at level 9 and at 19 - go see a crafting trainer, then start it again. Each round empties the setup queue, then adds its recipe and crafts it.<br>*Greyed out while anything is running.* |  |
+
+
+
+## What the window shows
+
+- Status text (green, top): what the bot is doing, e.g. 'crafting <recipe>', 'waiting for power', 'scanning recipes'; 'idle' when nothing runs.
+- Crafted N of M: the running queue's progress, or the last run's totals once it has ended.
+- Orange banner 'Recipe info is gated off...': you turned off the recipe-info server call on the Crafting Options tab.
+- Red banner 'settings.json is unreadable...': the settings file is damaged; the bot runs on defaults and will not overwrite it.
+- Red banner with any other text: the last error, e.g. 'craft queue: the setup queue is empty - add recipes first.'
+- Recipe list: at most 200 rows are shown; the line under it says how many recipes match in total.
+- Footer: recipes indexed from your book, reaction arts cast, server type (live / Origins), Craft Lite on (green) or off (red).
+
+## Good to know
+
+- Closing the window (the X) or `ogre end craft` is not just 'close the window' - it stops the run, craft's movement, a summoned station and Craft Lite. Stop ends only the run.
+- Start Queue moves the setup queue into the Active queue, so the setup queue looks empty afterwards. Load 'LastRecipeQueue' to get it back.
+- The list shows at most 200 recipes. Narrow it with the filters or the search box if the one you want is missing.
+- Clear Queue has no confirmation.
+- Buy recipes / Scribe recipes only happen during writs and the two leveling loops, not during Start Queue.
+- The [SCRIPTERS] events box makes craft wait for a script before every walk. Without a script, the run just waits until you press Stop or untick the box.
+- Accepting commissions with 'Only from characters in your account list' off accepts a commission from anyone.
+
+## Banners
+
+![Warning banners](../assets/craft/banners.png)
+
+Orange: the recipe-info server call is turned off. Red: the last error the bot hit.
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/windows/craftgm.md
+
+# Craft Grandmasters
+
+> **:bulb: In game - the ? button on this window says**
+>
+> Turns the (Master) spell scrolls in your bags into (Grandmaster) crafts, one craft per scroll.
+>
+> **What you can do here**
+>
+> - **All levels**, or untick it and set a recipe **Level** range.
+> - **Also pull from Scroll Depot** withdraws matching scrolls from every Scroll Depot within reach first (either size, nearest first), in batches that fit your bags.
+> - **Scan** shows what would be crafted. **Start** queues it and crafts it. **Stop** ends the run.
+> - **Queue only** puts the recipes in Ogre Craft's queue and stops, so you can save the queue, check the materials or change it. It never uses the Scroll Depot, and the Craft window opens on the queue.
+>
+> **Good to know**
+>
+> - Each batch, and Queue only, empties Ogre Craft's setup queue before it adds its recipes, so anything already there is cleared, not crafted.
+> - With the depot box ticked, Scan only looks in the depot; Start withdraws. Withdrawn scrolls are never put back.
+> - It never walks - stand at your Scroll Depots for a depot run.
+> - Closing the window (the X) or `ogre end craftgm` stops a run, then closes.
+
+**Open it:** Type `ogre craftgm`. `ogre craftgm 131-135` opens it with that level range already filled in (it does not scan). `ogre end craftgm` stops a run and closes the window.
+
+## What it is for
+
+Turns (Master) spell scrolls into (Grandmaster) crafts. It looks through your bags for every spell scroll named '... (Master)', works out the matching '... (Grandmaster)' recipe, and queues one craft per scroll you hold. Then it starts the Ogre Craft queue and watches until it is done. You can limit it to a range of recipe levels, and it can first pull (Master) scrolls out of your Scroll Depot.
+
+## Status readout
+
+State is what it is doing (idle, reading your recipe book, opening / withdrawing from the Scroll Depot, scanning your bags, crafting). Level filter is the range in use. Admits shows how many found recipes the range lets through, e.g. '3 of 6 recipe(s) (4 of 9 craft(s)) [2 outside] [1 no level]' - orange when some levels could not be read. Queued, Crafted and Recipe book are the run's progress; Last is the latest message.
+
+## Level range
+
+| Control | What it does | Default |
+|---|---|---|
+| **All levels** | Ticked = craft every Grandmaster found, whatever its level. Untick to use the two level boxes.<br>*Nothing is sent when you tick it; the range is used the next time you press Scan or Start.* | on |
+| **Level** | The lowest RECIPE level to craft (inclusive). 1 to 999.<br>*Only used when All levels is unticked. Locked while a run is going.* | 131 |
+| **to** | The highest recipe level to craft (inclusive). 1 to 999.<br>*A range typed backwards (e.g. 135 to 131) is refused, not swapped.* | 135 |
+
+
+
+## Scroll Depot
+
+Once a Scan or Start has run with the box ticked (ticking it alone does not show it), a grey box shows the depot progress: which batch, how many (Master) scrolls the depot holds and how many your range admits, how many fit in your bags this batch, and how many were withdrawn.
+
+| Control | What it does | Default |
+|---|---|---|
+| **Also pull from Scroll Depot** | Before looking in your bags, withdraw (Master) scrolls that your range admits from every Scroll Depot within reach, either size, nearest first, as many as fit in your free bag slots. A depot with nothing for you, or one that does not open, is passed over. After crafting those it goes back for the next batch, until the depots have none left or nothing more fits.<br>*Stand next to your Scroll Depots - it never walks. Scrolls withdrawn and not crafted stay in your bags; it never puts them back. The setting stays as you left it for the next run.* | off |
+
+
+
+## Scan, Start, Queue only, Stop, Refresh
+
+| Control | What it does |
+|---|---|
+| **Scan** | Looks through your bags and fills the table with what the range would craft. It queues and crafts nothing.<br>*With Also pull from Scroll Depot ticked, Scan also opens each Scroll Depot within reach and shows what a Start would withdraw - it withdraws nothing.* |
+| **Start** | Scans, adds every admitted Grandmaster recipe to the Ogre Craft setup queue (one craft per scroll held), starts the craft queue and watches it to the end.<br>*Refused if an Ogre Craft run is already going. Each batch empties the setup queue just before it adds its recipes, so anything you queued yourself is not crafted with it. Recipes you have not learned are skipped and marked 'not in your recipe book'.* |
+| **Queue only** | Scans, then replaces the Ogre Craft setup queue with every admitted Grandmaster recipe (one craft per scroll held) and stops. Nothing is crafted, and the Craft window opens on the queue so you can save it, check the materials or change it.<br>*Never uses the Scroll Depot, whatever the depot box says - it builds the list from your bags. Refused if an Ogre Craft run is already going. Recipes you have not learned are skipped and marked 'not in your recipe book'.* |
+| **Stop** | Stops the run. If this window started the craft queue, that is stopped too; a craft run somebody else started is left alone.<br>*Only active while a run is going. The window stays open.* |
+| **Refresh** | Redraws the window. It changes nothing. |
+| **Title bar close (X)** | Stops a run and closes the window, the same as `ogre end craftgm`. |
+
+
+
+## The scan table
+
+One row per (Master) scroll found: the scroll, the Grandmaster recipe it becomes, how many you hold (= how many crafts), the recipe's level ('?' if it could not be read from your recipe book), and what happened to it: queued, not in your recipe book, outside the level range, or level could not be read.
+
+## What the window shows
+
+- Dot and phase (top right): green dot = running.
+- Orange 'Recipe levels unavailable' note: shown when no level could be read for any scroll found; with a level range set, none of them will be queued.
+- Rows marked 'outside the level range' or 'level could not be read' are not queued. With All levels ticked every row is admitted, even one with an unknown level.
+- 'Nothing scanned yet - press Scan.' before the first scan; 'No (Master) spell scrolls found in your bags (N carried item(s) scanned).' when there are none.
+
+## Good to know
+
+- Each batch Start crafts empties Ogre Craft's setup queue first, so anything you had waiting there is cleared, not crafted. Stop never empties it.
+- With the Scroll Depot box ticked, Scan only looks in the depot; Start withdraws. Withdrawn scrolls are never put back.
+- Withdrawn scrolls that are not crafted (not learned, out of range) stay in your bags.
+- It never walks: stand at your Scroll Depots for a depot run. It uses every one within reach, nearest first. If none is nearby, or none of them opens, the run stops and does nothing (it does not quietly fall back to bags only).
+- A range typed backwards (e.g. 135 to 131) is refused - the run does not start. A blank or 0 box is filled in for you instead (Level becomes 1, to becomes the Level value).
+- The run has no time limit while crafting; use Stop if it is stuck.
+
+## Before the first scan
+
+![A fresh window](../assets/craftgm/empty.png)
+
+The grey Scroll Depot box only appears once a Scan or Start has run with **Also pull from Scroll Depot** ticked.
 
 
 ---
@@ -1013,293 +1352,3 @@ Names must match the whole name exactly (capital letters do not matter). "Wander
 ![Nothing watched yet](../assets/watcher/empty.png)
 
 With an empty list both tools are idle. Add a name (or the **-rorr** preset), then click the **idle** pill next to Find to turn it on.
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/windows/exportgui.md
-
-# Ability Export
-
-> **:bulb: In game - the ? button on this window says**
->
-> Makes the ability file OgreBot needs to cast your abilities, by reading your knowledge book one ability at a time.
->
-> **What you can do here**
->
-> - **Choose what to include**: passives, ascension abilities, a minimum tier or level range, or just a few named abilities.
-> - **Merge** into the file you have, write a **Fresh file**, or add **Only abilities I don't have yet** (much faster).
-> - **Tradeskill export instead** makes the files Ogre Craft uses.
-> - **Run export** starts it. This window steps aside while it runs (`ogre export` brings it back); the small Exporting Abilities window shows progress and can stop it.
-> - **Ranks** lists each ability line with the rank OgreBot uses. **Ignore** a rank and OgreBot uses the one below it (Kick V instead of Kick VI); **Restore** brings it back. It applies at once, with no new export, and a new export keeps it.
->
-> **Good to know**
->
-> - A full export takes a while. OgreBot reloads your abilities when it finishes, unless it was a dry run or you ticked **Don't reload OgreBot when finished**.
-> - `ogre export -start` runs with the options set here, without opening this window.
-> - `ogre export` with flags runs the export now with just those, for example `ogre export -new -maxlevel 130`. Full documentation lists every flag.
-> - Your choices are saved as you make them.
-> - If none of the abilities in **Just these abilities** is found, nothing is exported and the top line says so.
-
-**Open it:** Type `ogre export` (or `ogre abilityexport`); typing it again while the window is open does nothing, except while an export runs: then it brings this window back, and the export keeps going. `ogre export -start` runs an export straight away with the options set in this window, without opening it. `ogre export -default -start` does the same with the default options. `ogre end export` (or the window's X) stops a running export and closes the window.
-
-## What it is for
-
-OgreBot needs a list of your character's abilities to cast them. This window makes that list: it reads your knowledge book, one ability at a time, and writes the file OgreBot loads. You pick what to include, then press Run export. While it runs, this window steps aside and the small Exporting Abilities window shows progress. When it finishes, OgreBot reloads your abilities and cast stack from the new file (unless you turn that off).
-
-## Top row
-
-The yellow text left of the buttons is the result of the last thing you did (for example 'Export finished.', 'Export stopped - nothing was written.' or 'Options reset to defaults.').
-
-| Control | What it does | Default |
-|---|---|---|
-| **Options / Ranks** | Switches the window between its two pages: Options (what an export reads and writes) and Ranks (which rank of each ability OgreBot uses). Help and Reset belong to the Options page. | Options |
-| **Help** | Shows or hides a short explanation under every option. Display only - changes what you see, not what the bot does.<br>*The explanations are the same plain-language text as this page.* | off |
-| **Reset** | Puts every option back to its default and saves that straight away. |  |
-| **Run export / Run (dry run) / Run cache action / Running…** | Starts the export with the options shown. The label tells you what will happen: 'Run (dry run)' when nothing will be written, 'Run cache action' when you picked a cache action that does not export. While the export runs this window steps aside; the small Exporting Abilities window shows the progress and has the Stop button.<br>*Greyed out while the red 'can't run' box is showing, and while an export is already running.* |  |
-| **Title bar close (X)** | Closes this window, and stops an export that is running (the same as `ogre end export`). |  |
-
-
-
-## What to export
-
-| Control | What it does | Default |
-|---|---|---|
-| **Include passive abilities** | Adds your passive abilities to the file. They are left out unless you tick this.<br>*Has no effect on a tradeskill export.* | off |
-| **Tradeskill export instead** | Exports ONLY your tradeskill abilities, for Ogre Craft, instead of your combat abilities. It writes up to three files (your crafting class, plus tinkering and adorning if you have them) into the EQ2OgreCraft TSExports folder.<br>*It opens and closes the Examine window once per ability - leave the game window alone while it runs.* | off |
-| **Skip ascension abilities** | Leaves your ascension abilities out of the file.<br>*Cannot be ticked together with 'Ascension abilities ONLY' - the window refuses to run.* | off |
-| **Ascension abilities ONLY** | Exports nothing but your ascension abilities. | off |
-| **Include effect descriptions** | Keeps each ability's effect text in the file. Untick for a smaller file. OgreBot works out what an ability does either way. | on |
-
-
-
-## Minimum tier
-
-Pick one. Only abilities at or above the chosen tier are exported.
-
-| Control | What it does | Default |
-|---|---|---|
-| **All tiers** | Exports every tier. | selected |
-| **Journeyman+** | Leaves out Apprentice abilities. |  |
-| **Adept+** | Keeps Adept and higher. |  |
-| **Expert+** | Keeps Expert and higher. |  |
-| **Master+** | Keeps Master and higher. |  |
-| **Grandmaster+** | Keeps Grandmaster and higher. |  |
-| **Ancient** | Keeps only Ancient abilities.<br>*The old bot never actually filtered on Ancient; this one does.* |  |
-
-
-
-## Level range
-
-| Control | What it does | Default |
-|---|---|---|
-| **Minimum level** | Skips abilities whose class level is below this number. 0 means no minimum.<br>*AA and ascension abilities count as level 0, so any minimum above 0 drops all of them (the window warns you).* | 0 |
-| **Maximum level** | Skips abilities whose class level is above this number. 999 means no maximum.<br>*Must be a whole number and not below the minimum, or the window refuses to run.* | 999 |
-
-
-
-## Export file
-
-| Control | What it does | Default |
-|---|---|---|
-| **Merge into existing export** | Starts from the file you already have and adds or updates abilities in it. Abilities not rescanned this time are kept.<br>*On a tradeskill export, only the recorded highest tradeskill level carries over - the ability list is rebuilt from this run.* | selected |
-| **Fresh file (replace)** | Ignores the file you already have and writes a brand-new one from this run only. |  |
-| **Only abilities I don't have yet** | Merges, but skips every ability already in your file without looking it up again. The quick way to add newly learned abilities.<br>*Abilities already in the file are not refreshed.* |  |
-| **Dry run (do not write)** | Does the whole scan but writes nothing, and OgreBot is not reloaded.<br>*The category cache (below) is still updated.* | off |
-| **Don't reload OgreBot when finished** | Normally, when an export finishes, OgreBot reloads your abilities and cast stack from the new file. Tick this to leave them as they are. | off |
-
-
-
-## Category cache
-
-The cache only makes exports faster: it remembers which abilities an export would throw away anyway, so they are not looked up again. It never changes what ends up in the file. Leave it on Normal unless something is wrong.
-
-| Control | What it does | Default |
-|---|---|---|
-| **Normal (load + use + record)** | Uses the shared cache and adds anything new it learns. | selected |
-| **Consolidate, then export** | Folds the cache notes your other sessions left into the main cache first, then exports as normal. Normally only the first session (is1) does this. |  |
-| **Consolidate only (no export)** | Folds the other sessions' cache notes into the main cache and stops. No export runs.<br>*Run it after your other characters have exported.* |  |
-| **Clear the cache (no export)** | Empties the cache and stops. No export runs. The next normal export rebuilds it.<br>*Only needed if the cache has gone bad.* |  |
-
-
-
-## Just these abilities
-
-| Control | What it does | Default |
-|---|---|---|
-| **Ability names or IDs** | Leave blank to export everything. Otherwise type ability names (spelled as in your knowledge book) or ability ID numbers, separated by commas or new lines, and only those are exported. With 'Merge' the rest of your file is kept as it was.<br>*Names that are not found are listed on the console. If none of them is in your knowledge book, nothing is exported and the window's top row says so.* | empty |
-
-
-
-## Ranks
-
-Each ability line shows the rank OgreBot uses: the highest rank at your level that is not ignored. Ignore a rank and OgreBot uses the one below it (Kick V instead of Kick VI). The change applies at once - the ability file is rebuilt from what the last export read, with no new export, and OgreBot reloads its abilities. Ignored ranks are kept for the character, and a new export leaves them out too.
-
-
-| Control | What it does | Default |
-|---|---|---|
-| **Find an ability** | Shows only the ability lines whose name has this text in it (any case). Display only. | empty |
-| **Only lines with an ignored rank** | Shows only the lines where you have ignored a rank. Display only. | off |
-| **Ignore** | Stops OgreBot using this rank: the line then shows the rank below it in use. If it was the line's only rank at your level, OgreBot does not use that ability at all until you restore it.<br>*The line above the list says what changed, for example 'Kick VI ignored - Kick V is in use.'* |  |
-| **Restore** | Lets OgreBot use an ignored rank again. Ignored ranks are listed under their line, crossed out. |  |
-
-
-
-## What the window shows
-
-- Grey text next to each option (like -passive) is the matching script word, for the command at the bottom. Display only.
-- Yellow 'Heads up' box: things worth knowing about the options you picked. You can still run.
-- Red 'These options can't run' box: something must be fixed first. Run export is greyed out until it is.
-- Green command line: the same export as a one-line script command (ISXOgreEQ2.Export:Abilities[...]). Display only.
-- Saves to: where the file will be written - normally OgreSave/EQ2/OgreBot/AbilityExports/<server>_<name>_<class>.json. For a tradeskill export it shows the folder instead ('up to 3 files in').
-- Footer: a reminder that `ogre export -start` skips this window.
-
-## Good to know
-
-- A full export looks up every ability one at a time and takes a while. 'Only abilities I don't have yet' is much faster.
-- Every option change is saved as you make it, so the window opens the same way next time.
-- `ogre export -start` uses the options set in this window. `ogre export -default` (without -start) shows the defaults here without saving them - they are saved as soon as you change an option or press Run export.
-- Stopping an export (Stop, or closing the small progress window) writes nothing - the old file is untouched, and this window's top row says 'Export stopped - nothing was written.'
-- If none of the abilities in 'Just these abilities' is in your knowledge book, nothing is exported and the top row says so. Names that are not found are listed on the console.
-- Typing `ogre export` while this window is open does nothing.
-- Options file: OgreSave/EQ2/OgreBot/AbilityExports/export-gui.json. Delete it to go back to defaults.
-- Ignored ranks are saved per character and class in OgreSave/EQ2/OgreBot/AbilityExports/Ignored/<server>_<name>_<class>.json. The Ranks page needs one export made by this version of OgreBot first; until then it says so.
-
-### Run it from the console
-
-Type **`ogre export`** with the options you want. With nothing after it, it opens this window.
-
-#### Run it now, with options
-
-`ogre export <flags>` runs the export straight away with exactly those flags. The options saved in this window are not used or changed. The flags go in any order; one that takes a number or a file is followed by it.
-
-- `ogre export -new -maxlevel 130`
-- `ogre export -passive -ancient`
-- `ogre export -tradeskill`
-- `ogre export "Mystic Ward" -passive`
-
-| Flag | The window's option | What it does |
-|---|---|---|
-| *(none)* | the defaults | Merges into your existing export: every tier, every level, effect descriptions kept, passives left out. |
-| `-passive` | Include passive abilities | Adds your passive abilities. |
-| `-tradeskill` | Tradeskill export instead | Exports only your tradeskill abilities, to the files Ogre Craft reads, instead of your combat abilities. |
-| `-NoAscension` | Skip ascension abilities | Leaves out ascension abilities. |
-| `-AscensionOnly` | Ascension abilities ONLY | Exports nothing but ascension abilities. Not together with `-NoAscension`. |
-| `-nodesc` | Include effect descriptions (unticked) | Leaves each ability's effect text out of the file. `-desc` keeps it, which is the default. |
-| `-j` or `-journeyman` | Minimum tier: Journeyman+ | Leaves out Apprentice abilities. |
-| `-a` or `-adept` | Minimum tier: Adept+ | Adept and better only. |
-| `-e` or `-expert` | Minimum tier: Expert+ | Expert and better only. |
-| `-m` or `-master` | Minimum tier: Master+ | Master and better only. |
-| `-gm` or `-grandmaster` | Minimum tier: Grandmaster+ | Grandmaster and better only. |
-| `-ancient` | Minimum tier: Ancient+ | Ancient and better only. |
-| `-minlevel <n>` | Minimum level | Leaves out abilities below level n. AA and ascension abilities count as level 0, so any minimum above 0 leaves them all out. |
-| `-maxlevel <n>` | Maximum level | Leaves out abilities above level n. |
-| `-nonew` or `-nothing` | File mode: Merge into existing export | Adds new abilities and updates changed ones in the export you have. The default. |
-| `-new` | File mode: Fresh file (replace) | Starts a brand-new export that replaces the one you have. |
-| `-NewAbilities` or `-NA` | File mode: Only abilities I don't have yet | Adds only abilities that are not in your export yet, which is much faster. Ignored together with `-new`. |
-| `-nosave` or `-donotsave` | Dry run (do not write) | Runs the whole export but saves nothing, and OgreBot does not reload its abilities. |
-| `-noreloadbot` | Don't reload OgreBot when finished | Leaves the abilities OgreBot has loaded alone when the export finishes. |
-| `-consolidate` | Cache action: Consolidate, then export | First folds in what your other characters' exports have learned, then exports. |
-| `-consolidateOnly` or `-co` | Cache action: Consolidate only (no export) | Only folds in what your other characters' exports have learned. Nothing is exported. |
-| `-clearcache` | Cache action: Clear the cache (no export) | Empties the shared cache list. Nothing is exported. |
-| an ability name or ID | Just these abilities | Exports only the abilities you name. A name has no dash in front; put one with spaces in quotes. Names that are not found are listed in the console, and if none is found nothing runs. |
-| `-path <file>` | *(not in the window)* | Writes to that file instead of the usual one. For testing. |
-
-A word that starts with a dash and is not in this table is refused, and nothing runs, so a typo never turns into an ability name. `-fastloading` (an old flag) is accepted and ignored, with a message.
-
-#### The window's own words
-
-| Type | What it does |
-|---|---|
-| `ogre export` | Opens this window. While an export runs, it brings this window back. |
-| `ogre export -start` | Runs the export now with the options set in this window, without opening it. |
-| `ogre export -default -start` | Runs the export now with the default options. Your saved options are left as they are. |
-| `ogre export -default` | Opens this window showing the defaults. They are saved only once you change an option or run. |
-| `ogre export stop` | Stops a running export. Nothing is written. |
-| `ogre end export` | Stops a running export and closes both export windows. |
-
-`-start` and `-default` add nothing when flags are given: flags always run with exactly what they say. `ogre abilityexport` is the same command as `ogre export`.
-
-#### In a script
-
-A script uses `ISXOgreEQ2.Export:Abilities[...]`, which takes the same flags, separated by commas: `ISXOgreEQ2.Export:Abilities[-new,-maxlevel,130]`. The green line at the bottom of this window shows it for the options you have set.
-
-#### While it runs, and on other characters
-
-- `${ISXOgreEQ2.Export.Busy}` is TRUE until the file is written or the export stops; `${ISXOgreEQ2.Export.Processed}` and `${ISXOgreEQ2.Export.Total}` are its progress.
-- `ogre end export` (or `ISXOgreEQ2.Export:End` in a script) stops it and closes the windows.
-- On every member of your group, with options: `oc !c -OgreCommandOB_AP igw:${Me.Name} export -new -maxlevel 130`
-- On every member of your group, each with the options saved in its own window: `oc !c -OgreCommandOB_AP igw:${Me.Name} export -start`
-
-### While an export runs
-
-Pressing Run export hides this window and opens the small **Exporting Abilities** window (see its own page). When the export ends, this window comes back with the result in the top row.
-
-### Examples
-
-A combination that cannot run - both ascension boxes ticked:
-
-![Error box](../assets/exportgui/error.png)
-
-A tradeskill export of two named abilities - it saves to a folder, and the window warns you about what that means:
-
-![Tradeskill export](../assets/exportgui/tradeskill.png)
-
-With **Help** on:
-
-![Help on](../assets/exportgui/help.png)
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/windows/aexport.md
-
-# Exporting Abilities
-
-> **:bulb: In game - the ? button on this window says**
->
-> Shows the progress of an ability export. It opens by itself when an export starts and closes by itself when it ends.
->
-> **What you can do here**
->
-> - **Watch progress**: the ability being read, how many of your abilities have been looked at, and how many were kept or skipped.
-> - **Stop** ends the export; the Ability Export window comes back if it was open. Closing this window ends the export and closes the Ability Export window too, the same as `ogre end export`.
->
-> **Good to know**
->
-> - Stopping writes nothing - your old ability file is left as it was.
-> - On a tradeskill export the Examine window opens and closes for each ability. Leave the game window alone until it finishes.
-
-**Open it:** Opens by itself when an ability export starts - from Run export in the Ability Export window, or `ogre export -start`. It closes by itself shortly after the export ends.
-
-## What it is for
-
-A small progress window for an ability export. It shows which ability is being read, how far through the list the export is, and how many abilities were kept or skipped. It is the only way to see (and stop) an export while it runs - the big Ability Export window steps aside until the export ends.
-
-## Progress
-
-Top line: the ability being read right now. It says '(cached)' for an ability the export already knows it would skip, so it is not looked up again, and 'Complete' on the last frame.
-
-| Control | What it does |
-|---|---|
-| **Stop** | Stops the export. Nothing is written - your old file stays as it was - and OgreBot does not reload its abilities. If the big Ability Export window stepped aside for the export, it comes back. |
-| **Title bar close (X)** | Closing this window stops the export, like Stop, and closes the Ability Export window too (the same as `ogre end export`).<br>*The window closes itself about a second and a half after a finished export - that does not stop anything.* |
-
-
-
-## What the window shows
-
-- Top line: the ability being read, '(cached)' for one the export skips without a lookup, 'Starting…' before the first one, and 'Complete' at the end.
-- n / total: abilities looked at so far out of all the abilities in your knowledge book.
-- The bar: the same progress as a percentage.
-- added · skipped: how many abilities this run kept for the file, and how many it passed over (passives, wrong tier or level, not in your selection, and so on). With 'Only abilities I don't have yet', the ones already in your file count as skipped - they stay in the file.
-
-## Good to know
-
-- The count is every ability in your knowledge book, not just the ones that end up in the file - most exports skip a lot of them.
-- On a tradeskill export the game's Examine window flickers open and shut for each tradeskill ability. Leave the game window alone until it finishes.
-- When the export finishes, OgreBot reloads your abilities and cast stack from the new file (unless you ticked 'Don't reload OgreBot when finished' or ran a dry run).
-
-![Starting](../assets/aexport/starting.png) ![Cached](../assets/aexport/cached.png) ![Complete](../assets/aexport/complete.png)
-
-Left to right: just opened, skipping a cached ability, and the final frame.

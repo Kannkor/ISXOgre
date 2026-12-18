@@ -311,11 +311,11 @@ ISXOgreEQ2.TravelMesh:SetBias[druid,0.5]
 
 `ISXOgreEQ2.TravelMesh:SetFeature[flag,value]`
 
-Saves your own answer for one account feature for this character in OgreSave/EQ2/Travel/account-features.json; it is permanent and never scanned over, and the answer is echoed. A feature name the travel data does not use is refused with a line naming the ones it does, a blank value prints an error, and a word that is not yes or no leaves the feature as it is and says so.
+Saves your own answer for one account feature for this character on its OgreBot Game Features tab; no scan or click ever changes it, and the answer is echoed. A name the tab does not list is refused with a line naming the ones it does, a blank value prints an error, and a word that is not yes or no leaves the feature as it is and says so.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `flag` | string |  | the account feature name as TMFeatures shows it, such as roc_friends_and_family, in any case |
+| `flag` | string |  | the feature's key as the Game Features tab lists it, such as roc_friends_and_family, in any case |
 | `value` | bool |  | TRUE, 1, yes or on means this character has the feature; FALSE, 0, no or off means it does not |
 
 ```text
