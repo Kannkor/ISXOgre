@@ -10,6 +10,14 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.19.002 {#r2026-12-19-002}
+
+*Saturday, December 19, 2026 at 1:02 AM EST*
+
+- **Fixed** · Windows: **TSE now handles Remarkable gear.** `ogre im tse` skipped Remarkable gear, the Descent to Val'Zyroth grade between Noteworthy and Splendid, as an unknown one. It now has its own box in the IM window, `-remarkable` on the command line and `im settings tse remarkable on`, and like the others it starts off.
+- **Fixed** · Navigation: **Learned props never keep a guild's banner, and Freeport loses a guild hall's furniture.** The prop learner no longer records a guild's banner, which carries a player guild's name, and a props file that holds one drops it at its next save and leaves it out of the bake. Freeport's props file also held 80 objects from a Qeynos guild hall, recorded under Freeport's name and floating 28 units above its ground, and they are gone, with Freeport's mesh rebaked without them.
+- **Fixed** · Navigation: **Travel to Puppeteer's Playground clicks the door from the ground.** Travel into Val'Zyroth Ness: Puppeteer's Playground (Solo and Heroic) now walks to the ground right in front of the zone-in and clicks the door from there. Before, it went to a spot up on the ledge over the door, which no walk reaches, so a toon flew up on top of the door to click it.
+
 ## 2026.12.18.002 {#r2026-12-18-002}
 
 *Friday, December 18, 2026 at 5:30 AM EST*

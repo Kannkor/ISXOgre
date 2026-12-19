@@ -101,8 +101,11 @@ Loots the chest, the shinies or the corpses. The group goes to them if needed, w
 { "stepId": "named1.chest", "do": "loot", "op": "chest" }
 ```
 
-A chest is found by its kind (the game's actor type "Chest"), not by its name. When the named was killed moments ago and
-no chest is there yet, the step waits up to 8 seconds after the kill for one to appear.
+A chest is found by its kind (the game's actor type "Chest"), not by its name. The game drops the chest when the whole
+encounter is dead, which can be well after the named is. So after a named's kill, when no chest is there yet, the step
+waits for one to appear: up to `chestWaitMs` (15 seconds) from when the step starts, and at least 8 seconds after the
+kill. A fight does not count toward the wait, and the wait ends as soon as a chest is there. A chest step that found
+no chest, and every shinies step, looks once more as it ends, and goes for an unopened chest that is there by then.
 
 | Key | Default | What it does |
 |---|---|---|
@@ -113,6 +116,7 @@ no chest is there yet, the step waits up to 8 seconds after the kill for one to 
 | `noTrade` | the IC window's options | `"loot"` or `"skip"`: what to do with no-trade items, for this step only. |
 | `corpses` | `true` | Chest only: loot the corpses after the chest. `false` leaves them. |
 | `corpsesWithin` | `50` | Chest only: how far from where the step started to look for corpses. |
+| `chestWaitMs` | `15000` | Chest only: after a named's kill, how long to wait for a chest to appear before saying there is none. `0` does not wait. |
 
 A chest step also loots the corpses around it once the chest is done. The group walks to each corpse that has not
 been looted yet, nearest first, waits for OgreBot to loot it, and goes back once at the end. `op: "corpses"` does
