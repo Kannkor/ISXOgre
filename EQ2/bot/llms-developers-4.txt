@@ -1,0 +1,2475 @@
+# OgreBot for EverQuest II - documentation, Developers (part 4 of 15)
+
+OgreBot is in beta testing. For OgreBot Classic see https://kannkor.github.io/ISXOgre/EQ2/
+This file is ONE PIECE of the documentation: Developers (part 4 of 15) - Developers - API reference - OgreBotAPI.
+The entire documentation in one document: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-full.txt
+Index of every page and of every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms.txt
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/AutoTarget.md
+
+# OgreBotAPI.AutoTarget
+
+## Members
+
+### `Active`
+
+`${OgreBotAPI.AutoTarget.Active}`
+
+TRUE when the master checkbox is on, no Suppress reason is held, the working list has at least one entry, and the scanner may scan now: out of combat that needs Out Of Combat Scanning on or something hating you. It reads FALSE whenever nothing would be picked.
+
+**Returns:** bool: TRUE when enabled, not suppressed, the list is not empty and the scanner may scan now; FALSE otherwise.
+
+```text
+echo ${OgreBotAPI.AutoTarget.Active}
+```
+
+### `Count`
+
+`${OgreBotAPI.AutoTarget.Count}`
+
+The number of entries in the working list - the list auto-target picks from right now.
+
+**Returns:** int: the number of entries; 0 when the list is empty.
+
+```text
+echo ${OgreBotAPI.AutoTarget.Count}
+```
+
+*Was (OldBot):* `Ob_AutoTarget.Items`
+
+### `Enabled`
+
+`${OgreBotAPI.AutoTarget.Enabled}`
+
+Reads the master auto-target checkbox from the profile. When it is off, auto-target never picks a target, whatever the list holds.
+
+**Returns:** bool: TRUE when the auto-target checkbox is ticked; FALSE when it is unticked or was never set.
+
+```text
+echo ${OgreBotAPI.AutoTarget.Enabled}
+```
+
+*Was (OldBot):* `OgreBotAPI.AutoTarget_Enabled`
+
+### `Entry`
+
+`${OgreBotAPI.AutoTarget.Entry[n]}`
+
+The working-list entry at position n, counting from 1, as JSON text with its fields: ActorName, MinHPToTarget, CheckCollision, AggroOnGroupOnly, MaxHPToTarget, AggroOnNonFighterOnly, AggroOnNotMe, and KeepLast when set.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | Position in the working list, 1 = top. |
+
+**Returns:** string: the entry as a JSON object; "{}" when n is out of range.
+
+```text
+echo ${OgreBotAPI.AutoTarget.Entry[1]}
+```
+
+*Was (OldBot):* `Ob_AutoTarget.AggroOnGroupOnly`, `Ob_AutoTarget.AggroOnGroupOnlyOrderedItem`, `Ob_AutoTarget.AggroOnNonFighterOnly`
+
+### `EntryName`
+
+`${OgreBotAPI.AutoTarget.EntryName[n]}`
+
+The name of the working-list entry at position n, counting from 1 at the top.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | Position in the working list, 1 = top. |
+
+**Returns:** string: that entry's actor name; "" when n is out of range.
+
+```text
+echo ${OgreBotAPI.AutoTarget.EntryName[1]}
+```
+
+*Was (OldBot):* `Ob_AutoTarget.ActorName`, `Ob_AutoTarget.ActorNameOrderedItem`, `Ob_AutoTarget.OrderedItem`
+
+### `HasActor`
+
+`${OgreBotAPI.AutoTarget.HasActor[name]}`
+
+Asks whether the working list has an entry with exactly this name, case not mattering. It compares entry names only - it does not test whether an entry would match a nearby actor.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | The entry name to look for (case does not matter). |
+
+**Returns:** bool: TRUE when an entry's name equals the given name; FALSE when none does or no name is given.
+
+```text
+echo ${OgreBotAPI.AutoTarget.HasActor["a gnoll guard"]}
+```
+
+*Was (OldBot):* `Ob_AutoTarget.HasActor`
+
+### `JSON`
+
+`${OgreBotAPI.AutoTarget.JSON}`
+
+The whole working list as JSON text, top entry first, each entry with the same fields Entry shows.
+
+**Returns:** string: a JSON array of entries; "[]" when the list is empty.
+
+```text
+echo ${OgreBotAPI.AutoTarget.JSON}
+```
+
+*Was (OldBot):* `Ob_AutoTarget.Ob_AutoTargetList`
+
+### `ListName`
+
+`${OgreBotAPI.AutoTarget.ListName}`
+
+The name of the saved list or built-in list the working list is: set by LoadSaved, Save and LoadPreset. It is blank after Clear, and after any entry is added, changed or removed, since the list then matches no saved list.
+
+**Returns:** string: the saved-list or built-in list name; "" when none.
+
+```text
+echo ${OgreBotAPI.AutoTarget.ListName}
+```
+
+### `OutOfCombatScanning`
+
+`${OgreBotAPI.AutoTarget.OutOfCombatScanning}`
+
+Reads the out-of-combat scanning checkbox. When it is off, auto-target only looks for a target while you are in combat or something hates you.
+
+**Returns:** bool: TRUE when out-of-combat scanning is ticked; FALSE when it is unticked or was never set (unset counts as off).
+
+```text
+echo ${OgreBotAPI.AutoTarget.OutOfCombatScanning}
+```
+
+### `PresetCount`
+
+`${OgreBotAPI.AutoTarget.PresetCount}`
+
+The number of built-in lists LoadPreset can load. There are two today: Named and AddsThenNamed.
+
+**Returns:** int: the number of built-in lists.
+
+```text
+echo ${OgreBotAPI.AutoTarget.PresetCount}
+```
+
+### `PresetName`
+
+`${OgreBotAPI.AutoTarget.PresetName[n]}`
+
+The name of built-in list n, counting from 1.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | Which built-in list, 1 = first. |
+
+**Returns:** string: the built-in list's name; "" when n is out of range.
+
+```text
+echo ${OgreBotAPI.AutoTarget.PresetName[1]}
+```
+
+### `SavedCount`
+
+`${OgreBotAPI.AutoTarget.SavedCount}`
+
+The number of saved lists for the zone (lists are kept per zone), loading the current zone's lists first. Reads 0 out of the world.
+
+**Returns:** int: the number of saved lists; 0 when the zone has none.
+
+```text
+echo ${OgreBotAPI.AutoTarget.SavedCount}
+```
+
+### `SavedName`
+
+`${OgreBotAPI.AutoTarget.SavedName[n]}`
+
+The name of saved list n for the zone, counting from 1, in file order, from the same lists as SavedCount. Reads "" out of the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | Which saved list, 1 = first. |
+
+**Returns:** string: the saved list's name; "" when n is out of range.
+
+```text
+echo ${OgreBotAPI.AutoTarget.SavedName[1]}
+```
+
+### `ScanHeight`
+
+`${OgreBotAPI.AutoTarget.ScanHeight}`
+
+Reads the scan height setting as stored - the largest height difference an actor may have from you and still be picked (it must be less than this). An unset or 0 value reads 0 here, but auto-target then uses 5.
+
+**Returns:** int: the stored scan height; 0 when unset.
+
+```text
+echo ${OgreBotAPI.AutoTarget.ScanHeight}
+```
+
+### `ScanRadius`
+
+`${OgreBotAPI.AutoTarget.ScanRadius}`
+
+Reads the scan radius setting as stored. An unset or 0 value reads 0 here, but auto-target then scans 50.
+
+**Returns:** int: the stored scan radius; 0 when unset.
+
+```text
+echo ${OgreBotAPI.AutoTarget.ScanRadius}
+```
+
+### `Suppressed`
+
+`${OgreBotAPI.AutoTarget.Suppressed[key]}`
+
+Asks whether auto-targeting is paused by Suppress. With no key it asks whether any reason is holding it; with a key it asks about that reason only (case does not matter).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `key` | string |  | Optional. The reason name given to Suppress; leave it out to ask about any reason. |
+
+**Returns:** bool: TRUE when the reason (or, with no key, any reason) is holding targeting paused; FALSE otherwise.
+
+```text
+echo ${OgreBotAPI.AutoTarget.Suppressed[myscript]}
+```
+
+*Was (OldBot):* `OgreBotAPI.AutoTarget_Disabled`
+
+### `WhenHated`
+
+`${OgreBotAPI.AutoTarget.WhenHated}`
+
+Reads the auto-target-when-hated checkbox. When it is on and the character has nothing to fight, the bot about once a second targets an NPC within 30 that is attacking the group, and says so in the console.
+
+**Returns:** bool: TRUE when the checkbox is ticked; FALSE when it is unticked or was never set.
+
+```text
+echo ${OgreBotAPI.AutoTarget.WhenHated}
+```
+
+## Methods
+
+### `AddActor`
+
+`OgreBotAPI.AutoTarget:AddActor[fw, name, minHP=0, checkCollision=FALSE, aggroOnGroupOnly=TRUE, maxHP=0, aggroOnNonFighterOnly=FALSE, aggroOnNotMe=FALSE, keepLast=FALSE]`
+
+Adds one entry to the working list (with no name it does nothing, and the same name can be added twice) and blanks ListName; auto-target tries entries top-down and takes the first entry that matches anything, keeping your current target if it matches. The working list lasts for this session only (it survives zoning) - use Save to keep it.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | What to target: part of an actor name (matches any actor whose name contains it, case not mattering), NPC (any normal NPC), NamedNPC or Named (any named NPC), or a number for an actor ID. |
+| `minHP` | int | `0` | Only pick the actor while its health is at least this percent; 0 = no limit. |
+| `checkCollision` | bool | `FALSE` | TRUE to only pick actors you have a clear line to. |
+| `aggroOnGroupOnly` | bool | `TRUE` | TRUE to only pick actors whose target is in your group. A word that is not yes/no keeps the default, TRUE. |
+| `maxHP` | int | `0` | Only pick the actor while its health is below this percent; 0 = no limit. |
+| `aggroOnNonFighterOnly` | bool | `FALSE` | TRUE to only pick actors targeting a player who is not a fighter. |
+| `aggroOnNotMe` | bool | `FALSE` | TRUE to skip actors that are targeting you. |
+| `keepLast` | bool | `FALSE` | TRUE to keep this entry at the bottom: later adds go in above it. |
+
+```text
+OgreBotAPI.AutoTarget:AddActor[igw:${Me.Name},"a gnoll guard",0,FALSE,TRUE]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_AddActor`, `Ob_AutoTarget:AddActor`
+
+### `Clear`
+
+`OgreBotAPI.AutoTarget:Clear[fw]`
+
+Empties the working list and blanks ListName. Saved lists on disk are not touched.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.AutoTarget:Clear[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_Clear`, `OgreBotAPI:AutoTarget_ClearActors`, `Ob_AutoTarget:Clear`
+
+### `DeleteSaved`
+
+`OgreBotAPI.AutoTarget:DeleteSaved[fw, name]`
+
+Deletes a saved list from the current zone's file on disk; a blank name, or one that is not found, deletes nothing and says so on the console. The working list is not touched, but ListName is blanked when it named that list; it needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The saved list to delete, matched whole, case not mattering. |
+
+```text
+OgreBotAPI.AutoTarget:DeleteSaved[${Me.Name},"Trash"]
+```
+
+*Was (OldBot):* `Ob_AutoTarget:DeleteList`
+
+### `LoadPreset`
+
+`OgreBotAPI.AutoTarget:LoadPreset[fw, name]`
+
+Replaces the working list with a built-in list, reading nothing from disk, and sets ListName to it. An unknown name prints a message to the Inner Space console and leaves the list as it was.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The built-in list's name (see PresetName): Named (any named NPC) or AddsThenNamed (normal NPCs first, then the named), matched whole, case not mattering. |
+
+```text
+OgreBotAPI.AutoTarget:LoadPreset[igw:${Me.Name},AddsThenNamed]
+```
+
+### `LoadSaved`
+
+`OgreBotAPI.AutoTarget:LoadSaved[fw, name]`
+
+Replaces the working list with a saved list for the current zone and sets ListName. A blank name, or a name the zone has no list for, changes nothing and says so on the console; it needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The saved list's name (see SavedName), matched whole, case not mattering. |
+
+```text
+OgreBotAPI.AutoTarget:LoadSaved[igw:${Me.Name},"Trash"]
+```
+
+*Was (OldBot):* `OgreBotAPI:LoadAutoTargetList`, `Ob_AutoTarget:LoadListFromSaveList`, `Ob_AutoTarget:LoadListFromSaveListForWho`
+
+### `Release`
+
+`OgreBotAPI.AutoTarget:Release[fw, reason]`
+
+Releases the pause held under this reason name (case does not matter); a blank reason gets one line and a name that is not held does nothing. Targeting resumes only when no other reason is still held.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `reason` | string |  | The reason name given to Suppress. |
+
+```text
+OgreBotAPI.AutoTarget:Release[${Me.Name},myscript]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_Enable`
+
+### `RemoveActor`
+
+`OgreBotAPI.AutoTarget:RemoveActor[fw, name]`
+
+Removes every working-list entry whose name is exactly this name, case not mattering. Nothing happens when no entry matches or the name is blank.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The entry name to remove (whole name, case does not matter). |
+
+```text
+OgreBotAPI.AutoTarget:RemoveActor[igw:${Me.Name},"a gnoll guard"]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_RemoveActor`, `Ob_AutoTarget:RemoveActor`
+
+### `Save`
+
+`OgreBotAPI.AutoTarget:Save[fw, name]`
+
+Saves the working list to disk as a named list for the current zone and sets ListName; an existing list whose name matches, case not mattering, is replaced and moves to the end. A blank name, or a write that fails, saves nothing and says so on the console; it needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The name to save the list under, kept as you typed it. |
+
+```text
+OgreBotAPI.AutoTarget:Save[${Me.Name},"Trash"]
+```
+
+*Was (OldBot):* `Ob_AutoTarget:SaveList`
+
+### `SetEnabled`
+
+`OgreBotAPI.AutoTarget:SetEnabled[fw, bool=TRUE]`
+
+Turns the master auto-target checkbox on or off and prints the change to the OgreConsole when the value changes. The change goes to this profile's setting (the same one the panel shows) and reaches disk the next time the profile is saved; nothing is written when no profile is loaded.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `bool` | bool | `TRUE` | TRUE to turn auto-target on, FALSE to turn it off. Blank turns it on; a word that is not yes/no leaves it as it is. |
+
+```text
+OgreBotAPI.AutoTarget:SetEnabled[igw:${Me.Name},TRUE]
+```
+
+*Was (OldBot):* `ogre autotarget`
+
+### `SetOutOfCombatScanning`
+
+`OgreBotAPI.AutoTarget:SetOutOfCombatScanning[fw, bool=TRUE]`
+
+Turns out-of-combat scanning on or off and prints the change to the OgreConsole when the value changes. The change goes to this profile's setting (the same one the panel shows) and reaches disk the next time the profile is saved; nothing is written when no profile is loaded.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `bool` | bool | `TRUE` | TRUE to let auto-target look for targets out of combat, FALSE to wait for combat or aggro. Blank turns it on; a word that is not yes/no leaves it as it is. |
+
+```text
+OgreBotAPI.AutoTarget:SetOutOfCombatScanning[igw:${Me.Name},TRUE]
+```
+
+### `SetScanHeight`
+
+`OgreBotAPI.AutoTarget:SetScanHeight[fw, n=5]`
+
+Silently sets the largest height difference an actor may have from you and still be picked. The change goes to this profile's setting (the same one the panel shows) and reaches disk the next time the profile is saved; nothing is written when no profile is loaded.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `n` | int | `5` | The scan height (the actor's height difference must be less than this). 0 or a non-number is treated as 5. |
+
+```text
+OgreBotAPI.AutoTarget:SetScanHeight[igw:${Me.Name},10]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_SetScanHeight`
+
+### `SetScanRadius`
+
+`OgreBotAPI.AutoTarget:SetScanRadius[fw, n=50]`
+
+Silently sets how far auto-target looks for targets. The change goes to this profile's setting (the same one the panel shows) and reaches disk the next time the profile is saved; nothing is written when no profile is loaded.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `n` | int | `50` | The scan radius. A non-number stores 0, which auto-target treats as 50. |
+
+```text
+OgreBotAPI.AutoTarget:SetScanRadius[igw:${Me.Name},40]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_SetScanRadius`
+
+### `SetWhenHated`
+
+`OgreBotAPI.AutoTarget:SetWhenHated[fw, bool=TRUE]`
+
+Turns auto-target-when-hated on or off and prints the change to the OgreConsole when the value changes. The change goes to this profile's setting (the same one the panel shows) and reaches disk the next time the profile is saved; nothing is written when no profile is loaded.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `bool` | bool | `TRUE` | TRUE to target an NPC attacking the group when you have nothing to fight, FALSE to stop. Blank turns it on; a word that is not yes/no leaves it as it is. |
+
+```text
+OgreBotAPI.AutoTarget:SetWhenHated[${Me.Name},TRUE]
+```
+
+### `Suppress`
+
+`OgreBotAPI.AutoTarget:Suppress[fw, reason]`
+
+Pauses automatic targeting under a reason name and holds the current target without touching the master checkbox; a direct target command still works, and a blank reason gets one line. Each reason lasts for this session only, until Release is called with the same name (case does not matter), LetsGo runs or you change zones.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `reason` | string |  | A name for this pause, so it can be released on its own. |
+
+```text
+OgreBotAPI.AutoTarget:Suppress[${Me.Name},myscript]
+```
+
+*Was (OldBot):* `OgreBotAPI:AutoTarget_Disable`
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/Bot.md
+
+# OgreBotAPI.Bot
+
+## Members
+
+### `Paused`
+
+`${OgreBotAPI.Bot.Paused}`
+
+TRUE while the bot is paused, whether by Pause, the mini toolbar's pause button or a camp in progress. The bot starts out paused, so this is also TRUE before OgreBot has been loaded.
+
+**Returns:** bool: TRUE when the bot is paused or has not been loaded yet; FALSE when it is running.
+
+```text
+echo ${OgreBotAPI.Bot.Paused}
+```
+
+*Was (OldBot):* `OgreBotAPI.Paused`
+
+### `ScriptBaseName`
+
+`${OgreBotAPI.Bot.ScriptBaseName[path,removeExtension]}`
+
+Returns the last part of a script path with its folders removed; back slashes count as forward slashes. A trailing .iss (any case) is removed unless removeExtension is FALSE.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `path` | string |  | The script path or file name. |
+| `removeExtension` | bool | `TRUE` | TRUE strips a trailing .iss; FALSE keeps it. A word that is not a yes word reads as FALSE. |
+
+**Returns:** string: the file name, without .iss unless removeExtension is FALSE; the whole text when it has no slash.
+
+```text
+echo ${OgreBotAPI.Bot.ScriptBaseName["${LavishScript.HomeDirectory}/Scripts/EQ2OgreBot/OgreBotDev.iss"]}
+```
+
+*Was (OldBot):* `OgreBotAPI.Get_ScriptBaseName`
+
+## Methods
+
+### `CampToDesktop`
+
+`OgreBotAPI.Bot:CampToDesktop[fw, loginOnly=FALSE]`
+
+Queues a camp out: it stops following, pauses the bot for the camp and camps to the login screen, then closes the session unless loginOnly is TRUE. It refuses with a console line while you are in combat mode, and if the camp fails the bot's run state is put back.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `loginOnly` | bool | `FALSE` | TRUE stops at the login screen and keeps the session open; FALSE camps out and then closes the session. |
+
+```text
+OgreBotAPI.Bot:CampToDesktop[${Me.Name},TRUE]
+```
+
+*Was (OldBot):* `OgreBotAPI:CampToDesktop`
+
+### `End`
+
+`OgreBotAPI.Bot:End[fw]`
+
+Closes OgreBot on the next frame, the same as typing ogre end bot. Closing also clears the no-offensive, no-defensive and threat ignore settings.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:End[all]
+```
+
+*Was (OldBot):* `OgreBotAPI:End_Bot`
+
+### `EndScript`
+
+`OgreBotAPI.Bot:EndScript[fw, script]`
+
+Ends a running script on each selected character, matched by its file name with folders and .iss removed, and shows the name in OgreConsole. Does nothing when no script of that name is running, and needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `script` | string |  | The script's name or path. Only the file name counts, with .iss removed. |
+
+```text
+OgreBotAPI.Bot:EndScript[all,"MyScripts/hello"]
+```
+
+### `ExitClient`
+
+`OgreBotAPI.Bot:ExitClient[fw, seconds=30]`
+
+Queues an exit of this game client: a message box warns that the client closes in the given number of seconds, and clicking OK on it cancels. If the time runs out with the box still open, the session is closed with the character still in the world (no camp).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `seconds` | int | `30` | Seconds to wait before the exit. Anything that is not a whole number of at least 1 uses the default. |
+
+```text
+OgreBotAPI.Bot:ExitClient[${Me.Name},60]
+```
+
+*Was (OldBot):* `OgreBotAPI:ExitClient`
+
+### `Load`
+
+`OgreBotAPI.Bot:Load[fw]`
+
+Starts OgreBot on the next frame, the same as typing ogre: it opens resumed with its main window hidden. Unlike Reload it also runs when OgreBot is not running, and on a running bot it reopens it the way Reload does.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:Load[igw:${Me.Name}]
+```
+
+### `OgreCommand`
+
+`OgreBotAPI.Bot:OgreCommand[fw, cmd...]`
+
+Runs an Ogre sub-command (ogre, the name, then each remaining argument quoted) on each selected character, and shows the line it ran in OgreConsole. Needs the character in the world; with no command name it says so in OgreConsole and runs nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `cmd...` | string |  | The sub-command name, then its arguments. Each argument is passed on as its own quoted argument. |
+
+```text
+OgreBotAPI.Bot:OgreCommand[igw:${Me.Name},quiver]
+```
+
+*Was (OldBot):* `OgreBotAPI:OgreCommand`
+
+### `OnDeactivate`
+
+`OgreBotAPI.Bot:OnDeactivate[fw]`
+
+Releases the Alt key, so an Alt held down when the game window lost focus does not stay stuck. When Alt reads as pressed it first prints a line saying so to the console.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:OnDeactivate[${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:OnDeactivate`
+
+### `Pause`
+
+`OgreBotAPI.Bot:Pause[fw]`
+
+Pauses the bot so it stops casting and its other automatic actions until Resume. Takes effect at once and also works while zoning.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:Pause[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:Pause`, `Obj_OgreIH:Pause`
+
+### `RawCommand`
+
+`OgreBotAPI.Bot:RawCommand[fw, cmd...]`
+
+Runs the arguments as one console command line on each selected character, and shows the line in OgreConsole. Needs the character in the world; an argument holding a space is quoted again, and an empty line runs nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `cmd...` | string |  | The command and its arguments, joined by single spaces into one line. |
+
+```text
+OgreBotAPI.Bot:RawCommand[all,echo,hello]
+```
+
+*Was (OldBot):* `OgreBotAPI:RawCommand`
+
+### `Reload`
+
+`OgreBotAPI.Bot:Reload[fw]`
+
+Reloads OgreBot on the next frame: it reopens resumed with its main window hidden, and the no-offensive, no-defensive and threat ignore settings are cleared. Does nothing on a session where OgreBot is not running - it never starts the bot (Load does that).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:Reload[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:Reload_Bot`
+
+### `Resume`
+
+`OgreBotAPI.Bot:Resume[fw]`
+
+Resumes a paused bot so it acts again. Takes effect at once and also works while zoning.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Bot:Resume[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:Resume`, `Obj_OgreIH:Resume`
+
+### `RunScript`
+
+`OgreBotAPI.Bot:RunScript[fw, script, args...]`
+
+Runs a script on each selected character, passing each later argument as its own quoted parameter, and shows the line in OgreConsole. It refuses with an OgreConsole line when the script is not found or a script of the same name is already running, and needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `script` | string |  | The script path, relative to the Scripts folder; the .iss ending is optional. A path containing a colon is used as it is. |
+| `args...` | string |  | The script's parameters. Every argument after script is passed on, each as its own quoted parameter. |
+
+```text
+OgreBotAPI.Bot:RunScript[${Me.Name},"MyScripts/hello","126","TRUE"]
+```
+
+### `SetUpFor`
+
+`OgreBotAPI.Bot:SetUpFor[fw, what="", restart=TRUE]`
+
+Sets up for an encounter on the next pulse: the fight of the named mob given in what, or with what blank the nearest or engaged named in this zone. Needs the character in the world; a name no encounter owns prints a warning to the console.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `what` | string | `""` | The named mob whose encounter to set up. Blank picks the nearest or engaged named in this zone. |
+| `restart` | bool | `TRUE` | TRUE re-runs a setup that is already running; FALSE only sets up an encounter that is not running yet. |
+
+```text
+OgreBotAPI.Bot:SetUpFor[igw:${Me.Name},"${Target.Name}",TRUE]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetUpFor`
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/CampSpot.md
+
+# OgreBotAPI.CampSpot
+
+## Members
+
+### `Active`
+
+`${OgreBotAPI.CampSpot.Active}`
+
+The camp spot slot the leash is using now, 1 to 8. It starts at 1 and only SetActive or ResetAll change it.
+
+**Returns:** int - the active slot number (1 to 8).
+
+```text
+echo ${OgreBotAPI.CampSpot.Active}
+```
+
+### `AnchorLoc`
+
+`${OgreBotAPI.CampSpot.AnchorLoc}`
+
+The active slot's own spot as one "x,y,z" text without the relative layer, or "" when the active slot has no spot. Use it as the fixed reference when a relative layer may be in play; EffectiveLoc is where the character will actually go.
+
+**Returns:** string - "x,y,z", or "" when there is no spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.AnchorLoc}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.AbsoluteCampSpotLoc`, `Ogre_CampSpot.Get_AbsoluteCampSpot`
+
+### `AnchorX`
+
+`${OgreBotAPI.CampSpot.AnchorX}`
+
+The X coordinate of the active slot's own spot, without the relative layer. It reads 0 when the active slot has no spot.
+
+**Returns:** float - the X coordinate, or 0 when there is no spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.AnchorX}
+```
+
+### `AnchorY`
+
+`${OgreBotAPI.CampSpot.AnchorY}`
+
+The Y coordinate of the active slot's own spot, without the relative layer. It reads 0 when the active slot has no spot.
+
+**Returns:** float - the Y coordinate, or 0 when there is no spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.AnchorY}
+```
+
+### `AnchorZ`
+
+`${OgreBotAPI.CampSpot.AnchorZ}`
+
+The Z coordinate of the active slot's own spot, without the relative layer. It reads 0 when the active slot has no spot.
+
+**Returns:** float - the Z coordinate, or 0 when there is no spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.AnchorZ}
+```
+
+### `AtCampSpot`
+
+`${OgreBotAPI.CampSpot.AtCampSpot}`
+
+TRUE when this character is closer to the effective spot than HowClose, measured in 2D unless Use3D is on. It reads FALSE when the active slot has no spot, and it does not check the zone.
+
+**Returns:** bool - TRUE if at the camp spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.AtCampSpot}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.AtCampSpot`
+
+### `DistanceTo`
+
+`${OgreBotAPI.CampSpot.DistanceTo}`
+
+The distance from this character to the effective spot, measured the way the leash measures it: on the ground plane (X and Z) unless Use3D is on. It reads -1 when the active slot has no spot.
+
+**Returns:** float - the distance, or -1 when there is no spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.DistanceTo}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.DistanceFromCampSpot`
+
+### `EffectiveLoc`
+
+`${OgreBotAPI.CampSpot.EffectiveLoc}`
+
+Where the leash will take this character: the active slot's spot with the relative layer applied, as one "x,y,z" text with two decimals. It is "" when the active slot has no spot.
+
+**Returns:** string - "x,y,z", or "" when there is no spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.EffectiveLoc}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.Get_CampSpot`, `Ogre_CampSpot.Get_RelativeCampSpot`, `Ogre_CampSpot.RelativeCampSpotLoc`
+
+### `EffectiveX`
+
+`${OgreBotAPI.CampSpot.EffectiveX}`
+
+The X coordinate of the spot the leash will take this character to, with the relative layer applied. It reads 0 when the active slot has no spot, so check HasSpot first.
+
+**Returns:** float - the X coordinate, or 0 when there is no spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.EffectiveX}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.Get_X`
+
+### `EffectiveY`
+
+`${OgreBotAPI.CampSpot.EffectiveY}`
+
+The Y coordinate of the spot the leash will take this character to, with the relative layer applied. It reads 0 when the active slot has no spot, so check HasSpot first.
+
+**Returns:** float - the Y coordinate, or 0 when there is no spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.EffectiveY}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.Get_Y`
+
+### `EffectiveZ`
+
+`${OgreBotAPI.CampSpot.EffectiveZ}`
+
+The Z coordinate of the spot the leash will take this character to, with the relative layer applied. It reads 0 when the active slot has no spot, so check HasSpot first.
+
+**Returns:** float - the Z coordinate, or 0 when there is no spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.EffectiveZ}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.Get_Z`
+
+### `Enabled`
+
+`${OgreBotAPI.CampSpot.Enabled}`
+
+TRUE while the leash is turned on. It starts TRUE and only the Enable and Disable methods change it; the leash still needs a spot in the current zone to move anyone.
+
+**Returns:** bool - TRUE if the leash is on.
+
+```text
+echo ${OgreBotAPI.CampSpot.Enabled}
+```
+
+### `HasSpot`
+
+`${OgreBotAPI.CampSpot.HasSpot}`
+
+TRUE when the active slot holds a camp spot. It does not check the zone or whether the leash is on.
+
+**Returns:** bool - TRUE if the active slot has a spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.HasSpot}
+```
+
+### `HowClose`
+
+`${OgreBotAPI.CampSpot.HowClose}`
+
+The arrival radius of the active slot: inside this distance the character counts as at the camp spot and the leash stops. A slot that was never set reads 1.
+
+**Returns:** float - the arrival radius.
+
+```text
+echo ${OgreBotAPI.CampSpot.HowClose}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.Get_HowClose`, `Ogre_CampSpot.HowClose`
+
+### `HowFar`
+
+`${OgreBotAPI.CampSpot.HowFar}`
+
+The leash radius of the active slot: the leash walks the character back only from farther than HowClose and no farther than HowFar, and beyond HowFar it does not chase. A slot that was never set reads 125.
+
+**Returns:** float - the leash radius.
+
+```text
+echo ${OgreBotAPI.CampSpot.HowFar}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.Get_HowFar`, `Ogre_CampSpot.HowFar`
+
+### `Leashing`
+
+`${OgreBotAPI.CampSpot.Leashing}`
+
+TRUE while the leash is walking this character back toward the camp spot right now. It goes FALSE once the character arrives, is paused, dead, zoning, or held by a movement block.
+
+**Returns:** bool - TRUE while the leash is moving the character.
+
+```text
+echo ${OgreBotAPI.CampSpot.Leashing}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.ValidStayAtCampSpotOptions`
+
+### `MaxSlots`
+
+`${OgreBotAPI.CampSpot.MaxSlots}`
+
+The number of camp spot slots there are. It is always 8.
+
+**Returns:** int - 8.
+
+```text
+echo ${OgreBotAPI.CampSpot.MaxSlots}
+```
+
+### `OutsideLeash`
+
+`${OgreBotAPI.CampSpot.OutsideLeash}`
+
+TRUE when this character is farther from the effective spot than HowFar, which is where the leash stops trying to walk back. FALSE when the active slot has no spot.
+
+**Returns:** bool - TRUE if beyond the leash radius.
+
+```text
+echo ${OgreBotAPI.CampSpot.OutsideLeash}
+```
+
+### `RelativeActive`
+
+`${OgreBotAPI.CampSpot.RelativeActive}`
+
+TRUE when the relative layer changes where the character goes: the effective spot differs from the anchor, or the offset is not 0,0,0. UsingRelativeBy answers a different question (which mode the layer is in).
+
+**Returns:** bool - TRUE if a relative layer is in effect.
+
+```text
+echo ${OgreBotAPI.CampSpot.RelativeActive}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.UsingRelative`
+
+### `RelativeLoc`
+
+`${OgreBotAPI.CampSpot.RelativeLoc}`
+
+The relative layer as one "x,y,z" text: the offset in offset mode, or the fixed destination after SetRelativeLoc. It reads "0.00,0.00,0.00" when the layer is clear.
+
+**Returns:** string - "x,y,z".
+
+```text
+echo ${OgreBotAPI.CampSpot.RelativeLoc}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.Get_RelativeMods`, `Ogre_CampSpot.RelativeLoc`
+
+### `RelativeX`
+
+`${OgreBotAPI.CampSpot.RelativeX}`
+
+The X part of the relative layer: an offset when UsingRelativeBy is TRUE, or the fixed destination's X after SetRelativeLoc. It reads 0 when the layer is clear.
+
+**Returns:** float - the X value of the relative layer.
+
+```text
+echo ${OgreBotAPI.CampSpot.RelativeX}
+```
+
+### `RelativeY`
+
+`${OgreBotAPI.CampSpot.RelativeY}`
+
+The Y part of the relative layer: an offset when UsingRelativeBy is TRUE, or the fixed destination's Y after SetRelativeLoc. It reads 0 when the layer is clear.
+
+**Returns:** float - the Y value of the relative layer.
+
+```text
+echo ${OgreBotAPI.CampSpot.RelativeY}
+```
+
+### `RelativeZ`
+
+`${OgreBotAPI.CampSpot.RelativeZ}`
+
+The Z part of the relative layer: an offset when UsingRelativeBy is TRUE, or the fixed destination's Z after SetRelativeLoc. It reads 0 when the layer is clear.
+
+**Returns:** float - the Z value of the relative layer.
+
+```text
+echo ${OgreBotAPI.CampSpot.RelativeZ}
+```
+
+### `SlotCount`
+
+`${OgreBotAPI.CampSpot.SlotCount}`
+
+How many of the 8 camp spot slots currently hold a spot. Slots that are not active still count.
+
+**Returns:** int - the number of slots with a spot (0 to 8).
+
+```text
+echo ${OgreBotAPI.CampSpot.SlotCount}
+```
+
+### `SlotHasSpot`
+
+`${OgreBotAPI.CampSpot.SlotHasSpot[n]}`
+
+TRUE when slot n holds a camp spot, whether or not it is the active slot. A missing n or one outside 1 to 8 reads FALSE.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | The slot number to check, 1 to 8. |
+
+**Returns:** bool - TRUE if slot n has a spot.
+
+```text
+echo ${OgreBotAPI.CampSpot.SlotHasSpot[2]}
+```
+
+### `Use3D`
+
+`${OgreBotAPI.CampSpot.Use3D}`
+
+TRUE when the active slot measures distance in 3D. FALSE (the default) measures on the ground plane only (X and Z), ignoring height.
+
+**Returns:** bool - TRUE for 3D distances.
+
+```text
+echo ${OgreBotAPI.CampSpot.Use3D}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.Get_Use3D`, `Ogre_CampSpot.bUse3D`
+
+### `UsingRelativeBy`
+
+`${OgreBotAPI.CampSpot.UsingRelativeBy}`
+
+TRUE when the relative layer is an offset added to the spot (the default, and still TRUE with a 0,0,0 offset); FALSE after SetRelativeLoc, when it is a fixed destination instead. To ask whether the layer changes anything, read RelativeActive.
+
+**Returns:** bool - TRUE in offset mode.
+
+```text
+echo ${OgreBotAPI.CampSpot.UsingRelativeBy}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.UsingRelativeBy`
+
+### `ValidOptions`
+
+`${OgreBotAPI.CampSpot.ValidOptions}`
+
+TRUE when everything ValidOptionsCommon checks is true and this character is in the zone the active spot was set in. It does not look at Enabled or at how far away the character is, and reads the two options when asked, so a change made while the leash is paused counts at once.
+
+**Returns:** bool - TRUE if the camp spot options are in force here.
+
+```text
+echo ${OgreBotAPI.CampSpot.ValidOptions}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.ValidCampSpotOptions`
+
+### `ValidOptionsCommon`
+
+`${OgreBotAPI.CampSpot.ValidOptionsCommon}`
+
+TRUE when the Allow Camp Spot and Dynamic Camp Spot options are both on, no movement block or leash hold is in, and the active slot has a spot. It does not check the zone (ValidOptions does), and reads the two options when asked, so a change made while the leash is paused counts at once.
+
+**Returns:** bool - TRUE if the camp spot options allow the leash.
+
+```text
+echo ${OgreBotAPI.CampSpot.ValidOptionsCommon}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.ValidCampSpotOptionsCommon`
+
+### `Zone`
+
+`${OgreBotAPI.CampSpot.Zone}`
+
+The short name of the zone the active slot's spot was set in; the leash only acts in that zone. It is "" when the slot was never set with SetHere, SetSlotHere or SetFormation, or after ClearAll.
+
+**Returns:** string - the zone short name, or "".
+
+```text
+echo ${OgreBotAPI.CampSpot.Zone}
+```
+
+*Was (OldBot):* `Ogre_CampSpot.CSZoneName`
+
+## Methods
+
+### `ClearAll`
+
+`OgreBotAPI.CampSpot:ClearAll[fw]`
+
+Clears the spot and zone in all 8 slots and clears the relative layer, and also drops any hold on the leash (for example from a joust). Each slot keeps its radii and the active slot stays the same; ResetAll resets those too.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CampSpot:ClearAll[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:ClearAll`, `Ogre_CampSpot:ClearAll`
+
+### `ClearCampSpot`
+
+`OgreBotAPI.CampSpot:ClearCampSpot[fw]`
+
+Clears the spot in the active slot, so the leash stops. The slot keeps its zone and radii, the relative layer is kept, and the other slots are not touched.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CampSpot:ClearCampSpot[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `Ogre_CampSpot:ClearCampSpot`
+
+### `ClearRelative`
+
+`OgreBotAPI.CampSpot:ClearRelative[fw]`
+
+Clears the relative layer back to a 0,0,0 offset, so the leash goes to the active slot's own spot again. The spots are not touched, and it works even when OgreBot is closed.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CampSpot:ClearRelative[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:ClearRCS`, `Ogre_CampSpot:ClearRelative`
+
+### `Disable`
+
+`OgreBotAPI.CampSpot:Disable[fw]`
+
+Turns the leash off, for every slot. The spots are kept, so Enable picks up where it left off.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CampSpot:Disable[igw:${Me.Name}]
+```
+
+### `Enable`
+
+`OgreBotAPI.CampSpot:Enable[fw]`
+
+Turns the leash on, for every slot. The leash is on by default; it still needs a spot in the current zone to move anyone.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CampSpot:Enable[igw:${Me.Name}]
+```
+
+### `NudgeBy`
+
+`OgreBotAPI.CampSpot:NudgeBy[fw, dx=0, dy=0, dz=0]`
+
+Adds dx, dy and dz to the active slot's camp spot, keeping its zone and radii; a slot with no spot stays as it is, with one line. Nothing is set, with a line on the console, when OgreBot is not open (unless Movement:UseWithoutOgreBot is on).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `dx` | float | `0` | Amount added to X. |
+| `dy` | float | `0` | Amount added to Y. |
+| `dz` | float | `0` | Amount added to Z. |
+
+```text
+OgreBotAPI.CampSpot:NudgeBy[igw:${Me.Name},5,0,0]
+```
+
+*Was (OldBot):* `Ogre_CampSpot:Set_ChangeCampSpotBy`
+
+### `Release`
+
+`OgreBotAPI.CampSpot:Release[fw]`
+
+Lets the character go: clears every camp spot (as ClearAll), stops a running jump route, clears the manual target overrides, the reasons that hold auto target, the reasons that stop offensive and defensive abilities, the no-offensive list, the threat ignore list, the no-bow flag and the HO icon lists, resumes a held follow, unlocks facing, turns Ignore Joust Commands off and stands a feigned toon. Named movement blocks set with Movement:Block stay in.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CampSpot:Release[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:LetsGo`, `LetsGo`
+
+### `ResetAll`
+
+`OgreBotAPI.CampSpot:ResetAll[fw]`
+
+Puts all 8 slots back to new: no spot, no zone, radii 1 and 125, 3D off; clears the relative layer and makes slot 1 active. It also drops any hold on the leash, as ClearAll does, and it does not change Enabled.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CampSpot:ResetAll[igw:${Me.Name}]
+```
+
+### `Resume`
+
+`OgreBotAPI.CampSpot:Resume[fw]`
+
+Turns back on the camp spot a nav trip interrupted (after a trip it stays off), the same spot with its settings, so you do not need to know where it was. Given while a trip is still moving you, it takes effect when the trip ends; a cleared camp spot is not brought back.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CampSpot:Resume[igw:${Me.Name}]
+```
+
+### `SetActive`
+
+`OgreBotAPI.CampSpot:SetActive[fw, n]`
+
+Makes slot n the one the leash uses, so the character heads for that slot's spot, and the relative layer carries over to it. A missing n or one outside 1 to 8 does nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `n` | int |  | The slot to use, 1 to 8. |
+
+```text
+OgreBotAPI.CampSpot:SetActive[igw:${Me.Name},2]
+```
+
+### `SetFormation`
+
+`OgreBotAPI.CampSpot:SetFormation[fw, kind=circle, dist=7, x, y, z, useRelative=FALSE, middle="", circleSpots=0]`
+
+Places each character on a ring of radius dist around x,y,z and makes that the active slot's camp spot in the current zone, so the leash walks it there: circle spaces by group order 60 degrees apart, monkey 72 degrees with the named middle character on the centre, and monkeyraid 360/circleSpots degrees (default 5) by raid order with the middle for-who on the centre. The centre is required: a missing x, y or z, or one that is not a number, prints a line and does nothing, as does an unknown kind or OgreBot not open.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `kind` | string | `circle` | circle, monkey or monkeyraid. |
+| `dist` | float | `7` | Ring radius; 0 or less means 7. |
+| `x` | float or name |  | X of the centre, or the whole centre as one word: the name of a point of interest in this zone, or x,y,z. An unknown name prints one line and does nothing. |
+| `y` | float |  | Y of the centre. Not read when x holds the whole location. |
+| `z` | float |  | Z of the centre. Not read when x holds the whole location. |
+| `useRelative` | bool | `FALSE` | TRUE to also set the ring spot as the relative layer's fixed destination. |
+| `middle` | string | `""` | Who stands on the centre: a character name for monkey, a for-who for monkeyraid, TRUE for this character; FALSE or blank for nobody. Ignored for circle. |
+| `circleSpots` | int | `0` | Number of ring spots for monkeyraid; less than 1 means 5. |
+
+```text
+OgreBotAPI.CampSpot:SetFormation[igw:${Me.Name},circle,7,${Me.X},${Me.Y},${Me.Z},FALSE,"",0]
+```
+
+*Was (OldBot):* `OgreBotAPI:Set_Formation_Circle`, `OgreBotAPI:Set_Formation_MonkeyInMiddle`, `OgreBotAPI:Set_Formation_MonkeyInMiddleRaid`
+
+### `SetHere`
+
+`OgreBotAPI.CampSpot:SetHere[fw, howClose=2, howFar=200]`
+
+Sets the active slot's camp spot to where this character stands now, in the current zone, with the given arrival and leash radii (0 or less falls back to 1 and 125); the relative layer is kept. Nothing is set, with a line on the console, when OgreBot is not open (unless Movement:UseWithoutOgreBot is on) or when the Allow Camp Spot option is off.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `howClose` | float | `2` | Arrival radius: inside this distance the character counts as at the spot. |
+| `howFar` | float | `200` | Leash radius: the leash walks back only from within this distance. |
+
+```text
+OgreBotAPI.CampSpot:SetHere[igw:${Me.Name},2,200]
+```
+
+*Was (OldBot):* `OgreBotAPI:CampSpot`, `Ogre_CampSpot:Set_CS`, `Ogre_CampSpot:Set_CampSpot`
+
+### `SetHowClose`
+
+`OgreBotAPI.CampSpot:SetHowClose[fw, v=0]`
+
+Sets the active slot's arrival radius: inside this distance the character counts as at the spot. 0 or less (and the default) sets 1, and it works without a spot.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `v` | float | `0` | The arrival radius; 0 or less means 1. |
+
+```text
+OgreBotAPI.CampSpot:SetHowClose[igw:${Me.Name},3]
+```
+
+*Was (OldBot):* `Ogre_CampSpot:Set_HowClose`
+
+### `SetHowFar`
+
+`OgreBotAPI.CampSpot:SetHowFar[fw, v=0]`
+
+Sets the active slot's leash radius: the leash walks back only from within this distance. 0 or less (and the default) sets 125, and it works without a spot.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `v` | float | `0` | The leash radius; 0 or less means 125. |
+
+```text
+OgreBotAPI.CampSpot:SetHowFar[igw:${Me.Name},150]
+```
+
+*Was (OldBot):* `Ogre_CampSpot:Set_HowFar`
+
+### `SetLoc`
+
+`OgreBotAPI.CampSpot:SetLoc[fw, x|point, y, z]`
+
+Moves the active slot's camp spot to x,y,z (three values, one "x,y,z" text, or the name of a point of interest in this zone), keeping its zone and radii; it does not start a camp on its own, so the leash only walks there if the slot was set with SetHere, SetSlotHere or SetFormation in this zone. A missing, NULL or non-number coordinate or an unknown name sets nothing and prints a warning, and nothing is set (with a console line) when OgreBot is not open, unless Movement:UseWithoutOgreBot is on.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `x\|point` | float or name |  | X coordinate of the new spot, or the whole spot as one word: "x,y,z" or the name of a point of interest in this zone. |
+| `y` | float |  | Y coordinate of the new spot. Not read when x holds the whole location. |
+| `z` | float |  | Z coordinate of the new spot. Not read when x holds the whole location. |
+
+```text
+OgreBotAPI.CampSpot:SetLoc[igw:${Me.Name},${Me.X},${Me.Y},${Me.Z}]
+```
+
+*Was (OldBot):* `OgreBotAPI:CCS`, `OgreBotAPI:ChangeCampSpotWho`, `Ogre_CampSpot:Set_ChangeCampSpot`
+
+### `SetLocAtAngleFromActor`
+
+`OgreBotAPI.CampSpot:SetLocAtAngleFromActor[fw, angle, nameOrId, dist=3, skipIfAggro=FALSE, includeNpcSize=TRUE]`
+
+Moves the active slot's camp spot to dist from the actor at angle degrees from the way it faces (0 is the SetLocBehindActor spot, 180 the SetLocInFrontOfActor spot), and with includeNpcSize TRUE the actor's size is added, so the same dist lands farther out than those two. Nothing happens when the actor is not found or is this character, and like SetLoc it moves the leash only if the slot was set with SetHere, SetSlotHere or SetFormation in this zone.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `angle` | float |  | Degrees from the actor's facing; 0 is behind, 180 is in front. |
+| `nameOrId` | string |  | The actor: an ID, a name, an @role, pet:&lt;owner> or a class word. Blank uses this character's NPC target (its target, or its target's target). |
+| `dist` | float | `3` | Distance from the actor; this character's own size is added. |
+| `skipIfAggro` | bool | `FALSE` | TRUE to do nothing while the actor's threat on this character is at 100. |
+| `includeNpcSize` | bool | `TRUE` | TRUE to add the actor's size to the distance as well. |
+
+```text
+OgreBotAPI.CampSpot:SetLocAtAngleFromActor[igw:${Me.Name},90,${Target.ID},3,FALSE,TRUE]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetCS_NPC_ForWho`, `OgreBotAPI:SetCS_NPC`
+
+### `SetLocBehindActor`
+
+`OgreBotAPI.CampSpot:SetLocBehindActor[fw, nameOrId, dist=3, skipIfAggro=FALSE]`
+
+Moves the active slot's camp spot to dist behind the actor, from the way it faces now (a one-time spot, not a follow), and the character walks there; nothing happens when the actor is not found or is this character. Like SetLoc, it moves the leash only if the slot was set with SetHere, SetSlotHere or SetFormation in this zone.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `nameOrId` | string |  | The actor: an ID, a name, an @role, pet:&lt;owner> or a class word. Blank uses this character's NPC target (its target, or its target's target). |
+| `dist` | float | `3` | Distance from the actor; this character's own size is added. |
+| `skipIfAggro` | bool | `FALSE` | TRUE to do nothing while the actor's threat on this character is at 100. |
+
+```text
+OgreBotAPI.CampSpot:SetLocBehindActor[igw:${Me.Name},${Target.ID},3,FALSE]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetCS_BehindNPC`
+
+### `SetLocByRole`
+
+`OgreBotAPI.CampSpot:SetLocByRole[fw, nameOrId, dist=3, skipIfAggro=FALSE]`
+
+Each character picks its own side - fighters take the spot in front of the actor and everyone else the spot behind it, as SetLocInFrontOfActor and SetLocBehindActor do; nothing happens when the actor is not found or is this character. Like SetLoc, it moves the leash only if the slot was set with SetHere, SetSlotHere or SetFormation in this zone.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `nameOrId` | string |  | The actor: an ID, a name, an @role, pet:&lt;owner> or a class word. Blank uses this character's NPC target (its target, or its target's target). |
+| `dist` | float | `3` | Distance from the actor; this character's own size is added. |
+| `skipIfAggro` | bool | `FALSE` | TRUE to do nothing while the actor's threat on this character is at 100. |
+
+```text
+OgreBotAPI.CampSpot:SetLocByRole[igw:${Me.Name},${Target.ID},3,FALSE]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetCS_PositionNPC`
+
+### `SetLocInFrontOfActor`
+
+`OgreBotAPI.CampSpot:SetLocInFrontOfActor[fw, nameOrId, dist=3, skipIfAggro=FALSE]`
+
+Moves the active slot's camp spot to dist in front of the actor, from the way it faces now (a one-time spot, not a follow), and the character walks there; nothing happens when the actor is not found or is this character. Like SetLoc, it moves the leash only if the slot was set with SetHere, SetSlotHere or SetFormation in this zone.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `nameOrId` | string |  | The actor: an ID, a name, an @role, pet:&lt;owner> or a class word. Blank uses this character's NPC target (its target, or its target's target). |
+| `dist` | float | `3` | Distance from the actor; this character's own size is added. |
+| `skipIfAggro` | bool | `FALSE` | TRUE to do nothing while the actor's threat on this character is at 100. |
+
+```text
+OgreBotAPI.CampSpot:SetLocInFrontOfActor[igw:${Me.Name},${Target.ID},3,FALSE]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetCS_InFrontNPC`
+
+### `SetRelativeBy`
+
+`OgreBotAPI.CampSpot:SetRelativeBy[fw, dx=0, dy=0, dz=0]`
+
+Adds dx, dy and dz to the relative offset (it does not replace it) and puts the layer in offset mode, so the leash goes to the active slot's spot plus the offset; after SetRelativeLoc the spot stays where it is and moves by exactly that amount. Nothing is set, with a line on the console, when OgreBot is not open (unless Movement:UseWithoutOgreBot is on).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `dx` | float | `0` | Amount added to the X offset. |
+| `dy` | float | `0` | Amount added to the Y offset. |
+| `dz` | float | `0` | Amount added to the Z offset. |
+
+```text
+OgreBotAPI.CampSpot:SetRelativeBy[igw:${Me.Name},0,0,5]
+```
+
+*Was (OldBot):* `OgreBotAPI:CS_Set_ChangeRelativeCampSpotBy`, `Ogre_CampSpot:Set_ChangeRelativeCampSpotBy`
+
+### `SetRelativeLoc`
+
+`OgreBotAPI.CampSpot:SetRelativeLoc[fw, x, y, z]`
+
+Makes x,y,z the fixed destination of the relative layer, so the leash takes this character there instead of the slot's spot (which is kept, and ClearRelative goes back to it); x, y and z are all required, and a missing, NULL or non-number value gets one line and sets nothing. Nothing is set, with a line on the console, when OgreBot is not open (unless Movement:UseWithoutOgreBot is on).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `x` | float |  | X of the destination. |
+| `y` | float |  | Y of the destination. |
+| `z` | float |  | Z of the destination. |
+
+```text
+OgreBotAPI.CampSpot:SetRelativeLoc[igw:${Me.Name},${Target.X},${Target.Y},${Target.Z}]
+```
+
+*Was (OldBot):* `OgreBotAPI:CRCS`, `OgreBotAPI:Set_Relative`, `Ogre_CampSpot:Set_Relative`
+
+### `SetSlotHere`
+
+`OgreBotAPI.CampSpot:SetSlotHere[fw, n=1, howClose=2, howFar=200]`
+
+Sets slot n (1 to 8; anything else does nothing) to where this character stands now, in the current zone, without changing the active slot, so the leash uses it once SetActive picks that slot. Nothing is set, with a line on the console, when OgreBot is not open (unless Movement:UseWithoutOgreBot is on) or the Allow Camp Spot option is off.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `n` | int | `1` | The slot to set, 1 to 8. |
+| `howClose` | float | `2` | Arrival radius for that slot (0 or less falls back to 1). |
+| `howFar` | float | `200` | Leash radius for that slot (0 or less falls back to 125). |
+
+```text
+OgreBotAPI.CampSpot:SetSlotHere[${Me.Name},2,2,200]
+```
+
+### `SetUse3D`
+
+`OgreBotAPI.CampSpot:SetUse3D[fw, on=TRUE]`
+
+Turns 3D distance on or off for the active slot; off measures on the ground plane only (X and Z). Left out means on, and a word that is not yes or no leaves it as it is.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `on` | bool | `TRUE` | TRUE for 3D distances, FALSE for ground-plane distances. |
+
+```text
+OgreBotAPI.CampSpot:SetUse3D[igw:${Me.Name},TRUE]
+```
+
+*Was (OldBot):* `Ogre_CampSpot:Set_Use3D`
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/CastStack.md
+
+# OgreBotAPI.CastStack
+
+## Members
+
+### `Entry`
+
+`${OgreBotAPI.CastStack.Entry[row]}`
+
+One row of the loaded profile's Cast Stack, as an object you can read every option of and switch on or off. Each read is the row as it is now, unsaved changes included.
+
+All of it: [OgreBotAPI.CastStack.Entry](CastStack.Entry.md)
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `row` | number or text |  | The row: its number as the Cast Stack shows it (1 is the top row, and separator lines count), or its name when exactly one row has that name (case-insensitive). An item row's name is Item:&lt;item name>. |
+
+**Returns:** ogreeq2caststackentry: the row (its text is the row number); NULL when there is no such row, or the name is on no row or on more than one.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].Row}
+```
+
+### `EntryCount`
+
+`${OgreBotAPI.CastStack.EntryCount}`
+
+How many rows the loaded profile's Cast Stack has, separator lines included, so you can loop Entry[1] to Entry[EntryCount]. 0 when no profile is loaded.
+
+**Returns:** int: the number of rows; 0 when none or no profile is loaded.
+
+```text
+echo ${OgreBotAPI.CastStack.EntryCount}
+```
+
+### `TagAllowRemaining`
+
+`${OgreBotAPI.CastStack.TagAllowRemaining[tag]}`
+
+Seconds left on an allow tag's clock on this session, as a decimal number; 0 when the tag is not held or has run out, and a tag tied to a maintained buff reads the time left on its limit. Tag names are case-insensitive, and reading changes nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `tag` | string |  | The allow tag name, case-insensitive. Blank returns 0. |
+
+**Returns:** float: seconds left before the allow tag ends; 0 when it is absent, expired or blank. A tag tied to a maintained buff reads the time left on its limit, and 0 when it has none (such a tag can still be active).
+
+```text
+echo ${OgreBotAPI.CastStack.TagAllowRemaining[Burn]}
+```
+
+*Was (OldBot):* `OgreBotAPI.AbilityTag_GetTagAllowTimeRemaining`
+
+### `TagEmbargoRemaining`
+
+`${OgreBotAPI.CastStack.TagEmbargoRemaining[tag]}`
+
+Seconds left on an embargo tag's clock on this session, as a decimal number; 0 when the tag is not held or has run out, and a tag tied to a maintained buff reads the time left on its limit. Tag names are case-insensitive, and reading changes nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `tag` | string |  | The embargo tag name, case-insensitive. Blank returns 0. |
+
+**Returns:** float: seconds left before the embargo tag ends; 0 when it is absent, expired or blank. A tag tied to a maintained buff reads the time left on its limit, and 0 when it has none (such a tag can still be active).
+
+```text
+echo ${OgreBotAPI.CastStack.TagEmbargoRemaining[Stuns]}
+```
+
+*Was (OldBot):* `OgreBotAPI.AbilityTag_GetTagEmbargoTimeRemaining`
+
+## Methods
+
+### `AddEntry`
+
+`OgreBotAPI.CastStack:AddEntry[fw, name, where, options...]`
+
+Adds a row to the cast stack at the place you name, with any of its options. It takes effect at once, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | text |  | The ability's name (or id), or Item:&lt;item name> for an item row. |
+| `where` | text |  | top, bottom, or the row number the new row gets (1 to one past the last row). |
+| `options...` | key, value pairs |  | Key, value pairs, as many as you like: Type, Target, Named, NamedOrEpic, RD, Tag, ETag, ATag, EType, AType, ID, DT, MAX, IE, IAE, RIE, Conc, UseSolo, UseGroup, UseRaid, disabled, RW&lt;, HP&lt;, HP>, MP&lt;, MP>, N_HP&lt;, N_HP>, Aggro&lt;, Aggro>, Fervor&lt;, Fervor>, D&lt;, D>, Sav, Sav&lt;, % and #, the same options the Cast Stack window sets; all of them go on or none do, and a refusal prints why. A yes/no option takes TRUE or FALSE (FALSE unticks it). A number option takes a number, and having it at all is the condition. Type is one of the Cast Stack's types (Buff, CA, Heal ...); EType and AType are Both, Trigger Only or Listen Only. Type must be one of them. |
+
+```text
+OgreBotAPI.CastStack:AddEntry[${Me.Name},"Item:Eye of the Siren",bottom,Type,Buff,Target,Mailmanx]
+```
+
+### `ClearAllAllows`
+
+`OgreBotAPI.CastStack:ClearAllAllows[fw]`
+
+Removes every allow tag, including ones set by cast stack entries, on this session, at once and with or without the console hub, then on every session on this PC in this session's relay group whose for-who matches, sent through the hub and applied on each session's next pulse. Only a session that is itself in the for-who sends it, and nothing is saved.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CastStack:ClearAllAllows[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:AbilityTag_ResetAllAbilityTagAllows`
+
+### `ClearAllEmbargos`
+
+`OgreBotAPI.CastStack:ClearAllEmbargos[fw]`
+
+Removes every embargo tag, including ones set by cast stack entries, on this session, at once and with or without the console hub, then on every session on this PC in this session's relay group whose for-who matches, sent through the hub and applied on each session's next pulse. Only a session that is itself in the for-who sends it, and nothing is saved.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CastStack:ClearAllEmbargos[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:AbilityTag_ResetAllAbilityTagEmbargos`
+
+### `ClearAllow`
+
+`OgreBotAPI.CastStack:ClearAllow[fw, tag]`
+
+Removes one allow tag on this session, at once and with or without the console hub, then on every session on this PC in this session's relay group whose for-who matches, sent through the hub and applied on each session's next pulse. Only a session that is itself in the for-who sends it, a blank tag gets one line, and nothing is saved.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `tag` | string |  | The allow tag to remove, case-insensitive. A blank gets one line - use ClearAllAllows to remove them all. |
+
+```text
+OgreBotAPI.CastStack:ClearAllow[igw:${Me.Name},Burn]
+```
+
+*Was (OldBot):* `OgreBotAPI:AbilityTag_ResetAbilityTagAllow`
+
+### `ClearEmbargo`
+
+`OgreBotAPI.CastStack:ClearEmbargo[fw, tag]`
+
+Removes one embargo tag on this session, at once and with or without the console hub, then on every session on this PC in this session's relay group whose for-who matches, sent through the hub and applied on each session's next pulse. Only a session that is itself in the for-who sends it, a blank tag gets one line, and nothing is saved.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `tag` | string |  | The embargo tag to remove, case-insensitive. A blank gets one line - use ClearAllEmbargos to remove them all. |
+
+```text
+OgreBotAPI.CastStack:ClearEmbargo[igw:${Me.Name},Stuns]
+```
+
+*Was (OldBot):* `OgreBotAPI:AbilityTag_ResetAbilityTagEmbargo`
+
+### `ClearEntryOption`
+
+`OgreBotAPI.CastStack:ClearEntryOption[fw, row, keys...]`
+
+Removes options from a cast stack row, as blanking a field or unticking a box in the window does. It takes effect at once, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `row` | number or text |  | The row: its number as the Cast Stack shows it (1 is the top row), or its name when exactly one row has that name (case-insensitive). An item row's name is Item:&lt;item name>. |
+| `keys...` | option names |  | The options to remove, by the same names SetEntryOption takes. One the row does not have is fine; an unknown name removes nothing and prints why. |
+
+```text
+OgreBotAPI.CastStack:ClearEntryOption[${Me.Name},"Battle Tactics",HP<,RD]
+```
+
+### `ClearItemCache`
+
+`OgreBotAPI.CastStack:ClearItemCache[fw]`
+
+Empties the shared item effect file on disk at once, for every character on this PC, and prints a line to the console. This session then re-examines its item entries from the next pulse, including ones that failed earlier.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CastStack:ClearItemCache[${Me.Name}]
+```
+
+### `Dump`
+
+`OgreBotAPI.CastStack:Dump[fw]`
+
+On the next pulse, checks every cast stack entry against the current game state, prints one line per entry with its verdict to the console, and sends the same list to the OgreBot window. It casts nothing and changes nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CastStack:Dump[${Me.Name}]
+```
+
+### `ExamineItems`
+
+`OgreBotAPI.CastStack:ExamineItems[fw]`
+
+From the next pulse, examines the cast stack's item entries that are not in the shared item effect file yet, and rebuilds the list of adornments on your equipped gear. What it learns is written to the shared item effect file, which every character on this PC reads.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CastStack:ExamineItems[${Me.Name}]
+```
+
+### `HoldTag`
+
+`OgreBotAPI.CastStack:HoldTag[fw, tag, duration, type, -m]`
+
+Sets an embargo or allow tag for some seconds on this session, at once and with or without the console hub, then sends it through the hub to every session on this PC in this session's relay group whose for-who matches, applied on each session's next pulse, for that session only. Only a session that is itself in the for-who sends it, so run it on every session (oc !c) or from one inside the for-who, and the tag only blocks or allows entries while Enable Tag Embargo or Enable Tag Allow is ticked.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `tag` | string |  | The tag name, case-insensitive. A blank gets one line. |
+| `duration` | int |  | How long the tag lasts, in seconds. 0, blank or not a number ends it at once. A new hold never shortens a tag that is already running longer. |
+| `type` | string |  | Allow sets an allow tag. Any other word, blank included, sets an embargo tag. |
+| `-m` | switch |  | Optional: -m followed by a maintained buff name or ability id ties this session's hold to its own buff: the hold ends when the buff drops, or at the duration if that comes first, after a grace of the cast time plus 1 second (5 seconds for an item). Other sessions hold plain until this one tells them to let go. |
+
+```text
+OgreBotAPI.CastStack:HoldTag[igw:${Me.Name},Stuns,13,Embargo]
+```
+
+*Was (OldBot):* `OgreBotAPI:AbilityTag_AddRotateTagTimer`
+
+### `Import`
+
+`OgreBotAPI.CastStack:Import[fw, path, profile=""]`
+
+Replaces this session's cast stack with the cast stack from an OgreBot EQ2Save XML file, and prints the entry count and any notes, or why it failed, to the console. It takes effect at once and lasts only until the profile is next opened, reloaded or edited.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `path` | string |  | Full path of the EQ2Save XML file. A relative path is read from the game's working folder, not from Scripts. |
+| `profile` | string | `""` | The profile inside the file whose cast stack to take. Blank takes the first profile that has a cast stack. |
+
+```text
+OgreBotAPI.CastStack:Import[${Me.Name},"${LavishScript.HomeDirectory}/Scripts/MyCastStack.xml",Raid]
+```
+
+### `Load`
+
+`OgreBotAPI.CastStack:Load[fw, path]`
+
+Replaces this session's cast stack with the entries in a JSON cast stack file, and prints the entry count, or why it failed, to the console. It takes effect at once and lasts only until the profile is next opened, reloaded or edited - the profile and the OgreBot window are not changed.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `path` | string |  | Full path of the JSON file, which must hold an "entries" array. A relative path is read from the game's working folder, not from Scripts. An ability entry may give its name alone: names are looked up in this toon's ability export, as a profile load does. |
+
+```text
+OgreBotAPI.CastStack:Load[${Me.Name},"${LavishScript.HomeDirectory}/Scripts/MyCastStack.json"]
+```
+
+### `LoadFromProfile`
+
+`OgreBotAPI.CastStack:LoadFromProfile[fw]`
+
+Reloads this session's cast stack from the OgreBot profile already open, including edits not saved yet, matches each ability name to your ability export, and re-examines item entries from the next pulse. Nothing is read from disk or saved, and with no profile open the stack is left empty.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CastStack:LoadFromProfile[${Me.Name}]
+```
+
+### `MoveEntry`
+
+`OgreBotAPI.CastStack:MoveEntry[fw, row, to]`
+
+Moves a cast stack row up or down one place, to the top or bottom, or to a row number. It takes effect at once, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `row` | number or text |  | The row: its number as the Cast Stack shows it (1 is the top row), or its name when exactly one row has that name (case-insensitive). An item row's name is Item:&lt;item name>. |
+| `to` | text |  | up, down, top, bottom, or the row number it moves to. |
+
+```text
+OgreBotAPI.CastStack:MoveEntry[${Me.Name},"Item:Eye of the Siren",top]
+```
+
+### `ReloadRangeExtenders`
+
+`OgreBotAPI.CastStack:ReloadRangeExtenders[fw]`
+
+Re-reads the per-zone range extender file, Ogre/EQ2/Encounters/RangeExtenders.json (it comes with the bot), at once and prints how many zones and entries it loaded, or a warning. The file lists, per zone, detrimental effects that change your ability range; nothing is saved.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CastStack:ReloadRangeExtenders[${Me.Name}]
+```
+
+### `RemoveEntry`
+
+`OgreBotAPI.CastStack:RemoveEntry[fw, row]`
+
+Removes a row from the cast stack. It takes effect at once, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `row` | number or text |  | The row: its number as the Cast Stack shows it (1 is the top row), or its name when exactly one row has that name (case-insensitive). An item row's name is Item:&lt;item name>. |
+
+```text
+OgreBotAPI.CastStack:RemoveEntry[${Me.Name},5]
+```
+
+### `SetEntry`
+
+`OgreBotAPI.CastStack:SetEntry[fw, ability, TRUE|FALSE|toggle, silent=FALSE]`
+
+Enables, disables or flips the cast stack entries that match the name, and prints a line to OgreConsole for each entry that actually changed unless silent is TRUE. It takes effect at once in the rotation and the OgreBot window, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `ability` | string |  | The entry: its whole name (case-insensitive), an ability id (finds the entry that holds that ability), or one of IsStun, IsInterrupt, IsDaze, IsFear, IsStifle or Ascension to match every entry of that kind. Blank does nothing. |
+| `TRUE\|FALSE\|toggle` | string |  | TRUE enables (1, yes and on count as TRUE too). toggle, or blank, flips each matching entry. Any other word disables. |
+| `silent` | bool | `FALSE` | TRUE skips the OgreConsole lines. |
+
+```text
+OgreBotAPI.CastStack:SetEntry[igw:${Me.Name},Assault,FALSE]
+```
+
+*Was (OldBot):* `OgreBotAPI:ChangeCastStackListBoxItem`, `ChangeCastStackListBoxItem`
+
+### `SetEntryByTag`
+
+`OgreBotAPI.CastStack:SetEntryByTag[fw, tag, TRUE|FALSE|toggle, partial=FALSE, silent=FALSE]`
+
+Enables, disables or flips the cast stack entries whose tag matches, and prints a line to OgreConsole for each entry that actually changed unless silent is TRUE. It takes effect at once in the rotation and the OgreBot window, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `tag` | string |  | The entry tag to match, case-insensitive. This is the entry's own tag, not an embargo or allow tag. Blank does nothing. |
+| `TRUE\|FALSE\|toggle` | string |  | TRUE enables (1, yes and on count as TRUE too). toggle, or blank, flips each matching entry. Any other word disables. |
+| `partial` | bool | `FALSE` | TRUE matches every entry whose tag contains the word; FALSE needs the whole tag. |
+| `silent` | bool | `FALSE` | TRUE skips the OgreConsole lines. |
+
+```text
+OgreBotAPI.CastStack:SetEntryByTag[igw:${Me.Name},AE,toggle,TRUE]
+```
+
+*Was (OldBot):* `OgreBotAPI:ChangeCastStackListBoxItemByTag`, `ChangeCastStackListBoxItemByTag`
+
+### `SetEntryOption`
+
+`OgreBotAPI.CastStack:SetEntryOption[fw, row, options...]`
+
+Sets one or more options on a cast stack row. It takes effect at once, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `row` | number or text |  | The row: its number as the Cast Stack shows it (1 is the top row), or its name when exactly one row has that name (case-insensitive). An item row's name is Item:&lt;item name>. |
+| `options...` | key, value pairs |  | Key, value pairs, as many as you like: Type, Target, Named, NamedOrEpic, RD, Tag, ETag, ATag, EType, AType, ID, DT, MAX, IE, IAE, RIE, Conc, UseSolo, UseGroup, UseRaid, disabled, RW&lt;, HP&lt;, HP>, MP&lt;, MP>, N_HP&lt;, N_HP>, Aggro&lt;, Aggro>, Fervor&lt;, Fervor>, D&lt;, D>, Sav, Sav&lt;, % and #, the same options the Cast Stack window sets; all of them go on or none do, and a refusal prints why. A yes/no option takes TRUE or FALSE (FALSE unticks it). A number option takes a number, and having it at all is the condition. Type is one of the Cast Stack's types (Buff, CA, Heal ...); EType and AType are Both, Trigger Only or Listen Only. |
+
+```text
+OgreBotAPI.CastStack:SetEntryOption[${Me.Name},3,HP<,50,Named,TRUE]
+```
+
+### `TestCast`
+
+`OgreBotAPI.CastStack:TestCast[fw, ability=""]`
+
+Arms one real cast for the next pulse and then stops: the given ability, or with no ability the first entry the cast stack would cast right now; a name this toon's export does not know gets one line and arms nothing. It fires even while the bot is paused, but needs OgreBot loaded and is ignored while a cast is already in flight.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `ability` | string | `""` | The ability to cast: a name (short or any rank) or an ability id. It is cast with no target, and skipped with a console line if it is not ready. Blank casts the first eligible cast stack entry instead; a name that cannot be found gets one line and casts nothing. |
+
+```text
+OgreBotAPI.CastStack:TestCast[${Me.Name},Assault]
+```
+
+### `Tick`
+
+`OgreBotAPI.CastStack:Tick[fw]`
+
+Runs one evaluation of the cast stack straight away and casts nothing, even while the bot is paused. It prints only when the Debug tab's cast stack eval or casting boxes are ticked, and it changes and saves nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.CastStack:Tick[${Me.Name}]
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/CastStack.Entry.md
+
+# OgreBotAPI.CastStack.Entry
+
+One row of the Cast Stack (${OgreBotAPI.CastStack.Entry[row]}): every option it has, whether it is on now and in the saved profile, and Enable / Disable for that row alone.
+
+## Members
+
+### `AbilityID`
+
+`${OgreBotAPI.CastStack.Entry[row].AbilityID}`
+
+The id of the ability an ability row casts, as the Cast Stack found it for this character (its best rank).
+
+**Returns:** int64: the ability id; 0 when this character does not have the ability; NULL for an item row, a separator line or the end of the stack.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].AbilityID}
+```
+
+### `IsEnabled`
+
+`${OgreBotAPI.CastStack.Entry[row].IsEnabled}`
+
+Whether the row is switched on now, unsaved changes included: what the rotation runs and the OgreBot window shows.
+
+**Returns:** bool: TRUE when switched on, FALSE when switched off.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].IsEnabled}
+```
+
+### `IsItem`
+
+`${OgreBotAPI.CastStack.Entry[row].IsItem}`
+
+Whether the row uses an item rather than casting an ability.
+
+**Returns:** bool: TRUE for an item row.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[3].IsItem}
+```
+
+### `IsSavedAsEnabled`
+
+`${OgreBotAPI.CastStack.Entry[row].IsSavedAsEnabled}`
+
+Whether the row is switched on in the saved profile: as it was when the profile was loaded or last saved, before any unsaved change. Use it to put a row back the way the profile has it.
+
+**Returns:** bool: TRUE when the saved profile has it switched on, FALSE when switched off; NULL for a row added since the last Save.
+
+```text
+if ${OgreBotAPI.CastStack.Entry[Assault].IsSavedAsEnabled}
+    OgreBotAPI.CastStack.Entry[Assault]:Enable[${Me.Name}]
+```
+
+### `ItemName`
+
+`${OgreBotAPI.CastStack.Entry[row].ItemName}`
+
+The item an item row uses.
+
+**Returns:** string: the item's name; NULL for a row that is not an item row.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[3].ItemName}
+```
+
+### `Name`
+
+`${OgreBotAPI.CastStack.Entry[row].Name}`
+
+The row's name: the ability, Item:&lt;item name> for an item row, or a separator line's label.
+
+**Returns:** string: the name; "" for the end of the stack and for a separator line with no label.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[1].Name}
+```
+
+### `Option`
+
+`${OgreBotAPI.CastStack.Entry[row].Option[key]}`
+
+One option of the row: any key SetEntryOption takes, so every setting the Cast Stack window has. An unknown key prints why on the console.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `key` | string |  | The option (case-insensitive): Type, Target, Named, NamedOrEpic, RD, Tag, ETag, ATag, EType, AType, ID, DT, MAX, IE, IAE, RIE, Conc, UseSolo, UseGroup, UseRaid, disabled, RW&lt;, HP&lt;, HP>, MP&lt;, MP>, N_HP&lt;, N_HP>, Aggro&lt;, Aggro>, Fervor&lt;, Fervor>, D&lt;, D>, Sav, Sav&lt;, % and #. |
+
+**Returns:** string: the option's value. A yes/no option is TRUE or FALSE; a number option is its number; Type, Target, the tags and the tag modes are their text. NULL when the row does not have it (a number option that is off, a blank text) or for an unknown key.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].Option[HP<]}
+```
+
+### `Row`
+
+`${OgreBotAPI.CastStack.Entry[row].Row}`
+
+The row's number, as the Cast Stack shows it (1 is the top row).
+
+**Returns:** int: the row number.
+
+```text
+echo ${OgreBotAPI.CastStack.Entry[Assault].Row}
+```
+
+## Methods
+
+### `Disable`
+
+`OgreBotAPI.CastStack.Entry[row]:Disable[fw,silent]`
+
+Switches this one row off (SetEntry switches every row with the name), and prints a line to OgreConsole if it changed unless silent is TRUE. It takes effect at once in the rotation and the OgreBot window, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `silent` | bool | `FALSE` | TRUE skips the OgreConsole line. |
+
+```text
+OgreBotAPI.CastStack.Entry[Assault]:Disable[igw:${Me.Name},TRUE]
+```
+
+### `Enable`
+
+`OgreBotAPI.CastStack.Entry[row]:Enable[fw,silent]`
+
+Switches this one row on (SetEntry switches every row with the name), and prints a line to OgreConsole if it changed unless silent is TRUE. It takes effect at once in the rotation and the OgreBot window, and is kept in the profile only when you Save.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `silent` | bool | `FALSE` | TRUE skips the OgreConsole line. |
+
+```text
+OgreBotAPI.CastStack.Entry[4]:Enable[${Me.Name}]
+```
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/Client.md
+
+# OgreBotAPI.Client
+
+## Methods
+
+### `ResetCamera`
+
+`OgreBotAPI.Client:ResetCamera[fw]`
+
+Recentres the camera: in first person it uses the game's camera recentre, otherwise it sets the camera pitch to 0 the way Client:SetCameraPitch does. While a camera pitch from Client:SetCameraPitch is still running, the pitch is not changed and one line says so.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Client:ResetCamera[${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:ResetCameraAngle`, `call Obj_OgreUtilities.ResetCameraAngle`
+
+### `SetCameraPitch`
+
+`OgreBotAPI.Client:SetCameraPitch[fw, pitch=0, endInFirstPerson=FALSE]`
+
+Queued: switches to third person if needed, sets the camera pitch, and goes back to first person when endInFirstPerson is TRUE. A pitch outside -75 to 75, or a call while one is still running, prints a console line and is dropped.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `pitch` | int | `0` | Camera pitch from -75 to 75; 0 is level |
+| `endInFirstPerson` | bool | `FALSE` | TRUE to switch to first person after setting the pitch |
+
+```text
+OgreBotAPI.Client:SetCameraPitch[${Me.Name},-20,FALSE]
+```
+
+*Was (OldBot):* `OgreBotAPI:Set_CameraPitch`, `call Obj_OgreUtilities.Set_LookDown`, `call Obj_OgreUtilities.Set_LookUp`
+
+### `SetMousePosition`
+
+`OgreBotAPI.Client:SetMousePosition[fw, x, y]`
+
+Moves the mouse cursor to x,y with Inner Space's Mouse:SetPosition, right away. A missing x or y prints "Client:SetMousePosition needs fw,X,Y" and does nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `x` | int |  | Horizontal position in pixels |
+| `y` | int |  | Vertical position in pixels |
+
+```text
+OgreBotAPI.Client:SetMousePosition[${Me.Name},800,450]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetMousePosition`
+
+### `SetMousePositionMiddle`
+
+`OgreBotAPI.Client:SetMousePositionMiddle[fw]`
+
+Moves the mouse cursor to the centre of the display (half its width and height), right away.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Client:SetMousePositionMiddle[${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetMousePosition_Middle`
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/ogrebotapi/Combat.md
+
+# OgreBotAPI.Combat
+
+## Members
+
+### `InCombat`
+
+`${OgreBotAPI.Combat.InCombat}`
+
+TRUE when your character is in combat or something hates it; for your whole group, use ${OgreBotAPI.Roster.InCombat}. Always FALSE while you are not in the world, such as at character select.
+
+**Returns:** bool: TRUE when Me.InCombat or Me.IsHated is TRUE; FALSE otherwise or out of the world.
+
+```text
+echo ${OgreBotAPI.Combat.InCombat}
+```
+
+*Was (OldBot):* `OgreBotAPI.InCombat`
+
+### `IsReady`
+
+`${OgreBotAPI.Combat.IsReady}`
+
+TRUE when OgreBot is up: its main window or mini toolbar is open and a profile is loaded (the same check as ${ISXOgreEQ2.OgreBot.IsReady}); FALSE after it is closed.
+
+**Returns:** bool: TRUE when OgreBot is open and ready; FALSE otherwise.
+
+```text
+echo ${OgreBotAPI.Combat.IsReady}
+```
+
+*Was (OldBot):* `OgreBotAPI.IsReady`
+
+### `NoDefensive`
+
+`${OgreBotAPI.Combat.NoDefensive}`
+
+TRUE while any no-defensive reason is held (SetNoDefensive). While it is TRUE the bot skips defensive abilities.
+
+**Returns:** bool: TRUE when at least one no-defensive reason is held; FALSE when none is.
+
+```text
+echo ${OgreBotAPI.Combat.NoDefensive}
+```
+
+*Was (OldBot):* `OgreBotAPI.CheckNoDefensiveOn`
+
+### `NoOffensive`
+
+`${OgreBotAPI.Combat.NoOffensive}`
+
+TRUE while offensive actions are held off: a no-offensive reason is set (SetNoOffensive), or your current NPC target matches the no-offensive list (AddNoOffensive). While it is TRUE the bot skips offensive abilities and, while running, turns auto-attack off.
+
+**Returns:** bool: TRUE when a no-offensive reason is held or the current NPC target is on the no-offensive list; FALSE otherwise.
+
+```text
+echo ${OgreBotAPI.Combat.NoOffensive}
+```
+
+*Was (OldBot):* `OgreBotAPI.CheckNoOffensiveOn`, `OgreBotAPI.NoOffensiveOn`
+
+### `NoReqBowAbilities`
+
+`${OgreBotAPI.Combat.NoReqBowAbilities}`
+
+Returns the flag SetNoReqBowAbilities sets, FALSE until something sets it. While it is TRUE the cast stack skips abilities that need a bow.
+
+**Returns:** bool: TRUE when SetNoReqBowAbilities turned the flag on; FALSE otherwise.
+
+```text
+echo ${OgreBotAPI.Combat.NoReqBowAbilities}
+```
+
+*Was (OldBot):* `OgreBotAPI.CheckNoReqBowAbilities`, `OgreBotAPI.bNoReqBowAbilities`
+
+### `Zoning`
+
+`${OgreBotAPI.Combat.Zoning}`
+
+TRUE while a zone change is in progress, including the short wait after arriving before the character is settled. FALSE once you are in a zone and settled.
+
+**Returns:** bool: TRUE while zoning or not yet settled after a zone; FALSE otherwise.
+
+```text
+echo ${OgreBotAPI.Combat.Zoning}
+```
+
+*Was (OldBot):* `OgreBotAPI.Zoning`
+
+## Methods
+
+### `AddNoOffensive`
+
+`OgreBotAPI.Combat:AddNoOffensive[fw, mobName, exactOnly=TRUE]`
+
+Adds a mob name to the no-offensive list: while your current NPC target matches an entry, NoOffensive is TRUE and the bot holds off offensive abilities and auto-attack. Matching ignores case, adding a name already listed replaces its exactOnly setting, and the list is kept until ClearNoOffensive, LetsGo or the bot closing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `mobName` | string |  | The mob name to add. A blank name is ignored. |
+| `exactOnly` | bool | `TRUE` | TRUE matches the whole name only; FALSE matches any target whose name contains mobName. |
+
+```text
+OgreBotAPI.Combat:AddNoOffensive[all,"a shield of Yothshaval",TRUE]
+```
+
+*Was (OldBot):* `OgreBotAPI:AddNoOffensiveOn`
+
+### `ClearNoOffensive`
+
+`OgreBotAPI.Combat:ClearNoOffensive[fw]`
+
+Empties the no-offensive list built by AddNoOffensive. Reasons set with SetNoOffensive are not touched.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Combat:ClearNoOffensive[all]
+```
+
+*Was (OldBot):* `OgreBotAPI:ClearNoOffensiveOn`
+
+### `Countdown`
+
+`OgreBotAPI.Combat:Countdown[fw, seconds=10]`
+
+When this character is grouped and is the group leader, runs the game's countdown for the given seconds; on anyone else it does nothing. A number below 1 counts down from 1 and one over 30 from 30, with a console line saying so.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `seconds` | int | `10` | Seconds to count down, 1 to 30. A word that is not a number reads as 0, so it counts down from 1. The -countdown console row passes 1 when its time is left blank. |
+
+```text
+OgreBotAPI.Combat:Countdown[igw:${Me.Name},5]
+```
+
+*Was (OldBot):* `OgreBotAPI:Countdown`
+
+### `RemoveNoOffensive`
+
+`OgreBotAPI.Combat:RemoveNoOffensive[fw,mobName]`
+
+Takes a mob name off the no-offensive list that Combat:AddNoOffensive adds to; the name is matched ignoring case. A name not on the list changes nothing.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `mobName` | string |  | The mob name to take off the list. A blank name is ignored. |
+
+```text
+OgreBotAPI.Combat:RemoveNoOffensive[all,"a shield of Yothshaval"]
+```
+
+*Was (OldBot):* `OgreBotAPI:RemoveNoOffensiveOn`
+
+### `SetNoDefensive`
+
+`OgreBotAPI.Combat:SetNoDefensive[fw, on=TRUE, reason=""]`
+
+Turns no-defensive on or off by reason: on adds the reason (manual when blank), off with a reason removes just that one, and off with no reason clears them all. While any reason is held the bot skips defensive abilities; LetsGo and reopening the bot clear every reason.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `on` | bool | `TRUE` | TRUE adds the reason; FALSE removes it, or every reason when reason is blank. A word that is not yes or no changes nothing. |
+| `reason` | string | `""` | A name for why it is on, so several callers can hold it at once. Blank means manual when adding and every reason when removing. |
+
+```text
+OgreBotAPI.Combat:SetNoDefensive[igw:${Me.Name},FALSE,"tank swap"]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetNoDefensive`
+
+### `SetNoOffensive`
+
+`OgreBotAPI.Combat:SetNoOffensive[fw, on=TRUE, reason=""]`
+
+Turns no-offensive on or off by reason: on adds the reason (manual when blank), off with a reason removes just that one, and off with no reason clears them all. While any reason is held the bot skips offensive abilities and turns auto-attack off; LetsGo and reopening the bot clear every reason.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `on` | bool | `TRUE` | TRUE adds the reason; FALSE removes it, or every reason when reason is blank. A word that is not yes or no changes nothing. |
+| `reason` | string | `""` | A name for why it is on, so several callers can hold it at once. Blank means manual when adding and every reason when removing. |
+
+```text
+OgreBotAPI.Combat:SetNoOffensive[igw:${Me.Name},TRUE,"tank swap"]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetNoOffensive`
+
+### `SetNoReqBowAbilities`
+
+`OgreBotAPI.Combat:SetNoReqBowAbilities[fw, on=TRUE]`
+
+Sets the flag NoReqBowAbilities reports, and needs the character in the world. While it is on the cast stack skips abilities that need a bow; LetsGo and closing the bot turn it off.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `on` | bool | `TRUE` | TRUE turns the flag on; FALSE turns it off. A word that is not yes or no leaves it as it is. |
+
+```text
+OgreBotAPI.Combat:SetNoReqBowAbilities[${Me.Name},FALSE]
+```
+
+*Was (OldBot):* `OgreBotAPI:SetNoReqBowAbilities`
+
+### `ThreatIgnoreAdd`
+
+`OgreBotAPI.Combat:ThreatIgnoreAdd[fw, name...]`
+
+Adds fighter names to the threat ignore list: a fighter on it holding aggro does not count as a fighter already tanking, so your taunts and threat abilities are still used. Matching ignores case, blank and NULL names are skipped, and the list is cleared when the bot is opened or closed.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name...` | string |  | One or more fighters' character names to add. |
+
+```text
+OgreBotAPI.Combat:ThreatIgnoreAdd[igw:${Me.Name},${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:ThreatFighterIgnoreList_Add`
+
+### `ThreatIgnoreClear`
+
+`OgreBotAPI.Combat:ThreatIgnoreClear[fw]`
+
+Empties the threat ignore list. Needs the character in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Combat:ThreatIgnoreClear[igw:${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:ThreatFighterIgnoreList_Clear`
+
+### `ThreatIgnoreList`
+
+`OgreBotAPI.Combat:ThreatIgnoreList[fw]`
+
+Prints the threat ignore list to the console: a ThreatFighterIgnoreList -- Start -- line, then one name per line. There is no end line, and the character must be in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI.Combat:ThreatIgnoreList[${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI.ThreatFighterIgnoreList`, `OgreBotAPI:ThreatFighterIgnoreList_List`
+
+### `ThreatIgnoreRemove`
+
+`OgreBotAPI.Combat:ThreatIgnoreRemove[fw, name...]`
+
+Removes each named fighter from the threat ignore list, in any case. A name that is not on the list is ignored, and the character must be in the world.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name...` | string |  | One or more character names to remove. |
+
+```text
+OgreBotAPI.Combat:ThreatIgnoreRemove[igw:${Me.Name},${Me.Name}]
+```
+
+*Was (OldBot):* `OgreBotAPI:ThreatFighterIgnoreList_Remove`
