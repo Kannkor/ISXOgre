@@ -21,7 +21,7 @@
 >
 > - Settings save by themselves a second after a change.
 > - Closing this window (the X) or `ogre end craft` stops everything crafting is doing. **Stop** ends only the run.
-> - Minimize (the title-bar button or `ogre craft minimize`) keeps the run controls showing and crafting going; `ogre craft` brings the window back.
+> - Minimize (the title-bar button or `ogre craft minimize`) shrinks the window to one short line - the status, the count, **Queue**, **Writs**, **Quest**, **Stop** and **Pause** - and crafting goes on; `ogre craft` brings the window back.
 > - The list shows at most 200 recipes - use the filters to narrow it.
 
 **Open it:** Type `ogre craft` (also `ogre craft2`). `ogre end craft` (or the window's X) closes the window AND ends all crafting: the run, craft's own movement, a summoned station and Craft Lite. `ogre craft minimize` (or the title-bar minimize) rolls the window up to its run controls while crafting keeps going; `ogre craft` brings it back.

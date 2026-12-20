@@ -435,6 +435,20 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.19.003 {#r2026-12-19-003}
+
+*Saturday, December 19, 2026 at 8:01 PM EST*
+
+- **New** · Bot: **Codex toon snapshots fill in gear codex does not know yet.** After Upload My Toon Snapshot, your character now examines each worn item and adornment that eq2codex.com does not know yet and sends its details, so your gear page shows real stats instead of a question mark. This works for every codex token, and a whole new crafted set is done in one go. With auto-upload on camp ticked, the bot does all of this first and then camps, waiting at most 3 minutes.
+- **New** · Instance Controller: **"Instance Controller: toons step off lava and water that hurts while the group waits".** During a run, a toon that stands still for 2 seconds on lava or water that hurts, or is revived on it, now walks to the nearest safe ground within 20 m, and its camp spot goes with it. This happens during waits such as a fight, a gather or a res, but never while a fight file is set up, and a group gathering at a spot on such ground counts members who stepped off. It only knows ground the zone's navigation map marks as lava or water that hurts.
+- **Changed** · Bot: **The bot re-aims your pet at most every 1-2 seconds.** When your pet is on the wrong mob, the bot backs it off and sends it at your target. It now checks for that once every 1 to 2 seconds instead of every frame, so it sends far fewer pet commands.
+- **Changed** · Crafting: **The minimized craft window is one short line.** Minimizing the craft window now shrinks it to one short line with the status, the count, Queue, Writs, Quest, Stop and Pause. It used to keep the full-width header, which ran off its own edge. An error still shows under the line.
+- **Fixed** · Bot: **Interrupt Mode, Crystalline Destruction and Exploit Weakness obey no offence.** Interrupt Mode, the Conjuror's Crystalline Destruction and the Predator's Exploit Weakness cast at your target even while a fight or a person had said no offence on it. They now wait, as the rest of the bot's offensive casts and auto-attack already did.
+- **Fixed** · Instance Controller: **"Instance Controller: after a fight on a spot, members it moved are called back at once".** When a fight on a walk's spot moved members off it, the walk waited up to 90 seconds before sending them the spot again. Now they are sent back as soon as the fight ends.
+- **Fixed** · Instance Controller: **"Instance Controller: Reload also re-reads the fight files, on the whole group".** The Instance Controller's Reload button re-read only the zone files, so a fight file changed while you were in the zone waited for the next zone-in. Reload now also re-reads the fight files on every member of the group, but only when one has changed, so a fight in progress is left alone when nothing has. `ogre encounter reload changed` runs the same check on one toon.
+- **Fixed** · Instance Controller: **"Instance Controller: the group no longer waits in lava or hurting water during looting".** When the leader walks to a chest or shiny, the others stop 15 m short of it. That spot could be in lava or water that hurts, and when the leader reached the item their walks were stopped wherever they were. Now their stop moves to the nearest safe ground within 20 m of the item, and they finish walking to it.
+- **Fixed** · Instance Controller: **"Instance Controller: waiting for someone far behind no longer stops the others".** When someone falls more than 40 m behind on a walk, the group waits until everyone is within 20 m. Before, anyone 20 to 40 m back was stopped where they stood when the wait began, so they could never catch up and the walk sat a full minute before going on. Now everyone the wait is waiting for keeps walking, and only those already close stop.
+
 ## 2026.12.19.002 {#r2026-12-19-002}
 
 *Saturday, December 19, 2026 at 1:02 AM EST*
@@ -3290,18 +3304,18 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/ogre
 
 # Codex Toons
 
-Codex Toons uploads a snapshot of your own character (gear and stats) to the EQ2Codex.com website. Press Setup API Token once to paste your token from eq2codex.com, then press Upload My Toon Snapshot whenever you want your page updated. The result, good or bad, is posted in OgreConsole. You can also have it upload by itself every time the bot camps you out. For your group or raid members, use the Codex Inspect tab instead.
+Codex Toons uploads a snapshot of your own character (gear and stats) to the EQ2Codex.com website. Press Setup API Token once to paste your token from eq2codex.com, then press Upload My Toon Snapshot whenever you want your page updated. The result, good or bad, is posted in OgreConsole. Then your character examines each worn item and adornment codex does not know yet and sends its details, so your gear page fills in. You can also have it upload by itself every time the bot camps you out. For your group or raid members, use the Codex Inspect tab instead.
 
 | Option | What it does | Default |
 |---|---|---|
 | **Visit EQ2Codex.com** | Opens eq2codex.com in your web browser. |  |
 | **Wiki** | Opens the EQ2Codex help pages in your web browser. |  |
 | **Setup API Token** | Opens the EQ2Codex API Token window, where you paste your token from eq2codex.com. The token is kept on this PC, outside your profile, and is never shown back to you.<br>*Same window and same token as on the Codex Inspect tab.* |  |
-| **Upload My Toon Snapshot** | Inspects your own character and uploads your gear and stats to eq2codex.com. OgreConsole reports whether it worked. |  |
+| **Upload My Toon Snapshot** | Inspects your own character and uploads your gear and stats to eq2codex.com, then examines any worn item or adornment codex does not know yet and sends its details. OgreConsole reports both. |  |
 | **(idle)** | The upload status: whether a token is set, and whether an upload is running. | (idle) |
 | **View My Characters** | Opens your characters page on eq2codex.com in your web browser. |  |
 | **View My Group/Raids** | Opens your saved groups and raids on eq2codex.com in your web browser. |  |
-| **Auto-upload my toon snapshot to Codex when I camp (-camp / logout)** | When the bot camps you out, it first starts an upload of your toon snapshot. The camp does not wait for the upload.<br>*Only camps done by the bot count, not a /camp you type yourself.* | off |
+| **Auto-upload my toon snapshot to Codex when I camp (-camp / logout)** | When the bot camps you out, it first uploads your toon snapshot and examines any gear codex does not know, then camps. The camp waits for that, at most 3 minutes.<br>*Only camps done by the bot count, not a /camp you type yourself.* | off |
 
 
 
@@ -3310,6 +3324,7 @@ Codex Toons uploads a snapshot of your own character (gear and stats) to the EQ2
 - Nothing uploads until an API token is saved with Setup API Token. The same token is used by Codex Inspect.
 - You must be in the world. The inspect window pops open on yourself for a moment while the bot reads your gear.
 - If another upload is already running (for example a Codex Inspect run), the snapshot is refused and OgreConsole says so. Try again when it is done.
+- Examining an unknown item opens its examine window for a moment, one item at a time. A fight, a zone change or leaving the world stops it, and the rest are examined at your next upload.
 - The auto-upload on camp only happens when the bot does the camping (for example the camp command, or the Instance Controller's end-of-list camp). Typing /camp yourself does not upload.
 
 
@@ -8094,7 +8109,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 >
 > - Settings save by themselves a second after a change.
 > - Closing this window (the X) or `ogre end craft` stops everything crafting is doing. **Stop** ends only the run.
-> - Minimize (the title-bar button or `ogre craft minimize`) keeps the run controls showing and crafting going; `ogre craft` brings the window back.
+> - Minimize (the title-bar button or `ogre craft minimize`) shrinks the window to one short line - the status, the count, **Queue**, **Writs**, **Quest**, **Stop** and **Pause** - and crafting goes on; `ogre craft` brings the window back.
 > - The list shows at most 200 recipes - use the filters to narrow it.
 
 **Open it:** Type `ogre craft` (also `ogre craft2`). `ogre end craft` (or the window's X) closes the window AND ends all crafting: the run, craft's own movement, a summoned station and Craft Lite. `ogre craft minimize` (or the title-bar minimize) rolls the window up to its run controls while crafting keeps going; `ogre craft` brings it back.
@@ -39068,7 +39083,7 @@ ogre effecttracker on
 
 ## `encounter`
 
-`ogre encounter [reload|debug comms|steps on|off|sequences]`
+`ogre encounter [reload [changed]|debug comms|steps on|off|sequences]`
 
 Encounter authoring: reload the json from disk, toggle the debug echoes, list live sequences
 

@@ -479,7 +479,7 @@ ogre effecttracker on
 
 ## `encounter`
 
-`ogre encounter [reload|debug comms|steps on|off|sequences]`
+`ogre encounter [reload [changed]|debug comms|steps on|off|sequences]`
 
 Encounter authoring: reload the json from disk, toggle the debug echoes, list live sequences
 
