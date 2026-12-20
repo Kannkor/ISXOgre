@@ -73,7 +73,7 @@ actions are listed in [The steps, one by one](steps.md).
 | Key | What it does |
 |---|---|
 | `stepId` | The step's name. It shows in the log and the IC window, and the step's result is kept under it. |
-| `onFail` | `"fail"` or `"proceed"`. With `fail`, a step that fails ends its list. With `proceed`, the list goes on. A step in a list starts as `fail`; a step inside a loop starts as `proceed`. |
+| `onFail` | `"fail"` or `"proceed"`. With `fail`, a step that fails ends its list. With `proceed`, the list goes on. A step in a list starts as `fail`, except a `petPull`, which starts as `proceed`; a step inside a loop starts as `proceed`. |
 | `when` | A condition. The step runs only when it is true; when it is false the step is skipped, and that is not a failure. The conditions are the ones fight files use (an example is in [Loops](#loops)). |
 | `throttleMs` | Skips the step if it ran less than this many milliseconds ago. Handy inside loops. |
 | `passage` | The name of a contraption on the route, like `"lift1"`: a lift, a cart, a lever or a gate. Put it on every step that works the contraption, one after another, and only on the zone's own `steps` list (not inside a loop, not in `enter`, `exit` or the wipe lists, never in a fight file). A run ignores it; it marks the steps a revived member has to go through to get back to the group. |
@@ -215,7 +215,7 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
 ### How each step ended
 
 When one of these steps ends, its word goes into `{{ic.run.verdicts.<stepId>}}`. A step with no `stepId` records
-nothing. A failed step records its word first, then its `onFail` decides what happens next. A word marked
+no word, but a *carries on* failure still counts. A failed step records its word first, then its `onFail` decides what happens next. A word marked
 *carries on* is a failure that does not stop the run: the run goes on and ends `completedWithFailures`.
 
 | Step | Ended well | Failed |
@@ -231,6 +231,7 @@ nothing. A failed step records its word first, then its `onFail` decides what ha
 | `groupQuery` | `answered`; `notAllAnswered` (someone did not answer, with a warning) | `notSent` (the question could not be sent) |
 | `trash` | `cleared`; `quiet` (`whenEmpty: "wait"` and nothing came for `quietMs`); `spawned` (the `until` named is up) | `timedOut` |
 | `reward` | `taken`; `takenElsewhere` (the window closed before the step took it) | `noWindow`; `noMatch`; `noLink`; `notAReward`; `stillOpen` (the window was still open after taking) |
+| `petPull` | `pulled` | `noPuller`; `noEngage`; `mobGone`; `stopped`; `alreadyEngaged`; `noReply` - each *carries on*, unless the step says `"onFail": "fail"`. A later `petPull` that ends `pulled` on that same mob takes those failures back |
 
 ## The way out
 

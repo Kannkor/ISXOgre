@@ -435,6 +435,18 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.20.001 {#r2026-12-20-001}
+
+*Sunday, December 20, 2026 at 5:50 AM EST*
+
+- **New** · Bot: **"Pet pull: one member pulls with their pet; nobody touches the mob until it reaches camp".** For zones where an arrow or a spell would pull the whole room: the group leader picks a member with a pet (preferred first, fighters last), that member sends only the pet, and the group holds every attack, pet and merc off that mob until it reaches camp. If the pet fails the next member tries; a failed pull carries on (a zone run ends completed with failures unless a retry pulls it) unless the step says `"onFail": "fail"`. Use the file action `petPull`, `-PetPull`, or `OgreBotAPI.Pet:Pull`.
+- **New** · Bot: **A new Setup option turns off every sound OgreBot makes.** **[NOT RECOMMENDED] No sounds at all - not even for tells**, on the Setup tab, silences every ding, alarm, spoken (TTS) line and HUD beep OgreBot makes on that character. It is not recommended because a tell from a stranger then makes no sound either. Sounds from the game and from your own scripts are not affected.
+- **New** · Bot: **Ogre IM can sell everything at a merchant or destroy everything in bag 1, after a confirm.** **Sell all...** on IM's Sell list tab lists every item the open merchant will buy, except items on a restock profile, and **Destroy all in bag 1...** on the Destroy list tab lists every stack in bag 1. Untick what to keep: nothing is sold or destroyed until you press the list's red button. `ogre im sell all` and `ogre im destroy all` (`-bag <n>` for another bag) open the same list.
+- **Changed** · Instance Controller: **"Instance Controller: a fight during looting brings the group to the leader".** When the leader walks to a chest, shiny or corpse, the others stop 15 m short of it. If a fight starts on the way there or at the item, everyone more than 6 m from the leader now walks to the leader and stays there for the fight, instead of staying where they stopped, which could be around a corner where they could not help. After the fight the looting goes on as before.
+- **Changed** · Instance Controller: **The Instance Controller's Run tab takes less room, and its options can be hidden.** **Hide options**, a new line above the option columns, hides them so the lists get the room; the window remembers it, and the line names the options that are ticked. **Add all** now sits under the Zones list it adds from, and the Add button is gone: double-click a zone to queue it. In a window narrower than 640 px, the Queue sits under the Zones list instead of beside it.
+- **Fixed** · Bot: **"A toon that comes back from another body no longer stops seeing the zone".** In fights where a toon takes over another body and is sent back to its own, such as the valve spirits at Rifki the Rotscaled, the toon could lose track of every mob and object in the zone until the next zone change, so fight steps that look for things by name found nothing, and Rifki sat at 25% for two hours. Now, when most of what it tracks vanishes at once with no zone change, it reloads the list as it does after zoning, and logs it.
+- **Fixed** · Crafting: **Craft lite helps the craft already in progress, not only the next one.** Turning on craft lite (`ogre cl`) during a craft now casts reaction arts from the next round of that craft. Before, every round waited for the bot to read the whole recipe book, which could take a minute, and with "Do not load recipes on startup" ticked no craft got any arts at all. A round now looks its recipe up in the game's recipe list when the bot's copy of the book does not have it yet.
+
 ## 2026.12.19.003 {#r2026-12-19-003}
 
 *Saturday, December 19, 2026 at 8:01 PM EST*
@@ -2793,6 +2805,14 @@ Setup holds the numbers that tune when the bot fights: how hurt a mob must be be
 
 
 
+## Sound
+
+| Option | What it does | Default |
+|---|---|---|
+| **[NOT RECOMMENDED] No sounds at all - not even for tells** | OgreBot makes no sound at all on this session: no dings, no alarms, no spoken (TTS) lines and no HUD beeps. That includes the sounds for tells, so a tell from a stranger can go unheard - which is why it is not recommended.<br>*It covers every OgreBot sound: Chat, Spawn and Despawn Events, chests, tells and the rest. It is read on the session that would make the sound, so a spoken line sent to the whole group is still heard on a session where it is unticked. A line it would have spoken is still written to the log. Sounds from the game itself, or from your own scripts, are not affected.* | off |
+
+
+
 ## Good to know
 
 - All the percentage boxes compare the MOB's health (or yours) to the number: 'at or below' for the mob boxes, 'at or above' for your own health and power.
@@ -4619,9 +4639,9 @@ Profile Parts lets several characters share one tab's settings: you point a tab 
 | Option | What it does | Default |
 |---|---|---|
 | **Enable Profile Parts** | Master switch. On: each tab listed below loads from, and saves to, its shared file. Off: every tab uses your own profile, and the list is kept for later.<br>*Takes effect at once by reloading your profile. Save your other changes first.* | off |
+| **Tab:** | Which part of your profile to share: every tab is listed, even one you have not saved anything on yet, plus your class tab and any other section your profile already holds. | empty |
 | **New file name** | Name for the new shared file, without .json. | empty |
 | **Create** | Creates Profiles\Shared\<name>.json holding the chosen Tab's current settings, and adds that tab to it: the tab looks the same, and now loads from and saves to the shared file. Copy that file to another PC or character, choose it in File and press Add to use it there.<br>*Choose the Tab first. Unsaved changes on that tab go into the new file. Refuses if a file with that name already exists; pick it from the File list instead.* |  |
-| **Tab:** | Which part of your profile to share: every tab is listed, even one you have not saved anything on yet, plus your class tab and any other section your profile already holds. | empty |
 | **File:** | Which shared file that tab should use: the files in Profiles\Shared. | empty |
 | **Add AND load tab immediately** | Points the chosen tab at the chosen file and reloads your profile, so that tab now shows and saves the shared settings. A file that does not hold that tab yet first gets the tab's current settings, so the tab never loads blank. When the chosen tab is already listed, the button says Update and moves it to the chosen file.<br>*Needs Enable Profile Parts ticked to have any effect. A file that already holds the tab is not changed: its shared settings are what load.* |  |
 | **Profile Parts in use** | Each shared tab and the file it uses ('from <file>.json'). Click a row to put its tab and file in the Tab and File boxes above, to change its file and press Update. Double-click a row to switch it off or on: a struck-through row ('would use') is switched off and uses your own profile. The x stops sharing that tab. | empty |
@@ -6061,14 +6081,15 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 >
 > **What you can do here**
 >
-> - **Queue zones**: pick a zone on the left and double-click it (or Add). **Add all** queues every zone the list is showing (this folder, after the search and the variant filter), in its order. Drag rows to reorder.
+> - **Queue zones**: double-click a zone on the left. **Add all**, under the Zones list, queues every zone the list is showing (this folder, after the search and the variant filter), in its order. Drag rows to reorder.
 > - **Queue by name** from the console: `ogre ic queue add ${Zone.Name}` queues the zone you are in, and `ogre ic queue add Oogothl Sprawl: Ver'Bohten Atoll [Heroic]` any zone - its name with the difficulty, the way the game writes it.
 > - **Sort** (beside the Zones heading): the zones are listed by their number by default (**Sort: #**); click it for **Sort: A-Z**, by zone name. It is remembered, and Add all follows it.
 > - **Remove** and **Clear** sit beside the Queue heading. Remove takes out the highlighted row (click a row first; right-clicking the highlighted row does the same), Clear empties the queue. Each is greyed out until there is something for it to do.
+> - **A narrow window** (under 640 px wide) puts the Zones list above the Queue instead of beside it.
 > - **Stop after this zone** (shown while a list runs): the zone you are in finishes, then the list stops and the end-of-list actions run (call to the guild hall or home, camp). Run clears it.
 > - **Run** starts the list. **Pause** holds the Instance Controller only (OgreBot keeps running). **End** stops the run. While the end-of-list actions run (guild hall, home, camp), End cancels them: nothing more starts, and the client is not closed.
 > - **Where a run starts**, in the zone you are standing in: **named #** starts at that named's walk, **step #** at that step of the zone file (the number the log and the row show, such as "stopped at step 23 (walk6)"), and **Resume** where the last run stopped. 1 in either box starts from the top. With none of them, IC works it out: the walk to the first named still standing; with no named standing, the first step that begins where you stand (within 30 m, on your level), in a zone that runs in order; otherwise the top. Zoning in always starts from the top.
-> - **Options** decide what happens in and after each zone: loop the list, reset zones first, call home at the end, and more.
+> - **Options** decide what happens in and after each zone: loop the list, reset zones first, call home at the end, and more. **Hide options** above them hides them so the lists get the room (it is remembered); hidden, the line names what is ticked.
 > - **Summon merc if solo** (on by default): once you are inside the zone with nobody else in your group, it summons your mercenary (`merc resume`). On a zone-in that happens as you land, so the mercenary gets the rebuff time too.
 > - **Avoid aggro mobs on the run back** (on by default): a group member who revives and runs back to the group keeps 30 m away from every aggressive mob. The way round may be up to 100 m longer. With no such way it goes past as few mobs as it can.
 > - **Every option is also a command**: `ogre ic -skipshinies` turns one on, `ogre ic -skipshinies=off` turns it off, and one command can carry several. `ogre ic options` lists them all.
@@ -6130,7 +6151,7 @@ The Instance Controller (IC) runs a list of instanced zones for you, one after a
 | **Sort: # / Sort: A-Z** | Flips the order of the Zones list: by the files' number (Sort: #, the default) or by zone name (Sort: A-Z). The button names the order shown. Add all queues in the same order. Saved. | Sort: # |
 | **Folder row (name + file count)** | Single click opens that folder. |  |
 | **Zone row (click)** | Selects the file. The add bar then shows its name, and its difficulty menu if it has one.<br>*Zone files marked as disabled are hidden.* |  |
-| **Zone row (double-click)** | Adds the zone to the end of the queue, tagged with the chosen variant and the remembered difficulty. With no variant chosen: a file with 0 or 1 variants is added directly; a file with 2 or more opens a pick-one popup at the row. The pick is checked against the zone file; a pick it does not allow is refused, and the error lists the allowed values. The new row becomes the highlighted one.<br>*The popup pick is one-off. It does not change the variant filter. A zone file that is not valid shows in red with a "not valid" chip: a click selects it and the bar under the list gives every reason; it cannot be queued (Add is greyed out, and a double-click says why).* |  |
+| **Zone row (double-click)** | Adds the zone to the end of the queue, tagged with the chosen variant and the remembered difficulty. With no variant chosen: a file with 0 or 1 variants is added directly; a file with 2 or more opens a pick-one popup at the row. The pick is checked against the zone file; a pick it does not allow is refused, and the error lists the allowed values. The new row becomes the highlighted one.<br>*The popup pick is one-off. It does not change the variant filter. A zone file that is not valid shows in red with a "not valid" chip: a click selects it and the bar under the list gives every reason; it cannot be queued (a double-click says why). Also from the console, by the zone's name with its difficulty: `ogre ic queue add Oogothl Sprawl: Ver'Bohten Atoll [Heroic]`, or `ogre ic queue add ${Zone.Name}` for the zone you are in. The console says which file it picked; a name with no difficulty, for a file that covers several, is refused with a line that lists them. `ogre ic queue add <root> <path>` adds a file by its path.* |  |
 
 
 
@@ -6152,7 +6173,6 @@ The Instance Controller (IC) runs a list of instanced zones for you, one after a
 |---|---|---|
 | **Difficulty ('choose…' until set)** | A difficulty that stays chosen while you browse. It is added to rows queued from files that have a difficulty menu, and checked against that file when you add. The bot does NOT use it during a run yet: when the row starts, IC only logs 'the difficulty on this row is recorded but not acted on yet'.<br>*Only shown when the selected file has a difficulty menu (a list of choices). Saved.* | empty |
 | **Difficulty number box (e.g. '1-80')** | Same as the Difficulty dropdown, for files that use a number range. It takes effect when you press Enter or click away. Also recorded only, not used yet.<br>*Only shown when the selected file uses a range. The range is checked when you add, not while you type.* | empty |
-| **Add** | Queues the selected file exactly like a double-click, including the variant popup.<br>*Disabled until a file is selected. Also from the console, by the zone's name with its difficulty: `ogre ic queue add Oogothl Sprawl: Ver'Bohten Atoll [Heroic]`, or `ogre ic queue add ${Zone.Name}` for the zone you are in. The console says which file it picked; a name with no difficulty, for a file that covers several, is refused with a line that lists them. `ogre ic queue add <root> <path>` adds a file by its path.* |  |
 | **Add all** | Queues every zone the Zones list is showing (this folder, after the search and the variant filter), in the list's order, each tagged with the variant chosen up top and the remembered difficulty. With no variant chosen, a file with 2 or more variants is left out. One console line says how many were added and why any were left out (already queued, needs a variant, refused).<br>*Greyed out when the list shows no zone files (folders are not zones). A zone already in the queue is not added again.* |  |
 
 
@@ -6163,6 +6183,7 @@ When the window is too short for every option, the option grid scrolls (the list
 
 | Control | What it does | Default |
 |---|---|---|
+| **Hide options / Show options** | Hides the option columns below it, or shows them again, so the Zones and Queue lists get the room. Hidden, the line says how many options are ticked and names them. View only: no option changes.<br>*Saved.* | shown |
 | **Loop list** | After the last row finishes, the list starts again at row 1. It is read again before each next row, so unticking it during a list ends the list at its last row. When a whole pass only skipped zones (every zone on the list locked), the list waits until the first lockout ends instead of going round again at once. It is turned OFF automatically when a safety check stops the list: fewer than 10 free inventory slots, the group shrank, or a member is dead.<br>*A zone never starts again inside the instance it just finished. If a zone's exit did not take the group out, the list stops and says why; Stop and Run starts it where you stand. Also a console switch: `ogre ic -loop` (`=off` turns it off).* | off |
 | **Ogre IM** | At the end of a zone, at most once every 30 minutes, runs the Inventory Manager (`ogre im -destroy -tse`) and the list waits for it. It runs inside the zone, before the zone-out. With Call to GH after each zone, or when the list ends after this zone with At end of list: call to guild hall, it runs in the guild hall instead, where it also uses the depot and sells (`-depot -sell`), then the group repairs. The first one is due 30 minutes after the list starts. One that comes due while you are flying or dead is skipped until the next 30 minutes. Tick After each zone to run it after every zone instead.<br>*Only for a zone that ran (not one that was skipped), and not when Stop after this zone ends the list. A zone given up after a wipe gets it wherever the group then stands. If the IM is still going after 30 minutes, the list goes on without it; while it runs inside the zone, Max wait per zone does not count. Also a console switch: `ogre ic -im` (`=off` turns it off).* | off |
 | **After each zone** | With Ogre IM: the IM runs after every zone that ran, instead of at most once every 30 minutes. Everything else is as Ogre IM: what it runs, the guild hall's depot and sell, and the list waiting for it. Flying or dead after a zone: that zone is skipped, and the IM runs after the next one.<br>*Does nothing with Ogre IM off. Unticked during a list, the 30 minutes count from the last IM. Also a console switch: `ogre ic -imAfterEachZone` (`=off` turns it off).* | off |
@@ -8938,6 +8959,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 >
 > - **Run tab** - Look shows in the console what a mode would do; Run starts it. While something runs, Run becomes Queue.
 > - **Sell list / Destroy list** - double-click a left row to add it; click a right row, then right-click it to remove it.
+> - **Sell all...** (Sell list tab) lists everything the open merchant will buy, except items on a restock profile. **Destroy all in bag 1...** (Destroy list tab) lists every stack in bag 1. Untick what to keep; nothing is sold or destroyed until you press the red button. Also `ogre im sell all` and `ogre im destroy all` (`-bag <n>` for another bag).
 > - **TSE, Depot, Restock** - saved options for those modes. Depot saves only when you press Save.
 > - **Trade** - queue items for nearby players, then Run the queue.
 > - **Stop** stops the work; **Close** only closes the window. The X (or `ogre end im`) does both.
@@ -9006,6 +9028,7 @@ Left: what the open merchant would buy from you (green = already on your sell li
 | **type to filter… (right)** | Hides right-hand rows whose name does not contain the text. Display only. | empty |
 | **Click a right row, then right-click it** | Removes that item from the list and saves it.<br>*Right-clicking a row that is not selected only selects it, so a stray right-click never removes anything.* |  |
 | **Re-open merchant** | Reads the merchant again and refills the left list. If no merchant window is open it opens one within reach first (your last one, your target, or the nearest). Either way it then closes the merchant window.<br>*It closes the merchant window even if you opened it yourself. If no merchant is within reach it says so in the console and the list is left as it was.* |  |
+| **Sell all...** | Lists every item the open merchant will buy, one row per item, except items on any restock profile (the list says how many were left out). Nothing is sold yet: the list covers the window, every row ticked. Untick what to keep, then press the red Sell button to sell the ticked items, or Cancel. Only the items on the list are sold - something you loot after it opens is not.<br>*A merchant window must be open first. Greyed out while IM is running. Also `ogre im sell all`, which opens the same list - there is no way to sell everything without the list. Closing the IM window drops the list.* |  |
 
 
 
@@ -9020,6 +9043,7 @@ Same two lists as the Sell tab: left is what is in your bags, right is your save
 | **Harvest** | Also use items in your Harvest bag, for the list and the run. Saved. | off |
 | **Shared TS** | Also use items in your Shared Tradeskill bag, for the list and the run. Saved. | off |
 | **Refresh** | Re-reads your bags and rebuilds the left list. |  |
+| **Destroy all in bag 1...** | Lists every stack in bag 1 (not the bags themselves). Nothing is destroyed yet: the list covers the window, every row ticked. Untick what to keep, then press the red Destroy button to destroy the ticked stacks, or Cancel. Each stack is checked by its id and name before it goes; one that moved or changed since the list was made is left alone.<br>*Greyed out while IM is running. Also `ogre im destroy all`, or `ogre im destroy all -bag 3` for another bag - there is no way to destroy everything without the list. Closing the IM window drops the list.* |  |
 
 
 
@@ -12714,7 +12738,7 @@ actions are listed in [The steps, one by one](steps.md).
 | Key | What it does |
 |---|---|
 | `stepId` | The step's name. It shows in the log and the IC window, and the step's result is kept under it. |
-| `onFail` | `"fail"` or `"proceed"`. With `fail`, a step that fails ends its list. With `proceed`, the list goes on. A step in a list starts as `fail`; a step inside a loop starts as `proceed`. |
+| `onFail` | `"fail"` or `"proceed"`. With `fail`, a step that fails ends its list. With `proceed`, the list goes on. A step in a list starts as `fail`, except a `petPull`, which starts as `proceed`; a step inside a loop starts as `proceed`. |
 | `when` | A condition. The step runs only when it is true; when it is false the step is skipped, and that is not a failure. The conditions are the ones fight files use (an example is in [Loops](#loops)). |
 | `throttleMs` | Skips the step if it ran less than this many milliseconds ago. Handy inside loops. |
 | `passage` | The name of a contraption on the route, like `"lift1"`: a lift, a cart, a lever or a gate. Put it on every step that works the contraption, one after another, and only on the zone's own `steps` list (not inside a loop, not in `enter`, `exit` or the wipe lists, never in a fight file). A run ignores it; it marks the steps a revived member has to go through to get back to the group. |
@@ -12856,7 +12880,7 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
 ### How each step ended
 
 When one of these steps ends, its word goes into `{{ic.run.verdicts.<stepId>}}`. A step with no `stepId` records
-nothing. A failed step records its word first, then its `onFail` decides what happens next. A word marked
+no word, but a *carries on* failure still counts. A failed step records its word first, then its `onFail` decides what happens next. A word marked
 *carries on* is a failure that does not stop the run: the run goes on and ends `completedWithFailures`.
 
 | Step | Ended well | Failed |
@@ -12872,6 +12896,7 @@ nothing. A failed step records its word first, then its `onFail` decides what ha
 | `groupQuery` | `answered`; `notAllAnswered` (someone did not answer, with a warning) | `notSent` (the question could not be sent) |
 | `trash` | `cleared`; `quiet` (`whenEmpty: "wait"` and nothing came for `quietMs`); `spawned` (the `until` named is up) | `timedOut` |
 | `reward` | `taken`; `takenElsewhere` (the window closed before the step took it) | `noWindow`; `noMatch`; `noLink`; `notAReward`; `stillOpen` (the window was still open after taking) |
+| `petPull` | `pulled` | `noPuller`; `noEngage`; `mobGone`; `stopped`; `alreadyEngaged`; `noReply` - each *carries on*, unless the step says `"onFail": "fail"`. A later `petPull` that ends `pulled` on that same mob takes those failures back |
 
 ## The way out
 
@@ -14402,7 +14427,7 @@ echo ${OgreBotAPI.Paths}
 
 `${OgreBotAPI.Pet}`
 
-Opens the Pet sub-object: four pet commands - attack, back off, assist and get lost. It has methods only and takes no arguments.
+Opens the Pet sub-object: the pet commands (attack, back off, assist, get lost) and the pet pull. It takes no arguments.
 
 All of it: [OgreBotAPI.Pet](Pet.md)
 
@@ -24018,6 +24043,33 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/deve
 
 # OgreBotAPI.Pet
 
+## Members
+
+### `PullOutcome`
+
+`${OgreBotAPI.Pet.PullOutcome}`
+
+How the last pet pull this character LED ended (the group leader's answer). Empty until one has ended here.
+
+**Returns:** string: pulled, noPuller, noEngage, mobGone, stopped, alreadyEngaged or noReply; empty when no pull has ended here.
+
+```text
+echo ${OgreBotAPI.Pet.PullOutcome}
+```
+
+### `PullRunning`
+
+`${OgreBotAPI.Pet.PullRunning}`
+
+TRUE while this character has a pet pull going: it is holding the mob being pulled, it is the puller sending its pet, or it is the leader running the pull.
+
+**Returns:** bool: TRUE while a pet pull is going on this character, FALSE otherwise.
+
+```text
+if ${OgreBotAPI.Pet.PullRunning}
+	echo still pulling
+```
+
 ## Methods
 
 ### `Assist`
@@ -24083,6 +24135,21 @@ OgreBotAPI.Pet:Off[igw:${Me.Name}]
 ```
 
 *Was (OldBot):* `OgreBotAPI:PetOff`
+
+### `Pull`
+
+`OgreBotAPI.Pet:Pull[fw, flags...]`
+
+Pet pull, sent to the whole group: the group leader picks one member with a pet (the -preferred words first, fighters last, the next one if a pet fails), that member sends only its pet and backs it off every 1-2 seconds, and every member refuses every attack, pet and merc on the mob until it is within -releaseWithin metres of its camp spot. Use it only where a zone needs it; -end -actor &lt;id> -outcome stopped ends a pull.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): the whole group (igw:&lt;leader>) - every member must hold the mob |
+| `flags...` | string |  | -flag value pairs: -actor &lt;id> (required); -puller auto\|&lt;for-who> (auto); -preferred shaman,enchanter (for-who words tried first); -releaseWithin &lt;metres> (15, at most 200); -engageLimit &lt;seconds> (60, at most 600); -limit &lt;seconds> after the engage (60, at most 600); -pullLoc x,y,z with -moveBy nav\|campSpot (nav) and -moveLimit &lt;seconds> (30). -end -actor &lt;id> -outcome stopped ends a pull. |
+
+```text
+OgreBotAPI.Pet:Pull[igw:${Me.Name},-actor,${Target.ID},-preferred,shaman,enchanter]
+```
 
 
 ---
@@ -38598,7 +38665,7 @@ A console command is sent as `oc !c <command> <who> ...` - typed in the console,
 - [Console commands: A-B](console-a-b.md) - 46 commands
 - [Console commands: C](console-c.md) - 73 commands
 - [Console commands: D-N](console-d-n.md) - 90 commands
-- [Console commands: O-R](console-o-r.md) - 65 commands
+- [Console commands: O-R](console-o-r.md) - 66 commands
 - [Console commands: S-Z](console-s-z.md) - 83 commands
 
 
@@ -44737,6 +44804,25 @@ Runs: `OgreBotAPI.Pet:Off`
 
 ```text
 oc !c -PetOff igw:${Me.Name}
+```
+
+## `-PetPull`
+
+`-PetPull <who> <args>`
+
+Also: `-pet_pull`, `-pet-pull`
+
+Pet pull: one member pulls a mob with their pet alone, and nobody touches it until it reaches camp. Send it to the group with -actor &lt;id>; the group leader picks the puller (members with a pet, -preferred words first, fighters last) unless -puller names one. Flags: -actor &lt;id> (required), -puller auto\|&lt;for-who>, -preferred shaman,enchanter, -releaseWithin &lt;m> (15), -engageLimit &lt;s> (60), -limit &lt;s> (60), -pullLoc x,y,z with -moveBy nav\|campSpot and -moveLimit &lt;s> (30). -end -actor &lt;id> -outcome stopped ends a pull.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who it goes to - the whole group (igw:&lt;leader>). |
+| `args` | rest |  | The flags: -actor &lt;id> and the rest (see the description). |
+
+Runs: `OgreBotAPI.Pet:Pull`
+
+```text
+oc !ci -PetPull igw:${Me.Name} -actor ${Target.ID} -preferred shaman,enchanter
 ```
 
 ## `-POI_Add`

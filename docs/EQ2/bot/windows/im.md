@@ -12,6 +12,7 @@
 >
 > - **Run tab** - Look shows in the console what a mode would do; Run starts it. While something runs, Run becomes Queue.
 > - **Sell list / Destroy list** - double-click a left row to add it; click a right row, then right-click it to remove it.
+> - **Sell all...** (Sell list tab) lists everything the open merchant will buy, except items on a restock profile. **Destroy all in bag 1...** (Destroy list tab) lists every stack in bag 1. Untick what to keep; nothing is sold or destroyed until you press the red button. Also `ogre im sell all` and `ogre im destroy all` (`-bag <n>` for another bag).
 > - **TSE, Depot, Restock** - saved options for those modes. Depot saves only when you press Save.
 > - **Trade** - queue items for nearby players, then Run the queue.
 > - **Stop** stops the work; **Close** only closes the window. The X (or `ogre end im`) does both.
@@ -91,6 +92,7 @@ Left: what the open merchant would buy from you (green = already on your sell li
 | **type to filter… (right)** | Hides right-hand rows whose name does not contain the text. Display only. | empty |
 | **Click a right row, then right-click it** | Removes that item from the list and saves it.<br>*Right-clicking a row that is not selected only selects it, so a stray right-click never removes anything.* |  |
 | **Re-open merchant** | Reads the merchant again and refills the left list. If no merchant window is open it opens one within reach first (your last one, your target, or the nearest). Either way it then closes the merchant window.<br>*It closes the merchant window even if you opened it yourself. If no merchant is within reach it says so in the console and the list is left as it was.* |  |
+| **Sell all...** | Lists every item the open merchant will buy, one row per item, except items on any restock profile (the list says how many were left out). Nothing is sold yet: the list covers the window, every row ticked. Untick what to keep, then press the red Sell button to sell the ticked items, or Cancel. Only the items on the list are sold - something you loot after it opens is not.<br>*A merchant window must be open first. Greyed out while IM is running. Also `ogre im sell all`, which opens the same list - there is no way to sell everything without the list. Closing the IM window drops the list.* |  |
 
 
 
@@ -107,6 +109,7 @@ Same two lists as the Sell tab: left is what is in your bags, right is your save
 | **Harvest** | Also use items in your Harvest bag, for the list and the run. Saved. | off |
 | **Shared TS** | Also use items in your Shared Tradeskill bag, for the list and the run. Saved. | off |
 | **Refresh** | Re-reads your bags and rebuilds the left list. |  |
+| **Destroy all in bag 1...** | Lists every stack in bag 1 (not the bags themselves). Nothing is destroyed yet: the list covers the window, every row ticked. Untick what to keep, then press the red Destroy button to destroy the ticked stacks, or Cancel. Each stack is checked by its id and name before it goes; one that moved or changed since the list was made is left alone.<br>*Greyed out while IM is running. Also `ogre im destroy all`, or `ogre im destroy all -bag 3` for another bag - there is no way to destroy everything without the list. Closing the IM window drops the list.* |  |
 
 
 

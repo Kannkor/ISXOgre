@@ -219,7 +219,7 @@ ${OgreBotAPI.Paths}
 
 ${OgreBotAPI.Pet}
   kind: member of OgreBotAPI
-  what: Opens the Pet sub-object: four pet commands - attack, back off, assist and get lost. It has methods only and takes no arguments.
+  what: Opens the Pet sub-object: the pet commands (attack, back off, assist, get lost) and the pet pull. It takes no arguments.
   returns: OgreBotAPI.Pet object: never NULL; as text it reads OgreBotAPI.Pet.
   returns object: OgreBotAPI.Pet (its members and methods are listed under it)
   example: echo ${OgreBotAPI.Pet}
@@ -4751,6 +4751,19 @@ OgreBotAPI.Paths:Stop[fw]
 
 == OgreBotAPI.Pet ==
 
+${OgreBotAPI.Pet.PullOutcome}
+  kind: member of OgreBotAPI.Pet
+  what: How the last pet pull this character LED ended (the group leader's answer). Empty until one has ended here.
+  returns: string: pulled, noPuller, noEngage, mobGone, stopped, alreadyEngaged or noReply; empty when no pull has ended here.
+  example: echo ${OgreBotAPI.Pet.PullOutcome}
+
+${OgreBotAPI.Pet.PullRunning}
+  kind: member of OgreBotAPI.Pet
+  what: TRUE while this character has a pet pull going: it is holding the mob being pulled, it is the puller sending its pet, or it is the leader running the pull.
+  returns: bool: TRUE while a pet pull is going on this character, FALSE otherwise.
+  example: if ${OgreBotAPI.Pet.PullRunning}
+           	echo still pulling
+
 OgreBotAPI.Pet:Assist[fw]
   kind: method of OgreBotAPI.Pet
   what: Sends the game command /pet autoassist right away, which toggles your pet assisting you. There is no check that you have a pet, and nothing happens when not in the world or the for-who does not name this character.
@@ -4778,6 +4791,13 @@ OgreBotAPI.Pet:Off[fw]
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Pet:Off[igw:${Me.Name}]
   oldbot: OgreBotAPI:PetOff
+
+OgreBotAPI.Pet:Pull[fw, flags...]
+  kind: method of OgreBotAPI.Pet
+  what: Pet pull, sent to the whole group: the group leader picks one member with a pet (the -preferred words first, fighters last, the next one if a pet fails), that member sends only its pet and backs it off every 1-2 seconds, and every member refuses every attack, pet and merc on the mob until it is within -releaseWithin metres of its camp spot. Use it only where a zone needs it; -end -actor <id> -outcome stopped ends a pull.
+  arg fw (for-who): for-who: the whole group (igw:<leader>) - every member must hold the mob
+  arg flags... (string): -flag value pairs: -actor <id> (required); -puller auto|<for-who> (auto); -preferred shaman,enchanter (for-who words tried first); -releaseWithin <metres> (15, at most 200); -engageLimit <seconds> (60, at most 600); -limit <seconds> after the engage (60, at most 600); -pullLoc x,y,z with -moveBy nav|campSpot (nav) and -moveLimit <seconds> (30). -end -actor <id> -outcome stopped ends a pull.
+  example: OgreBotAPI.Pet:Pull[igw:${Me.Name},-actor,${Target.ID},-preferred,shaman,enchanter]
 
 
 == OgreBotAPI.POI ==
@@ -14670,6 +14690,15 @@ oc !c -PetOff <who>
   arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
   runs: OgreBotAPI.Pet:Off
   example: oc !c -PetOff igw:${Me.Name}
+
+oc !c -PetPull <who> <args>
+  kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
+  also: -pet_pull, -pet-pull
+  what: Pet pull: one member pulls a mob with their pet alone, and nobody touches it until it reaches camp. Send it to the group with -actor <id>; the group leader picks the puller (members with a pet, -preferred words first, fighters last) unless -puller names one. Flags: -actor <id> (required), -puller auto|<for-who>, -preferred shaman,enchanter, -releaseWithin <m> (15), -engageLimit <s> (60), -limit <s> (60), -pullLoc x,y,z with -moveBy nav|campSpot and -moveLimit <s> (30). -end -actor <id> -outcome stopped ends a pull.
+  arg who (forwho, default: auto): Who it goes to - the whole group (igw:<leader>).
+  arg args (rest): The flags: -actor <id> and the rest (see the description).
+  runs: OgreBotAPI.Pet:Pull
+  example: oc !ci -PetPull igw:${Me.Name} -actor ${Target.ID} -preferred shaman,enchanter
 
 oc !c -POI_Add <name> <x> <y> <z> <sender>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)

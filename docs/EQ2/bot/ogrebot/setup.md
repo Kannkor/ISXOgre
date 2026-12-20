@@ -41,6 +41,16 @@ Setup holds the numbers that tune when the bot fights: how hurt a mob must be be
 
 
 
+## Sound
+
+[![Sound](../assets/ogrebot/tab-setup-s3.png)](../assets/ogrebot/tab-setup-s3.png "Click for full size")
+
+| Option | What it does | Default |
+|---|---|---|
+| **[NOT RECOMMENDED] No sounds at all - not even for tells** | OgreBot makes no sound at all on this session: no dings, no alarms, no spoken (TTS) lines and no HUD beeps. That includes the sounds for tells, so a tell from a stranger can go unheard - which is why it is not recommended.<br>*It covers every OgreBot sound: Chat, Spawn and Despawn Events, chests, tells and the rest. It is read on the session that would make the sound, so a spoken line sent to the whole group is still heard on a session where it is unticked. A line it would have spoken is still written to the log. Sounds from the game itself, or from your own scripts, are not affected.* | off |
+
+
+
 ## Good to know
 
 - All the percentage boxes compare the MOB's health (or yours) to the number: 'at or below' for the mob boxes, 'at or above' for your own health and power.

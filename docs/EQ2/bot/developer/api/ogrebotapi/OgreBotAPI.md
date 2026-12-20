@@ -1,8 +1,8 @@
-# OgreBotAPI
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../../index.md).
 </div>
+
+# OgreBotAPI
 
 ## Members
 
@@ -432,7 +432,7 @@ echo ${OgreBotAPI.Paths}
 
 `${OgreBotAPI.Pet}`
 
-Opens the Pet sub-object: four pet commands - attack, back off, assist and get lost. It has methods only and takes no arguments.
+Opens the Pet sub-object: the pet commands (attack, back off, assist, get lost) and the pet pull. It takes no arguments.
 
 All of it: [OgreBotAPI.Pet](Pet.md)
 
