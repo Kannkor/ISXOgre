@@ -296,3 +296,32 @@ the window lists and says which.
   { "stepId": "wipe.revive", "do": "recover", "op": "revive", "limitMs": 20000 }
 ]
 ```
+
+## startScript
+
+Starts one of this file's helper scripts on the members `sendTo` names. The script must be declared in the file's
+`initialize.scripts` (see [Helper scripts](how-it-runs.md#helper-scripts)). When the run ends, however it ends, every
+script it started is ended on the whole group.
+
+| Field | Default | What it does |
+|---|---|---|
+| `name` | required | The script, as declared in `initialize.scripts`. |
+| `sendTo` | required | Who runs it, as a for-who: `"@Scout1"`, `"priest"`. Only your own group: it is sent as `igw:<you>+` this. |
+| `args` | | The script's arguments, as a list: `["north", 3]`. |
+
+```json
+{ "stepId": "shades.clear", "do": "startScript", "name": "shade_clear", "sendTo": "@Scout1" }
+```
+
+## endScript
+
+Ends a helper script before the run does, for example once the scout's job is done.
+
+| Field | Default | What it does |
+|---|---|---|
+| `name` | required | The script, as declared in `initialize.scripts`. |
+| `sendTo` | the whole group | Whose copy to end, as a for-who. |
+
+```json
+{ "stepId": "shades.stop", "do": "endScript", "name": "shade_clear" }
+```

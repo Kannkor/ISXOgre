@@ -10,6 +10,21 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.21.006 {#r2026-12-21-006}
+
+*Monday, December 21, 2026 at 2:49 AM EST*
+
+- **New** · Instance Controller: **Zone files can start their own helper scripts on group members.** A zone file can now declare helper scripts in `initialize.scripts`, with paths relative to its own folder, and start one on chosen members with a `startScript` step (`sendTo` is always limited to your own group). Every script a run started is ended on the whole group when the run ends, however it ends, and `endScript` ends one sooner. A step that names an undeclared script, or a declared script whose file is missing, is reported when the files load.
+- **Fixed** · Bot: **A zone-in no longer sends your mount away where the game does not report you as mounted.** In some zones (for example Corathus Descent: Creep Contention [Raid]) the game does not report you as mounted even when your mount is out, so the summon on zone-in used to press the mount button and send the mount away. The bot now also checks whether the mount's summon effect is still on you before it presses the button.
+
+## 2026.12.20.006 {#r2026-12-20-006}
+
+*Sunday, December 20, 2026 at 11:48 PM EST*
+
+- **Changed** · Instance Controller: **A run you stop now says stopped, not failed.** Ending a run with End, the X or `ogre end ic` used to show **failed** in red in the IC window, and `${ISXOgreEQ2.IC.RunState}` and `${ISXOgreEQ2.IC.Verdict}` read `failed` (a stopped zone script run read `completed`). All three now say **stopped**, the same for a zone file's steps, a zone script and a zone-in. A script that checked for `failed` after a stop should check for `stopped`.
+- **Fixed** · Bot: **"IRC: a hub whose nick was taken gets it back, and shows the nick it is really on".** When your IRC nick was taken as OgreBot connected, it joined with an underscore added and kept that name, so other hubs dropped your commands as unauthorized while your console still showed your normal nick. OgreBot now asks for your nick back every 30 seconds, says which nick you are on, and shows your own lines and auth list under it. Numbers in fight-file messages no longer end in zeros ("39s left", not "39.000000s left").
+- **Fixed** · Bot: **"Loot: a Need Before Greed or Lottery choice that did not take is made again".** The Need, Greed or Decline click on a Need Before Greed window sometimes did not take, and the window sat open until the game showed it again about two minutes later. OgreBot now looks one second after the click on a Need Before Greed or Lottery window, and if the window is still open it clicks your choice again, up to three times in all. If it is still open after that, it says so in the console and leaves the window for you.
+
 ## 2026.12.20.002 {#r2026-12-20-002}
 
 *Sunday, December 20, 2026 at 7:04 PM EST*

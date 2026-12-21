@@ -1,8 +1,8 @@
+# How a zone file runs
+
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../index.md).
 </div>
-
-# How a zone file runs
 
 ## The top of the file
 
@@ -21,6 +21,7 @@
 | `namedKillLimitMs` | | How long this zone may go without a named kill, in milliseconds: `0` for no limit. Leave it out for the IC window's **Max time without a named kill** (an hour unless you set it). See [Time limits](#time-limits). |
 | `onWipe` | | Your own wipe recovery steps (see [`recover`](steps.md#recover)). Leave it out for the built-in recovery. `[]` means no recovery: the first wipe gives the zone up. |
 | `afterWipe` | | Your own steps for when the zone is given up: after its last wipe recovery, or after a failure when the IC window's **Go on after a failed zone** is ticked. Leave it out for the built-in ones: revive, then whatever the IC window's **After a lost zone** says. |
+| `initialize` | | The helper scripts this file starts with `startScript`: `{ "scripts": [ { "name": "shade_clear", "path": "scripts/shade_clear.iss" } ] }`. See [Helper scripts](#helper-scripts). |
 | `fileOptions` | | Up to 3 names for the IC window's **IC File Option 1-3** boxes: `["Skip the side named"]`. Your steps read the boxes as `{{ic.options.fileOption1}}` (`TRUE` or `FALSE`), and the **IC File Args** box as `{{ic.options.fileArgs}}`. |
 | `options` | | Your own values for this file. Steps read them as `{{ic.zone.options.<name>}}`. IC itself does nothing with them. |
 | `difficulty` | | A difficulty menu for the IC window: `{ "choices": ["Easy", "Hard"] }` or `{ "minValue": 1, "maxValue": 5 }`. The run does not use it yet. |
@@ -137,7 +138,6 @@ A `wait` step holds the list. `limitMs` and `onTimeout` are always needed: there
 `.id`, `.name` and `.distance` read it.
 
 Here the group runs to each light the boss calls, while the lights are up and the boss is not on top of them:
-
 
 ```json
     {
@@ -313,3 +313,26 @@ A zone out that fails does not fail the zone: the run still counts as done, with
 
 **With Loop on**, a zone never starts again inside the instance it just finished. If a zone's exit did not take the
 group out, the list stops and says so. Stop and Run starts it again where you stand.
+
+## Helper scripts
+
+A zone file can start LavishScript scripts of its own on members, for a job the steps cannot do, like a scout clearing
+a room. Declare each one at the top of the file, then start it with a [`startScript`](steps.md#startscript) step:
+
+```json
+"initialize": {
+  "scripts": [ { "name": "shade_clear", "path": "scripts/shade_clear.iss" } ]
+},
+"steps": [
+  { "stepId": "shades.clear", "do": "startScript", "name": "shade_clear", "sendTo": "@Scout1" }
+]
+```
+
+- `path` is relative to the zone file's own folder, in the copy that runs (`custom` or `default`), so a
+  script always goes with its zone file. It must be a `.iss` file, and `name` is the file's name without `.iss`.
+- The script runs on each member `sendTo` names, from that member's own Scripts folder. A member on another PC needs the
+  same copy of the zone file's folder there.
+- Every script a run started is ended on the whole group when the run ends: finished, failed, stopped or closed. To end
+  one sooner, use [`endScript`](steps.md#endscript).
+- A step naming a script the file does not declare, and a declared script whose file is missing, are both reported when
+  the files load.
