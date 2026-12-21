@@ -8,6 +8,46 @@ Changes to the bot that can affect a zone file, a fight file or a script you wro
 
 Using an AI assistant to update your files? Point it at [llms-changes.txt](../llms-changes.txt): the same list, written for it.
 
+## A `named` step's `limitMs` is now `fightLimitMs`
+
+- **Released in:** 2026.12.20.002
+- **Who it affects:** zone files with a `named` step that sets `limitMs`.
+- **How to tell:** `"limitMs"` inside a step with `"do": "named"`.
+- **What happens now:** the zone file is refused when it loads, and the message names this change. A named's fight is timed by the Instance Controller's fight limit (an hour unless the IC window or the zone file's `fightLimitMs` says otherwise), counted from the first group member in combat until nobody is. A `named` step's own `fightLimitMs` sets it for that named: the same number of milliseconds, `0` for no limit. Past it the group leaves the fight like a wipe and the zone starts over once, where `limitMs` used to fail the step.
+- **To keep the old behaviour:** rename the key: `limitMs` becomes `fightLimitMs`, same value. Leave it out to use the zone's limit.
+
+**Before:**
+
+```json
+{ "stepId": "boss", "do": "named", "name": "Molkyrn", "limitMs": 5400000 }
+```
+
+**After:**
+
+```json
+{ "stepId": "boss", "do": "named", "name": "Molkyrn", "fightLimitMs": 5400000 }
+```
+
+## Max wait per zone is gone - it became two limits: one fight, and the time without a named kill
+
+- **Released in:** 2026.12.20.002
+- **Who it affects:** anyone who set Max wait per zone in the IC window, or a script or command that uses `ogre ic -maxWait=`, `ISXOgreEQ2.IC:SetMaxWait`, `ISXOgreEQ2.IC:Options[-maxWait=...]` or `${ISXOgreEQ2.IC.MaxWait}`. Zone files are not affected.
+- **How to tell:** `maxWait` / `-maxWait=` / `SetMaxWait` / `IC.MaxWait` in a script, an alias or a command line; a saved Max wait per zone in Scripts/OgreSave/EQ2/IC/panel.json.
+- **What happens now:** two limits replace it, each an hour until you set it, 0 for no limit: Max time for one fight (`-fightLimit=<seconds>`, `IC:SetFightLimit[<seconds>]`, `${ISXOgreEQ2.IC.FightLimit}`) and Max time without a named kill (`-namedKillLimit=<seconds>`, `IC:SetNamedKillLimit[<seconds>]`, `${ISXOgreEQ2.IC.NamedKillLimit}`). A fight past its limit is left like a wipe and the zone starts over once; a zone with no named kill in time fails, checked only out of combat. `-maxWait` is refused with a line naming this change, `IC.MaxWait` and `IC:SetMaxWait` no longer exist, and a saved Max wait per zone is not carried over: the first load says so, and both limits start at an hour.
+- **To keep the old behaviour:** nothing carries over. What used to be Max wait per zone is closest to Max time without a named kill, so a value you raised (for a long zone) usually belongs there; set Max time for one fight too if one fight takes longer than an hour.
+
+**Before:**
+
+```json
+ogre ic -maxWait=7200      ISXOgreEQ2.IC:SetMaxWait[7200]      ${ISXOgreEQ2.IC.MaxWait}
+```
+
+**After:**
+
+```json
+ogre ic -namedKillLimit=7200      ISXOgreEQ2.IC:SetNamedKillLimit[7200]      ${ISXOgreEQ2.IC.NamedKillLimit}   (and -fightLimit= / SetFightLimit / IC.FightLimit for one fight)
+```
+
 ## A zone file's `chatMatch` is refused - wait for a chat line with `heardLine`
 
 - **Released in:** 2026.12.11.001

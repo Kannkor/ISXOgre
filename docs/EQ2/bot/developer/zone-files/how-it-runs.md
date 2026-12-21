@@ -17,6 +17,8 @@
 | `enabled` | | `false` hides the file in the IC window, and it will not run. Write `true` or `false`, not `"false"`. |
 | `rerunWholeZoneAfterWipe` | | `true`: after a wipe recovery, run the whole file again from the top. For zones with teleporters inside, where the group cannot walk back to where it died. Such a zone only starts where the group already stands. From the top, that means within 30 m of the `entrance` and no more than 5 m above or below it. Part-way, it means by that part's walk or named. |
 | `wipeAttempts` | | How many times wipe recovery may run before IC gives the zone up: `0` to `10`, `2` if left out. |
+| `fightLimitMs` | | How long one fight may run in this zone, in milliseconds: `0` for no limit. Leave it out for the IC window's **Max time for one fight** (an hour unless you set it). See [Time limits](#time-limits). |
+| `namedKillLimitMs` | | How long this zone may go without a named kill, in milliseconds: `0` for no limit. Leave it out for the IC window's **Max time without a named kill** (an hour unless you set it). See [Time limits](#time-limits). |
 | `onWipe` | | Your own wipe recovery steps (see [`recover`](steps.md#recover)). Leave it out for the built-in recovery. `[]` means no recovery: the first wipe gives the zone up. |
 | `afterWipe` | | Your own steps for when the zone is given up: after its last wipe recovery, or after a failure when the IC window's **Go on after a failed zone** is ticked. Leave it out for the built-in ones: revive, then whatever the IC window's **After a lost zone** says. |
 | `fileOptions` | | Up to 3 names for the IC window's **IC File Option 1-3** boxes: `["Skip the side named"]`. Your steps read the boxes as `{{ic.options.fileOption1}}` (`TRUE` or `FALSE`), and the **IC File Args** box as `{{ic.options.fileArgs}}`. |
@@ -41,7 +43,7 @@ names the key and the nearest key IC does read (see [Checking your file](checkin
 - **When `steps` finish**, **Halt at end of zone** pauses IC right there, inside the zone. The zone end options
   (Call to guild hall after each zone, Stay in zone until a zone is ready) run at the `zoneOut` step.
 - **A `zoneOut` that takes the group out ends its list.** Anything after it in that list is skipped.
-- **End**, **Max wait per zone** and closing the IC window stop the run where it stands. `exit` does not run.
+- **End** and closing the IC window stop the run where it stands. `exit` does not run.
 - **Wipes** are watched during `enter` and `steps`. IC runs the wipe recovery, then starts the zone again, leaving
   out what is already done. The built-in recovery revives everyone at the entrance, evacuates if they are not there,
   and then rests for a minute so revive sickness wears off and buffs go back up. In a zone whose revive window has no
@@ -53,13 +55,37 @@ names the key and the nearest key IC does read (see [Checking your file](checkin
   OgreBot back when the recovery starts, when the fight around them ends, after 60 seconds, or when the run ends.
   A group of 2 is never paused.
 - **Go on after a failed zone** (an IC window option, off by default) is for a list nobody is watching, such as
-  overnight. When the zone fails in `enter`, `steps` or `exit` (a step, `IC:Fail`, or Max wait per zone) and everyone
+  overnight. When the zone fails in `enter`, `steps` or `exit` (a step, `IC:Fail`, or no named kill in time) and everyone
   is alive and in the zone, the group evacuates and the zone starts again, leaving out what is already done. That
   happens once a zone. Otherwise, or when the zone fails again, IC gives the zone up as it does after a wipe: the
-  `afterWipe` steps run, `exit` does not, and the list moves on. After Max wait per zone there is no second try.
+  `afterWipe` steps run, `exit` does not, and the list moves on. After no named kill in time there is no second try.
 - **Starting part-way.** The IC window's **named #** starts a zone at a named: IC backs up over the steps that lead
   to it (its walk, for instance) so they run too. It only works when you are already standing in that zone. A run
   that zones in always starts from the top.
+
+## Time limits
+
+Two limits keep a zone from running forever. Each is an hour unless you set it: for every zone in the IC window's
+Settings tab, or for one zone with `fightLimitMs` and `namedKillLimitMs` at the top of its file. `0` means no limit.
+
+- **One fight.** A fight runs from the first group member in combat until nobody is. A fight that runs past the limit
+  is left like a wipe. The group evacuates. Anyone still in combat after it gets one more evacuation, and then the
+  whole group pauses, so nobody heals, until the fight drops: the mob resets, or it kills them. Then everyone is
+  revived, rests a minute, and the zone starts over, leaving out what is already done. That happens once a zone. A
+  second fight past the limit gives the zone up: the `afterWipe` steps run, and the list moves on, whether or not
+  **Go on after a failed zone** is ticked. A `named` step's `fightLimitMs` sets the limit for that named's fight.
+- **Still in combat after 10 minutes paused.** With everyone alive, IC gives the zone up and zones out from where the
+  evacuation left the group: an exit of your file's `zoneOut` steps, or one named "zone exit", "exit", "zone_exit" or
+  "exit_spawned", within 30 m. It never walks there. With no such exit, or with someone dead, IC stops right there
+  and leaves the group paused, so you can look.
+- **Without a named kill.** A zone that goes past the limit without killing a named fails. The clock counts all the
+  time, fights included, from the zone's start, the last named killed, or a start over. A named killed anywhere
+  counts, in its own step or not. A named found already dead does not. The limit is checked only when nobody in the
+  group is in combat, so it never ends a fight. The zone fails with no second try: the list stops there, or with
+  **Go on after a failed zone** the zone is given up and the list moves on.
+- **Neither clock counts** time IC is paused, a stay in the zone until a zone is ready, or the Ogre IM at the end of
+  the zone.
+- **A `run` zone** (a script) has only the limit without a named kill, counted from its start.
 
 ## Steps
 

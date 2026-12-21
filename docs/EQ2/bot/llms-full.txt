@@ -435,6 +435,15 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.20.002 {#r2026-12-20-002}
+
+*Sunday, December 20, 2026 at 7:04 PM EST*
+
+- **Changed** · Bot: **Consume Items now says where new items come from.** The Full Item List on the Consume Items and Item Embargo tabs shows the items registered on the Items tab, not everything in your bags, so new loot does not appear there until you register it. A line under the list now says so, and its **Open Items tab** button takes you there, where double-clicking an item registers it.
+- **Changed** · Instance Controller: **"Two time limits replace Max wait per zone".** Max wait per zone is gone: IC now limits one fight and the time without a named kill (checked only out of combat), an hour each, set in the Settings tab or in a zone file. A fight past its limit is left like a wipe (evac, a second evac or a pause until it drops), then the zone starts over once, and a second one gives the zone up. Scripts using -maxWait, SetMaxWait or IC.MaxWait must change: see the changes page.
+- **Changed** · Instance Controller: **"Zone files: a named step's limitMs is now fightLimitMs".** A `named` step with `limitMs` is now refused when it loads, and the message says what to write. Rename it to `fightLimitMs`, with the same value: it sets that named's fight limit, and past it the fight is left like a wipe instead of failing the step.
+- **Fixed** · Bot: **"Older raid zones now follow the Raid Options box".** Raid zones whose names have no [Raid] in them, such as Palace of the Ancient One, the Destiny of Velious raids and the Tears of Veeshan fabled raids, had their fights switched on by Enable Heroic Setups. With Raid Options on and heroic setups off, their fight handling never ran (Mynzak's lamp and block of ice, for one). They now follow Raid Options, as they did in the classic bot.
+
 ## 2026.12.20.001 {#r2026-12-20-001}
 
 *Sunday, December 20, 2026 at 5:50 AM EST*
@@ -3361,6 +3370,8 @@ Consume Items keeps you using items such as potions and temporary buffs. While t
 | **Full Item List** | Your registered items from the Items tab. Click one to pick it for the Add form, or double-click it to add it straight away with no options. | your registered items |
 | **Consume Item List** | The items the bot uses, in priority order: each check it uses the first one that is in your bags, ready, and not waiting out its effect. 'IC' on a row means in combat only.<br>*Drag to reorder, click to edit, double-click to switch off or on, x to remove.* | empty |
 
+
+
 ## Where it works
 
 | Control | What it does | Default |
@@ -3368,18 +3379,23 @@ Consume Items keeps you using items such as potions and temporary buffs. While t
 | **Allow in Guild Halls** | Lets the list be used automatically in a guild hall. Without it, nothing is used there. | off |
 | **Allow in Overland zones** | Lets the list be used automatically outside instances, in overland and city zones. Without it, items are only used inside instances. | off |
 
+
+
 ## Item lists
 
 | Control | What it does | Default |
 |---|---|---|
+| **Open Items tab** | Takes you to the Items tab, which lists everything in your bags and equipped. Double-click a new item there to register it, and it then shows in the Full Item List. |  |
 | **In-combat** | The item being added is only used while you are in combat. | off |
 | **Add** | Adds the item picked on the left to the end of the list, with the In-combat option as ticked. When you are editing a row, it reads Update and saves your change. |  |
 | **Clear Options** | Unticks In-combat. It otherwise stays ticked for the next Add. |  |
 
+
+
 ## Good to know
 
 - Nothing happens unless 'Enable Consume Items' is ticked on the Settings tab. Pausing the bot also stops it.
-- The Full Item List only shows items registered on the Items tab. If it is empty, register your consumables there first.
+- The Full Item List only shows items registered on the Items tab, not everything in your bags, so new loot is not in it yet. Press Open Items tab under the list and double-click the item there to register it.
 - Double-clicking an item on the left adds it straight away, without the In-combat option. To set it, click once, tick In-combat, then press Add.
 - Nothing is used while you are moving or dead. In combat, the bot waits at least 5 seconds between uses.
 - The wait for each item's effect is kept only while the session runs. After a reload the bot may use an item again straight away.
@@ -3677,6 +3693,14 @@ Item Embargo stops your characters all using the same item at once: when one of 
 
 
 
+## Item list
+
+| Control | What it does |
+|---|---|
+| **Open Items tab** | Takes you to the Items tab, which lists everything in your bags and equipped. Double-click a new item there to register it, and it then shows in the Full Item list. |
+
+
+
 ## Options
 
 | Control | What it does | Default |
@@ -3700,7 +3724,7 @@ Item Embargo stops your characters all using the same item at once: when one of 
 - A row is matched by the item's name, so it works for an item in your bags or one you have equipped.
 - The embargo is sent with the -ItemEmbargo command and the item's LinkID, so you can watch it go out in OgreConsole (unless Hide from OgreConsole or Globally Mute is ticked). The character that used the item gets it too, as in the old bot.
 - Loading a profile clears every item embargo still running.
-- The Full Item list only shows items you have registered on the Items tab. If it is empty, register some there first.
+- The Full Item list only shows items you have registered on the Items tab, not everything in your bags, so new loot is not in it yet. Press Open Items tab under the list and double-click the item there to register it.
 - The option flags stay ticked after an Add. Use Clear Options to untick them all before the next item.
 - On the list each row shows its options as coloured letters: IRC, G (Group), Me, I (Incl. caster) and H (Hide from OgreConsole). The same colour is used on the matching tick box.
 
@@ -6105,7 +6129,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - Every zone file must say how it leaves the zone (a `zoneOut` step). A zone file with a problem still shows in the list, in red and marked "not valid": click it, and the bar under the list says what to fix. It cannot be queued until it is fixed.
 > - While IC travels the group to a zone, the bots keep running and fight what they meet on the way. Nobody follows anyone during the trip: each toon walks its own route. On arrival everyone has a few seconds to rebuff before the zone starts.
 > - **Pause the group for the trip** (under Zone in first, off by default): OgreBot is paused while IC travels the group, so buffs that drop at each zone line are not recast out in the world. A toon that gets attacked on the way is resumed to fight, then paused again. On arrival everyone is resumed.
-> - Settings (including Max wait per zone) and the queue are saved, and shared by every character on this PC.
+> - Settings (including the max time for one fight and without a named kill) and the queue are saved, and shared by every character on this PC.
 
 **Open it:** Type `ogre ic` (or `ogre ic panel`) in the console. It opens at 775x460. If the window is already open, the command does nothing.
 
@@ -6185,7 +6209,7 @@ When the window is too short for every option, the option grid scrolls (the list
 |---|---|---|
 | **Hide options / Show options** | Hides the option columns below it, or shows them again, so the Zones and Queue lists get the room. Hidden, the line says how many options are ticked and names them. View only: no option changes.<br>*Saved.* | shown |
 | **Loop list** | After the last row finishes, the list starts again at row 1. It is read again before each next row, so unticking it during a list ends the list at its last row. When a whole pass only skipped zones (every zone on the list locked), the list waits until the first lockout ends instead of going round again at once. It is turned OFF automatically when a safety check stops the list: fewer than 10 free inventory slots, the group shrank, or a member is dead.<br>*A zone never starts again inside the instance it just finished. If a zone's exit did not take the group out, the list stops and says why; Stop and Run starts it where you stand. Also a console switch: `ogre ic -loop` (`=off` turns it off).* | off |
-| **Ogre IM** | At the end of a zone, at most once every 30 minutes, runs the Inventory Manager (`ogre im -destroy -tse`) and the list waits for it. It runs inside the zone, before the zone-out. With Call to GH after each zone, or when the list ends after this zone with At end of list: call to guild hall, it runs in the guild hall instead, where it also uses the depot and sells (`-depot -sell`), then the group repairs. The first one is due 30 minutes after the list starts. One that comes due while you are flying or dead is skipped until the next 30 minutes. Tick After each zone to run it after every zone instead.<br>*Only for a zone that ran (not one that was skipped), and not when Stop after this zone ends the list. A zone given up after a wipe gets it wherever the group then stands. If the IM is still going after 30 minutes, the list goes on without it; while it runs inside the zone, Max wait per zone does not count. Also a console switch: `ogre ic -im` (`=off` turns it off).* | off |
+| **Ogre IM** | At the end of a zone, at most once every 30 minutes, runs the Inventory Manager (`ogre im -destroy -tse`) and the list waits for it. It runs inside the zone, before the zone-out. With Call to GH after each zone, or when the list ends after this zone with At end of list: call to guild hall, it runs in the guild hall instead, where it also uses the depot and sells (`-depot -sell`), then the group repairs. The first one is due 30 minutes after the list starts. One that comes due while you are flying or dead is skipped until the next 30 minutes. Tick After each zone to run it after every zone instead.<br>*Only for a zone that ran (not one that was skipped), and not when Stop after this zone ends the list. A zone given up after a wipe gets it wherever the group then stands. If the IM is still going after 30 minutes, the list goes on without it; while it runs inside the zone, neither time limit counts. Also a console switch: `ogre ic -im` (`=off` turns it off).* | off |
 | **After each zone** | With Ogre IM: the IM runs after every zone that ran, instead of at most once every 30 minutes. Everything else is as Ogre IM: what it runs, the guild hall's depot and sell, and the list waiting for it. Flying or dead after a zone: that zone is skipped, and the IM runs after the next one.<br>*Does nothing with Ogre IM off. Unticked during a list, the 30 minutes count from the last IM. Also a console switch: `ogre ic -imAfterEachZone` (`=off` turns it off).* | off |
 | **All characters in the group** | With Ogre IM: every character in the group runs the same Ogre IM as you, not only you, for a group that shares loot round robin. The list waits until all of them are done (at most 30 minutes, then it goes on and names who is still going); a character with no bot loaded to answer is not waited for.<br>*Does nothing with Ogre IM off. Also a console switch: `ogre ic -imAllGroup` (`=off` turns it off).* | off |
 | **Summon Mender bot to sell** | With Ogre IM, outside a guild hall: the IM also sells to a mender bot (`-sell`). A mender bot already within 10 m is used; otherwise, when a Mechanized Platinum Repository of Reconstruction is in your bags and ready, IC uses it to summon one. The bot is targeted so the sell picks it. The sell waits (up to a minute) for the automatic repair at the bot to end, because that repair closes the bot's window.<br>*No item, item not ready, or no bot 15 seconds after the summon: the IM runs without the sell, and the log says why. Does nothing in a guild hall (it has its own merchant) or with Ogre IM off. Also a console switch: `ogre ic -summonMenderToSell` (`=off` turns it off).* | off |
@@ -6197,7 +6221,7 @@ When the window is too short for every option, the option grid scrolls (the list
 | **Halt at end of zone** | When a zone's steps finish cleanly, IC pauses itself inside the zone, before the exit and zone-out steps. OgreBot keeps running. The Pause button becomes Resume; pressing it runs the zone-out and the list continues. If the group leaves the zone while held, the zone counts as done and IC stays paused until Resume.<br>*A zone file's own zone-out step can do the hold instead. That way also sends an OgreConsole message and speaks '<name> IC' aloud (text-to-speech). Not applied to a failed zone. Also a console switch: `ogre ic -haltAtEnd` (`=off` turns it off).* | off |
 | **Call to GH after each zone** | When a zone's steps are done (after any Halt at end of zone), the group is called to the guild hall INSTEAD of zoning out: the group's bots are paused, you run GetToGH and the rest of the group is sent the same, and the bots are resumed when everyone has landed. Nothing of the zone file's exit runs; the next zone starts from the guild hall. A call that fails, or takes more than 180 seconds, ends the zone all the same (a carry-on failure, like a failed exit).<br>*When it is on, Stay until a zone is ready is not used. Also a console switch: `ogre ic -callGHAfterEachZone` (`=off` turns it off).* | off |
 | **Stay until a zone is ready** | When a zone's steps are done, before the zone-out, the group waits INSIDE the zone until a zone still on the list can be run: not locked, or resettable. The zone you are in counts too: it is zoned out of, reset and run again. The lockout table is read once; when nothing is ready, it is read again when the first lockout among those zones ends. Untick it to let the group go.<br>*Not used when Call to GH after each zone is on, or when Stop after this zone is ticked (there is no next zone to wait for). Also a console switch: `ogre ic -stayInZoneUntilZoneReady` (`=off` turns it off).* | off |
-| **Go on after a failed zone** | For a list nobody is watching, such as overnight. When a zone fails (a step fails, a fight file gives up, or Max wait per zone runs out), the list does not stop. If everyone is alive and in the zone, the group evacuates (a class evac, or a Totem of Escape when no class evac is ready) and the zone starts again, leaving out what is already done. That happens once a zone. Otherwise, or when the evacuation does not work, or the zone fails again, the zone is given up: everyone is revived, the After a lost zone choice runs, and the list moves on. A zone that failed on the way in gets the same give-up. Each zone given up shows red in the queue and is said in the log and on the console. When the list ends, the zones it gave up are listed again.<br>*Off, a failed zone stops the list and leaves the group there so it can be looked at. After Max wait per zone there is no second try. If 3 zones in a row are given up, the list stops and the end-of-list actions run. A zone that runs a script is never given up while its script still runs. Also a console switch: `ogre ic -goOnAfterFailure` (`=off` turns it off).* | off |
+| **Go on after a failed zone** | For a list nobody is watching, such as overnight. When a zone fails (a step fails, a fight file gives up, or Max time without a named kill runs out), the list does not stop. If everyone is alive and in the zone, the group evacuates (a class evac, or a Totem of Escape when no class evac is ready) and the zone starts again, leaving out what is already done. That happens once a zone. Otherwise, or when the evacuation does not work, or the zone fails again, the zone is given up: everyone is revived, the After a lost zone choice runs, and the list moves on. A zone that failed on the way in gets the same give-up. Each zone given up shows red in the queue and is said in the log and on the console. When the list ends, the zones it gave up are listed again.<br>*Off, a failed zone stops the list and leaves the group there so it can be looked at. After Max time without a named kill there is no second try. A fight past Max time for one fight has its own one start over, with or without this option. If 3 zones in a row are given up, the list stops and the end-of-list actions run. A zone that runs a script is never given up while its script still runs. Also a console switch: `ogre ic -goOnAfterFailure` (`=off` turns it off).* | off |
 | **After a lost zone: Call to guild hall / Call to home / nothing** | When a zone is given up, because all its wipe-recovery tries are used or because it failed with Go on after a failed zone ticked: everyone is revived first (up to 60 seconds), then this runs. 'Call to guild hall' = go to the guild hall (GetToGH), up to 180 seconds. 'Call to home' = cast Call to Home, up to 90 seconds. 'nothing' = revive only. The list then moves on to the next row.<br>*A zone file with its own after-wipe list replaces this completely. Also a console switch: `ogre ic -afterWipe=callgh` (or `callhome`, `none`).* | Call to guild hall (callgh) |
 | **Skip the boss** | A named that the zone file marks as the boss is not fought. It ends as 'skipped - Do NOT Kill Boss is on'.<br>*Only affects nameds the zone file marks as the boss. Also a console switch: `ogre ic -skipBoss` (`=off` turns it off).* | off |
 | **Skip shinies** | No shiny is looted at all: every shinies step of the zone file ends at once as 'skipped - the Skip shinies option is on', and the group's OgreBot **Do NOT loot shinies** box (Loot tab) is ticked for the run, so the shinies the trash drops are left too.<br>*Wins over whatever the zone file says about no-trade shinies, and over the setup list's row that unticks Do NOT loot shinies: the box is ticked after the list, at every zone start, and at once when you tick Skip shinies during a run. The profile reload at the run's end puts each character's own box back. Also a console switch: `ogre ic -skipShinies` (`=off` turns it off).* | off |
@@ -6255,7 +6279,8 @@ When the window is too short for every option, the option grid scrolls (the list
 
 | Control | What it does | Default |
 |---|---|---|
-| **Max wait per zone (seconds) + Set** | A safety limit. A zone still running this many seconds after it started is stopped where it stands. 0 = no limit. Text that is not a number changes nothing; a number below 0 is set to 1, and a fraction is rounded up to whole seconds. Applies to normal zone files and to zones run by a LavishScript (.iss) file.<br>*Saved with the other IC settings (panel.json), so it survives a reload. Time IC spends paused or halted, and time spent staying in a finished zone, does not count toward it.* | 3600 (60 minutes) |
+| **Max time for one fight (seconds) + Set** | A safety limit on one fight, from the first group member in combat until nobody is. A fight that lasts longer is left like a wipe: the group evacuates (a second time if anyone is still in combat after the first, then everyone pauses, so nobody heals, until the fight drops), is revived, rests a minute, and the zone starts over without what is done. That happens once a zone: a second fight past the limit gives the zone up and the list moves on, whatever Go on after a failed zone says. 0 = no limit. Text that is not a number changes nothing; a number below 0 is set to 1, and a fraction is rounded up to whole seconds.<br>*Saved with the other IC settings (panel.json), so it survives a reload. A zone file's fightLimitMs, or a named step's own fightLimitMs, replaces it there. Still held in combat after 10 minutes paused: with everyone alive the zone is given up and the group zones out from where the evac left it (an exit within 30 m, never walked to); otherwise IC stops there with the group paused. Time IC spends paused does not count. Replaced Max wait per zone on 2026-12-20. Console: `ogre ic -fightLimit=<seconds>`.* | 3600 (60 minutes) |
+| **Max time without a named kill (seconds) + Set** | A safety limit on a zone that has stopped getting anywhere. It counts all the time, fights included, from the zone's start, the last named killed (wherever it died), or a start over, and is checked only when nobody in the group is in combat. Past it the zone fails, with no second try: the list stops there, or with Go on after a failed zone the zone is given up and the list moves on. A named found already dead does not count. 0 = no limit. Text that is not a number changes nothing; a number below 0 is set to 1, and a fraction is rounded up to whole seconds. Applies to normal zone files and to zones run by a LavishScript (.iss) file, which count from their start.<br>*Saved with the other IC settings (panel.json), so it survives a reload. A zone file's namedKillLimitMs replaces it there. Time IC spends paused or halted, staying in a finished zone, or in the zone's Ogre IM does not count. Replaced Max wait per zone on 2026-12-20. Console: `ogre ic -namedKillLimit=<seconds>`.* | 3600 (60 minutes) |
 | **Refresh** | Marks the bot's copy of the lockout table as out of date. It does NOT read it now: the table is re-read from the Zone Reuse window the next time a zone-in needs it.<br>*The status shows 'stale' until then.* |  |
 
 
@@ -6295,7 +6320,7 @@ When the window is too short for every option, the option grid scrolls (the list
 - Zoning in always runs the zone file from the top. A named # or Resume point only applies when you are already standing in that zone.
 - Reload profile when the run ends (on by default) reloads the profile of every group member at the end of each zone. It also throws away any change you made by hand during the run.
 - The search text is not saved.
-- All IC settings (including Max wait per zone), the queue and the startup list live in one file, Scripts/OgreSave/EQ2/IC/panel.json, shared by every character on the PC. Each session loads it once and overwrites it on every change.
+- All IC settings (including the two time limits), the queue and the startup list live in one file, Scripts/OgreSave/EQ2/IC/panel.json, shared by every character on the PC. Each session loads it once and overwrites it on every change.
 - Refresh (Zone lockouts) does not read the lockout table straight away. It is re-read the next time a zone-in needs it.
 - Add defaults appends the shipped rows again, so pressing it twice gives duplicates. Reset to defaults and both Clear buttons ask no confirmation.
 
@@ -12151,6 +12176,46 @@ Changes to the bot that can affect a zone file, a fight file or a script you wro
 
 Using an AI assistant to update your files? Point it at [llms-changes.txt](../llms-changes.txt): the same list, written for it.
 
+## A `named` step's `limitMs` is now `fightLimitMs`
+
+- **Released in:** 2026.12.20.002
+- **Who it affects:** zone files with a `named` step that sets `limitMs`.
+- **How to tell:** `"limitMs"` inside a step with `"do": "named"`.
+- **What happens now:** the zone file is refused when it loads, and the message names this change. A named's fight is timed by the Instance Controller's fight limit (an hour unless the IC window or the zone file's `fightLimitMs` says otherwise), counted from the first group member in combat until nobody is. A `named` step's own `fightLimitMs` sets it for that named: the same number of milliseconds, `0` for no limit. Past it the group leaves the fight like a wipe and the zone starts over once, where `limitMs` used to fail the step.
+- **To keep the old behaviour:** rename the key: `limitMs` becomes `fightLimitMs`, same value. Leave it out to use the zone's limit.
+
+**Before:**
+
+```json
+{ "stepId": "boss", "do": "named", "name": "Molkyrn", "limitMs": 5400000 }
+```
+
+**After:**
+
+```json
+{ "stepId": "boss", "do": "named", "name": "Molkyrn", "fightLimitMs": 5400000 }
+```
+
+## Max wait per zone is gone - it became two limits: one fight, and the time without a named kill
+
+- **Released in:** 2026.12.20.002
+- **Who it affects:** anyone who set Max wait per zone in the IC window, or a script or command that uses `ogre ic -maxWait=`, `ISXOgreEQ2.IC:SetMaxWait`, `ISXOgreEQ2.IC:Options[-maxWait=...]` or `${ISXOgreEQ2.IC.MaxWait}`. Zone files are not affected.
+- **How to tell:** `maxWait` / `-maxWait=` / `SetMaxWait` / `IC.MaxWait` in a script, an alias or a command line; a saved Max wait per zone in Scripts/OgreSave/EQ2/IC/panel.json.
+- **What happens now:** two limits replace it, each an hour until you set it, 0 for no limit: Max time for one fight (`-fightLimit=<seconds>`, `IC:SetFightLimit[<seconds>]`, `${ISXOgreEQ2.IC.FightLimit}`) and Max time without a named kill (`-namedKillLimit=<seconds>`, `IC:SetNamedKillLimit[<seconds>]`, `${ISXOgreEQ2.IC.NamedKillLimit}`). A fight past its limit is left like a wipe and the zone starts over once; a zone with no named kill in time fails, checked only out of combat. `-maxWait` is refused with a line naming this change, `IC.MaxWait` and `IC:SetMaxWait` no longer exist, and a saved Max wait per zone is not carried over: the first load says so, and both limits start at an hour.
+- **To keep the old behaviour:** nothing carries over. What used to be Max wait per zone is closest to Max time without a named kill, so a value you raised (for a long zone) usually belongs there; set Max time for one fight too if one fight takes longer than an hour.
+
+**Before:**
+
+```json
+ogre ic -maxWait=7200      ISXOgreEQ2.IC:SetMaxWait[7200]      ${ISXOgreEQ2.IC.MaxWait}
+```
+
+**After:**
+
+```json
+ogre ic -namedKillLimit=7200      ISXOgreEQ2.IC:SetNamedKillLimit[7200]      ${ISXOgreEQ2.IC.NamedKillLimit}   (and -fightLimit= / SetFightLimit / IC.FightLimit for one fight)
+```
+
 ## A zone file's `chatMatch` is refused - wait for a chat line with `heardLine`
 
 - **Released in:** 2026.12.11.001
@@ -12682,6 +12747,8 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/deve
 | `enabled` | | `false` hides the file in the IC window, and it will not run. Write `true` or `false`, not `"false"`. |
 | `rerunWholeZoneAfterWipe` | | `true`: after a wipe recovery, run the whole file again from the top. For zones with teleporters inside, where the group cannot walk back to where it died. Such a zone only starts where the group already stands. From the top, that means within 30 m of the `entrance` and no more than 5 m above or below it. Part-way, it means by that part's walk or named. |
 | `wipeAttempts` | | How many times wipe recovery may run before IC gives the zone up: `0` to `10`, `2` if left out. |
+| `fightLimitMs` | | How long one fight may run in this zone, in milliseconds: `0` for no limit. Leave it out for the IC window's **Max time for one fight** (an hour unless you set it). See [Time limits](#time-limits). |
+| `namedKillLimitMs` | | How long this zone may go without a named kill, in milliseconds: `0` for no limit. Leave it out for the IC window's **Max time without a named kill** (an hour unless you set it). See [Time limits](#time-limits). |
 | `onWipe` | | Your own wipe recovery steps (see [`recover`](steps.md#recover)). Leave it out for the built-in recovery. `[]` means no recovery: the first wipe gives the zone up. |
 | `afterWipe` | | Your own steps for when the zone is given up: after its last wipe recovery, or after a failure when the IC window's **Go on after a failed zone** is ticked. Leave it out for the built-in ones: revive, then whatever the IC window's **After a lost zone** says. |
 | `fileOptions` | | Up to 3 names for the IC window's **IC File Option 1-3** boxes: `["Skip the side named"]`. Your steps read the boxes as `{{ic.options.fileOption1}}` (`TRUE` or `FALSE`), and the **IC File Args** box as `{{ic.options.fileArgs}}`. |
@@ -12706,7 +12773,7 @@ names the key and the nearest key IC does read (see [Checking your file](checkin
 - **When `steps` finish**, **Halt at end of zone** pauses IC right there, inside the zone. The zone end options
   (Call to guild hall after each zone, Stay in zone until a zone is ready) run at the `zoneOut` step.
 - **A `zoneOut` that takes the group out ends its list.** Anything after it in that list is skipped.
-- **End**, **Max wait per zone** and closing the IC window stop the run where it stands. `exit` does not run.
+- **End** and closing the IC window stop the run where it stands. `exit` does not run.
 - **Wipes** are watched during `enter` and `steps`. IC runs the wipe recovery, then starts the zone again, leaving
   out what is already done. The built-in recovery revives everyone at the entrance, evacuates if they are not there,
   and then rests for a minute so revive sickness wears off and buffs go back up. In a zone whose revive window has no
@@ -12718,13 +12785,37 @@ names the key and the nearest key IC does read (see [Checking your file](checkin
   OgreBot back when the recovery starts, when the fight around them ends, after 60 seconds, or when the run ends.
   A group of 2 is never paused.
 - **Go on after a failed zone** (an IC window option, off by default) is for a list nobody is watching, such as
-  overnight. When the zone fails in `enter`, `steps` or `exit` (a step, `IC:Fail`, or Max wait per zone) and everyone
+  overnight. When the zone fails in `enter`, `steps` or `exit` (a step, `IC:Fail`, or no named kill in time) and everyone
   is alive and in the zone, the group evacuates and the zone starts again, leaving out what is already done. That
   happens once a zone. Otherwise, or when the zone fails again, IC gives the zone up as it does after a wipe: the
-  `afterWipe` steps run, `exit` does not, and the list moves on. After Max wait per zone there is no second try.
+  `afterWipe` steps run, `exit` does not, and the list moves on. After no named kill in time there is no second try.
 - **Starting part-way.** The IC window's **named #** starts a zone at a named: IC backs up over the steps that lead
   to it (its walk, for instance) so they run too. It only works when you are already standing in that zone. A run
   that zones in always starts from the top.
+
+## Time limits
+
+Two limits keep a zone from running forever. Each is an hour unless you set it: for every zone in the IC window's
+Settings tab, or for one zone with `fightLimitMs` and `namedKillLimitMs` at the top of its file. `0` means no limit.
+
+- **One fight.** A fight runs from the first group member in combat until nobody is. A fight that runs past the limit
+  is left like a wipe. The group evacuates. Anyone still in combat after it gets one more evacuation, and then the
+  whole group pauses, so nobody heals, until the fight drops: the mob resets, or it kills them. Then everyone is
+  revived, rests a minute, and the zone starts over, leaving out what is already done. That happens once a zone. A
+  second fight past the limit gives the zone up: the `afterWipe` steps run, and the list moves on, whether or not
+  **Go on after a failed zone** is ticked. A `named` step's `fightLimitMs` sets the limit for that named's fight.
+- **Still in combat after 10 minutes paused.** With everyone alive, IC gives the zone up and zones out from where the
+  evacuation left the group: an exit of your file's `zoneOut` steps, or one named "zone exit", "exit", "zone_exit" or
+  "exit_spawned", within 30 m. It never walks there. With no such exit, or with someone dead, IC stops right there
+  and leaves the group paused, so you can look.
+- **Without a named kill.** A zone that goes past the limit without killing a named fails. The clock counts all the
+  time, fights included, from the zone's start, the last named killed, or a start over. A named killed anywhere
+  counts, in its own step or not. A named found already dead does not. The limit is checked only when nobody in the
+  group is in combat, so it never ends a fight. The zone fails with no second try: the list stops there, or with
+  **Go on after a failed zone** the zone is given up and the list moves on.
+- **Neither clock counts** time IC is paused, a stay in the zone until a zone is ready, or the Ogre IM at the end of
+  the zone.
+- **A `run` zone** (a script) has only the limit without a named kill, counted from its start.
 
 ## Steps
 
@@ -13040,7 +13131,7 @@ over. If the group is still fighting something else when the step begins, it fir
 | `boss` | `false` | `true` for the zone's last boss: **Skip the boss** and the boss chest options apply to it. |
 | `spawnWaitMs` | `0` | How long to wait for it to show up. |
 | `pullLimitMs` | `30000` | It must be fighting the group this soon after the pull. |
-| `limitMs` | `3600000` | The longest the whole fight may take. |
+| `fightLimitMs` | | The longest this named's fight may take, in milliseconds: `0` for no limit. Leave it out for the zone's (see [Time limits](how-it-runs.md#time-limits)). |
 | `scanRadius` | `50` | How far out to look for it when pulling. |
 | `scanHeight` | | How far up or down to look for it when pulling. |
 | `prebuffMs` | `10000` | How long to let the group buff up first. `0` for no buff-up. |
@@ -32145,6 +32236,18 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/deve
 
 ## Members
 
+### `FightLimit`
+
+`${ISXOgreEQ2.IC.FightLimit}`
+
+Max time for one fight in seconds (default 3600, saved with the IC settings, 0 for no limit; replaced MaxWait on 2026-12-20). A fight that runs longer is left like a wipe and the zone starts over once, a second one gives the zone up, and a zone file's or a named step's fightLimitMs replaces this there.
+
+**Returns:** int: seconds one fight may run; 0 means no limit.
+
+```text
+echo ${ISXOgreEQ2.IC.FightLimit}
+```
+
 ### `FileArgs`
 
 `${ISXOgreEQ2.IC.FileArgs}`
@@ -32201,16 +32304,16 @@ The number of zone files IC has loaded. It reads 0 until IC first reads its fold
 echo ${ISXOgreEQ2.IC.Loaded}
 ```
 
-### `MaxWait`
+### `NamedKillLimit`
 
-`${ISXOgreEQ2.IC.MaxWait}`
+`${ISXOgreEQ2.IC.NamedKillLimit}`
 
-Max wait per zone, in seconds (default 3600, saved with the IC settings); 0 waits forever. A zone script still running past it is scored failed (the script itself is not ended) and a steps zone is stopped, and time spent with IC paused or staying in zone until a zone is ready does not count.
+Max time without a named kill in seconds (default 3600, saved with the IC settings, 0 for no limit; replaced MaxWait on 2026-12-20). A zone that goes longer without killing a named fails, checked only when nobody in the group is in combat, and a zone file's namedKillLimitMs replaces this there.
 
-**Returns:** int: seconds a zone may run; 0 means no limit.
+**Returns:** int: seconds a zone may go without a named kill; 0 means no limit.
 
 ```text
-echo ${ISXOgreEQ2.IC.MaxWait}
+echo ${ISXOgreEQ2.IC.NamedKillLimit}
 ```
 
 ### `Note`
@@ -32277,7 +32380,7 @@ echo ${ISXOgreEQ2.IC.RunState}
 
 `${ISXOgreEQ2.IC.State}`
 
-IC's whole state as JSON text: zone files loaded and skipped, its folders, both pauses, the run (state, id, zone, script, step, verdict, max wait), the list and the lockout table. A bare ${ISXOgreEQ2.IC} returns the same text.
+IC's whole state as JSON text: zone files loaded and skipped, its folders, both pauses, the run (state, id, zone, script, step, verdict, both time limits), the list and the lockout table. A bare ${ISXOgreEQ2.IC} returns the same text.
 
 **Returns:** string: IC's state as one JSON object.
 
@@ -32433,21 +32536,21 @@ ISXOgreEQ2.IC:Open
 
 `ISXOgreEQ2.IC:Options[switches...]`
 
-Sets IC options by switch: -&lt;option> turns a tick-box on and -&lt;option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -maxWait=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
+Sets IC options by switch: -&lt;option> turns a tick-box on and -&lt;option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -fightLimit=, -namedKillLimit=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `switches...` | string |  | one or more option switches, each starting with - |
 
 ```text
-ISXOgreEQ2.IC:Options[-loop,-skipShinies=off,-maxWait=5400]
+ISXOgreEQ2.IC:Options[-loop,-skipShinies=off,-fightLimit=5400]
 ```
 
 ### `Pause`
 
 `ISXOgreEQ2.IC:Pause`
 
-Turns on IC's own pause, which stops IC moving the zone and the list along while OgreBot, and any fight already under way, keep going. Prints "IC PAUSED" when it changes, and time paused does not count against the max wait.
+Turns on IC's own pause, which stops IC moving the zone and the list along while OgreBot, and any fight already under way, keep going. Prints "IC PAUSED" when it changes, and time paused does not count against the time limits.
 
 ```text
 ISXOgreEQ2.IC:Pause
@@ -32527,6 +32630,20 @@ Starts the queued list from a row (1-based, default the top); a row the queue do
 ISXOgreEQ2.IC:RunList[2]
 ```
 
+### `SetFightLimit`
+
+`ISXOgreEQ2.IC:SetFightLimit[seconds]`
+
+Sets Max time for one fight in seconds and saves it, 0 for no limit (replaced SetMaxWait on 2026-12-20). A fraction rounds up, a number below 0 becomes 1 and a huge one is held at the largest value, while text that is not a number (or no argument) changes nothing, each with a console line.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `seconds` | number |  | seconds one fight may run; 0 means no limit |
+
+```text
+ISXOgreEQ2.IC:SetFightLimit[5400]
+```
+
 ### `SetFileArgs`
 
 `ISXOgreEQ2.IC:SetFileArgs[text]`
@@ -32556,25 +32673,25 @@ Sets the text the IC window shows for IC File Option n (1-3); empty text goes ba
 ISXOgreEQ2.IC:SetFileOptionLabel[1,"Kill the optional named"]
 ```
 
-### `SetMaxWait`
+### `SetNamedKillLimit`
 
-`ISXOgreEQ2.IC:SetMaxWait[seconds]`
+`ISXOgreEQ2.IC:SetNamedKillLimit[seconds]`
 
-Sets Max wait per zone in seconds and saves it; 0 waits forever. A fraction rounds up, a number below 0 becomes 1 and a huge one is held at the largest value, while text that is not a number (or no argument) changes nothing, each with a console line.
+Sets Max time without a named kill in seconds and saves it, 0 for no limit (replaced SetMaxWait on 2026-12-20). A fraction rounds up, a number below 0 becomes 1 and a huge one is held at the largest value, while text that is not a number (or no argument) changes nothing, each with a console line.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `seconds` | number |  | seconds a zone may run; 0 means no limit |
+| `seconds` | number |  | seconds a zone may go without a named kill; 0 means no limit |
 
 ```text
-ISXOgreEQ2.IC:SetMaxWait[5400]
+ISXOgreEQ2.IC:SetNamedKillLimit[5400]
 ```
 
 ### `Status`
 
 `ISXOgreEQ2.IC:Status`
 
-Prints IC's report on the console: zone files loaded and their folders, both pauses, the lockout table, the run, its verdict and max wait, the current step, the list and the options that are on. Same as `ogre ic status`.
+Prints IC's report on the console: zone files loaded and their folders, both pauses, the lockout table, the run, its verdict and both time limits, the current step, the list and the options that are on. Same as `ogre ic status`.
 
 ```text
 ISXOgreEQ2.IC:Status
@@ -39414,7 +39531,7 @@ Open the instance controller - run zones from a queue (doc 28)
 | `pause` | word |  | Pause the run. |
 | `end` | word |  | Close the instance controller out (the same as `ogre end ic` and the window's X). |
 | `options` | word |  | `options` lists every option; `options -<option>[=on\|off] ...` sets them. |
-| `-<option>` | flag | a bare -option means on | Set any option of the window, e.g. `-loop`, `-haltAtEnd=off`, `-maxwait=30`; several at once. |
+| `-<option>` | flag | a bare -option means on | Set any option of the window, e.g. `-loop`, `-haltAtEnd=off`, `-fightLimit=5400`; several at once. |
 | `resume` | word |  | Resume a paused run. |
 | `stop` | word |  | End the run (the window's End button). |
 | `runlist` | word |  | `runlist [<row>]`: run the queue from the top, or from row `<row>`. |

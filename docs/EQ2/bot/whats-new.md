@@ -10,6 +10,15 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.20.002 {#r2026-12-20-002}
+
+*Sunday, December 20, 2026 at 7:04 PM EST*
+
+- **Changed** · Bot: **Consume Items now says where new items come from.** The Full Item List on the Consume Items and Item Embargo tabs shows the items registered on the Items tab, not everything in your bags, so new loot does not appear there until you register it. A line under the list now says so, and its **Open Items tab** button takes you there, where double-clicking an item registers it.
+- **Changed** · Instance Controller: **"Two time limits replace Max wait per zone".** Max wait per zone is gone: IC now limits one fight and the time without a named kill (checked only out of combat), an hour each, set in the Settings tab or in a zone file. A fight past its limit is left like a wipe (evac, a second evac or a pause until it drops), then the zone starts over once, and a second one gives the zone up. Scripts using -maxWait, SetMaxWait or IC.MaxWait must change: see the changes page.
+- **Changed** · Instance Controller: **"Zone files: a named step's limitMs is now fightLimitMs".** A `named` step with `limitMs` is now refused when it loads, and the message says what to write. Rename it to `fightLimitMs`, with the same value: it sets that named's fight limit, and past it the fight is left like a wipe instead of failing the step.
+- **Fixed** · Bot: **"Older raid zones now follow the Raid Options box".** Raid zones whose names have no [Raid] in them, such as Palace of the Ancient One, the Destiny of Velious raids and the Tears of Veeshan fabled raids, had their fights switched on by Enable Heroic Setups. With Raid Options on and heroic setups off, their fight handling never ran (Mynzak's lamp and block of ice, for one). They now follow Raid Options, as they did in the classic bot.
+
 ## 2026.12.20.001 {#r2026-12-20-001}
 
 *Sunday, December 20, 2026 at 5:50 AM EST*

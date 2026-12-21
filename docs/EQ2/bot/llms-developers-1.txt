@@ -1,7 +1,7 @@
 # OgreBot for EverQuest II - documentation, Developers (part 1 of 15)
 
 OgreBot is in beta testing. For OgreBot Classic see https://kannkor.github.io/ISXOgre/EQ2/
-This file is ONE PIECE of the documentation: Developers (part 1 of 15) - Developers; Developers - Guides; Developers - Guides - Write your own zone files.
+This file is ONE PIECE of the documentation: Developers (part 1 of 15) - Developers; Developers - Guides.
 The entire documentation in one document: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-full.txt
 Index of every page and of every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms.txt
 
@@ -1570,6 +1570,46 @@ Changes to the bot that can affect a zone file, a fight file or a script you wro
 
 Using an AI assistant to update your files? Point it at [llms-changes.txt](../llms-changes.txt): the same list, written for it.
 
+## A `named` step's `limitMs` is now `fightLimitMs`
+
+- **Released in:** 2026.12.20.002
+- **Who it affects:** zone files with a `named` step that sets `limitMs`.
+- **How to tell:** `"limitMs"` inside a step with `"do": "named"`.
+- **What happens now:** the zone file is refused when it loads, and the message names this change. A named's fight is timed by the Instance Controller's fight limit (an hour unless the IC window or the zone file's `fightLimitMs` says otherwise), counted from the first group member in combat until nobody is. A `named` step's own `fightLimitMs` sets it for that named: the same number of milliseconds, `0` for no limit. Past it the group leaves the fight like a wipe and the zone starts over once, where `limitMs` used to fail the step.
+- **To keep the old behaviour:** rename the key: `limitMs` becomes `fightLimitMs`, same value. Leave it out to use the zone's limit.
+
+**Before:**
+
+```json
+{ "stepId": "boss", "do": "named", "name": "Molkyrn", "limitMs": 5400000 }
+```
+
+**After:**
+
+```json
+{ "stepId": "boss", "do": "named", "name": "Molkyrn", "fightLimitMs": 5400000 }
+```
+
+## Max wait per zone is gone - it became two limits: one fight, and the time without a named kill
+
+- **Released in:** 2026.12.20.002
+- **Who it affects:** anyone who set Max wait per zone in the IC window, or a script or command that uses `ogre ic -maxWait=`, `ISXOgreEQ2.IC:SetMaxWait`, `ISXOgreEQ2.IC:Options[-maxWait=...]` or `${ISXOgreEQ2.IC.MaxWait}`. Zone files are not affected.
+- **How to tell:** `maxWait` / `-maxWait=` / `SetMaxWait` / `IC.MaxWait` in a script, an alias or a command line; a saved Max wait per zone in Scripts/OgreSave/EQ2/IC/panel.json.
+- **What happens now:** two limits replace it, each an hour until you set it, 0 for no limit: Max time for one fight (`-fightLimit=<seconds>`, `IC:SetFightLimit[<seconds>]`, `${ISXOgreEQ2.IC.FightLimit}`) and Max time without a named kill (`-namedKillLimit=<seconds>`, `IC:SetNamedKillLimit[<seconds>]`, `${ISXOgreEQ2.IC.NamedKillLimit}`). A fight past its limit is left like a wipe and the zone starts over once; a zone with no named kill in time fails, checked only out of combat. `-maxWait` is refused with a line naming this change, `IC.MaxWait` and `IC:SetMaxWait` no longer exist, and a saved Max wait per zone is not carried over: the first load says so, and both limits start at an hour.
+- **To keep the old behaviour:** nothing carries over. What used to be Max wait per zone is closest to Max time without a named kill, so a value you raised (for a long zone) usually belongs there; set Max time for one fight too if one fight takes longer than an hour.
+
+**Before:**
+
+```json
+ogre ic -maxWait=7200      ISXOgreEQ2.IC:SetMaxWait[7200]      ${ISXOgreEQ2.IC.MaxWait}
+```
+
+**After:**
+
+```json
+ogre ic -namedKillLimit=7200      ISXOgreEQ2.IC:SetNamedKillLimit[7200]      ${ISXOgreEQ2.IC.NamedKillLimit}   (and -fightLimit= / SetFightLimit / IC.FightLimit for one fight)
+```
+
 ## A zone file's `chatMatch` is refused - wait for a chat line with `heardLine`
 
 - **Released in:** 2026.12.11.001
@@ -1799,48 +1839,3 @@ OgreBotAPI.Movement:NavTo[${Me.Name},100,5,200,walk,resumemovementafter]
 ```json
 { "do": "actorInteract", "id": { "find": { "query": "Type =~ \"Special\" && Interactable" } } }   (clicks the nearest match)
 ```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/zone-files/index.md
-
-# Write your own zone files
-
-A **zone file** tells the Instance Controller (IC) how to run one instanced zone: where the group walks, which
-nameds it kills, what it loots, and how it leaves. It is a JSON file. IC reads it from the top, one step at a
-time, on the character that runs IC, and that character leads the group through it.
-
-The zone files that ship with Ogre are written the same way, so the best way to learn is to open one beside this
-page. The examples below are cut from `_01_Oogothl_Sprawl_VerBohten_Atoll.json` and `_05_Gerion_Dominion_of_Pain.json`,
-both in `Scripts\Ogre\EQ2\IC\default\Rage of Cthurath\`.
-
-> **No promises.** Use this at your own risk, and expect it to change. That said, Kannkor works hard to keep
-> things backwards compatible.
-
-## Quick start
-
-1. Make the folder `Scripts\OgreSave\EQ2\IC\custom\` if it is not there. Folders inside it are fine; the IC window
-   shows them as folders.
-2. Copy a shipped zone file into it to start from, and give it a name of your own.
-3. Edit it. Every file must say how it leaves the zone, with a `zoneOut` step (see [The way out](how-it-runs.md#the-way-out)). Then
-   press **Reload** in the IC window. It prints `N zone(s) from M file(s) - X skipped, Y warning(s)`.
-4. Pick **custom** in the IC window's root list. A file with a problem shows there in **red**, marked *not valid*:
-   click it, and the bar under the list says what is wrong (see [Checking your file](checking.md#checking-your-file)).
-5. When your zone shows normally, queue it and press **Run**.
-
-Made a shipped zone file or fight file better? [Share your changes](share.md): propose them, and they reach everyone
-with a release.
-
-## The pages
-
-- [Where zone files go](where-they-go.md): the custom folder, your own folders in it, file names, and queueing a zone by name.
-- [A zone file, start to finish](example.md): a whole file from a shipped zone, read top to bottom.
-- [How a zone file runs](how-it-runs.md): the top of the file, how a run goes, steps, waiting, loops, the values you can use in text, and the way out.
-- [The steps, one by one](steps.md): every step - path, named, loot, zoneOut, teleporter, hunt, the waits, trash, reward, groupQuery, progress and recover.
-- [Other actions](other-actions.md): the actions a step can run besides moving.
-- [Run your own fight files](fight-files.md): where your own fight (encounter) files go, how one is picked, and starting a setup from a button or a zone file.
-- [Check your file](checking.md): how to find what is wrong with a file, and a checklist before you share it.
-- [Build one in the Content Builder](builder.md): the window that draws a zone file or a fight file as boxes, so you can build and change one without writing JSON.
-- [Record a fight](recorder.md): the Encounter Recorder writes down everything the game shows during a fight, so you can work it out afterwards and write its fight file.
-- [The recording format](recording-format.md): what a recording holds, row by row.

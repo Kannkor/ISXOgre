@@ -6,6 +6,18 @@
 
 ## Members
 
+### `FightLimit`
+
+`${ISXOgreEQ2.IC.FightLimit}`
+
+Max time for one fight in seconds (default 3600, saved with the IC settings, 0 for no limit; replaced MaxWait on 2026-12-20). A fight that runs longer is left like a wipe and the zone starts over once, a second one gives the zone up, and a zone file's or a named step's fightLimitMs replaces this there.
+
+**Returns:** int: seconds one fight may run; 0 means no limit.
+
+```text
+echo ${ISXOgreEQ2.IC.FightLimit}
+```
+
 ### `FileArgs`
 
 `${ISXOgreEQ2.IC.FileArgs}`
@@ -62,16 +74,16 @@ The number of zone files IC has loaded. It reads 0 until IC first reads its fold
 echo ${ISXOgreEQ2.IC.Loaded}
 ```
 
-### `MaxWait`
+### `NamedKillLimit`
 
-`${ISXOgreEQ2.IC.MaxWait}`
+`${ISXOgreEQ2.IC.NamedKillLimit}`
 
-Max wait per zone, in seconds (default 3600, saved with the IC settings); 0 waits forever. A zone script still running past it is scored failed (the script itself is not ended) and a steps zone is stopped, and time spent with IC paused or staying in zone until a zone is ready does not count.
+Max time without a named kill in seconds (default 3600, saved with the IC settings, 0 for no limit; replaced MaxWait on 2026-12-20). A zone that goes longer without killing a named fails, checked only when nobody in the group is in combat, and a zone file's namedKillLimitMs replaces this there.
 
-**Returns:** int: seconds a zone may run; 0 means no limit.
+**Returns:** int: seconds a zone may go without a named kill; 0 means no limit.
 
 ```text
-echo ${ISXOgreEQ2.IC.MaxWait}
+echo ${ISXOgreEQ2.IC.NamedKillLimit}
 ```
 
 ### `Note`
@@ -138,7 +150,7 @@ echo ${ISXOgreEQ2.IC.RunState}
 
 `${ISXOgreEQ2.IC.State}`
 
-IC's whole state as JSON text: zone files loaded and skipped, its folders, both pauses, the run (state, id, zone, script, step, verdict, max wait), the list and the lockout table. A bare ${ISXOgreEQ2.IC} returns the same text.
+IC's whole state as JSON text: zone files loaded and skipped, its folders, both pauses, the run (state, id, zone, script, step, verdict, both time limits), the list and the lockout table. A bare ${ISXOgreEQ2.IC} returns the same text.
 
 **Returns:** string: IC's state as one JSON object.
 
@@ -294,21 +306,21 @@ ISXOgreEQ2.IC:Open
 
 `ISXOgreEQ2.IC:Options[switches...]`
 
-Sets IC options by switch: -&lt;option> turns a tick-box on and -&lt;option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -maxWait=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
+Sets IC options by switch: -&lt;option> turns a tick-box on and -&lt;option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -fightLimit=, -namedKillLimit=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `switches...` | string |  | one or more option switches, each starting with - |
 
 ```text
-ISXOgreEQ2.IC:Options[-loop,-skipShinies=off,-maxWait=5400]
+ISXOgreEQ2.IC:Options[-loop,-skipShinies=off,-fightLimit=5400]
 ```
 
 ### `Pause`
 
 `ISXOgreEQ2.IC:Pause`
 
-Turns on IC's own pause, which stops IC moving the zone and the list along while OgreBot, and any fight already under way, keep going. Prints "IC PAUSED" when it changes, and time paused does not count against the max wait.
+Turns on IC's own pause, which stops IC moving the zone and the list along while OgreBot, and any fight already under way, keep going. Prints "IC PAUSED" when it changes, and time paused does not count against the time limits.
 
 ```text
 ISXOgreEQ2.IC:Pause
@@ -388,6 +400,20 @@ Starts the queued list from a row (1-based, default the top); a row the queue do
 ISXOgreEQ2.IC:RunList[2]
 ```
 
+### `SetFightLimit`
+
+`ISXOgreEQ2.IC:SetFightLimit[seconds]`
+
+Sets Max time for one fight in seconds and saves it, 0 for no limit (replaced SetMaxWait on 2026-12-20). A fraction rounds up, a number below 0 becomes 1 and a huge one is held at the largest value, while text that is not a number (or no argument) changes nothing, each with a console line.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `seconds` | number |  | seconds one fight may run; 0 means no limit |
+
+```text
+ISXOgreEQ2.IC:SetFightLimit[5400]
+```
+
 ### `SetFileArgs`
 
 `ISXOgreEQ2.IC:SetFileArgs[text]`
@@ -417,25 +443,25 @@ Sets the text the IC window shows for IC File Option n (1-3); empty text goes ba
 ISXOgreEQ2.IC:SetFileOptionLabel[1,"Kill the optional named"]
 ```
 
-### `SetMaxWait`
+### `SetNamedKillLimit`
 
-`ISXOgreEQ2.IC:SetMaxWait[seconds]`
+`ISXOgreEQ2.IC:SetNamedKillLimit[seconds]`
 
-Sets Max wait per zone in seconds and saves it; 0 waits forever. A fraction rounds up, a number below 0 becomes 1 and a huge one is held at the largest value, while text that is not a number (or no argument) changes nothing, each with a console line.
+Sets Max time without a named kill in seconds and saves it, 0 for no limit (replaced SetMaxWait on 2026-12-20). A fraction rounds up, a number below 0 becomes 1 and a huge one is held at the largest value, while text that is not a number (or no argument) changes nothing, each with a console line.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `seconds` | number |  | seconds a zone may run; 0 means no limit |
+| `seconds` | number |  | seconds a zone may go without a named kill; 0 means no limit |
 
 ```text
-ISXOgreEQ2.IC:SetMaxWait[5400]
+ISXOgreEQ2.IC:SetNamedKillLimit[5400]
 ```
 
 ### `Status`
 
 `ISXOgreEQ2.IC:Status`
 
-Prints IC's report on the console: zone files loaded and their folders, both pauses, the lockout table, the run, its verdict and max wait, the current step, the list and the options that are on. Same as `ogre ic status`.
+Prints IC's report on the console: zone files loaded and their folders, both pauses, the lockout table, the run, its verdict and both time limits, the current step, the list and the options that are on. Same as `ogre ic status`.
 
 ```text
 ISXOgreEQ2.IC:Status

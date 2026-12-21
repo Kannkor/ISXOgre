@@ -84,7 +84,7 @@ over. If the group is still fighting something else when the step begins, it fir
 | `boss` | `false` | `true` for the zone's last boss: **Skip the boss** and the boss chest options apply to it. |
 | `spawnWaitMs` | `0` | How long to wait for it to show up. |
 | `pullLimitMs` | `30000` | It must be fighting the group this soon after the pull. |
-| `limitMs` | `3600000` | The longest the whole fight may take. |
+| `fightLimitMs` | | The longest this named's fight may take, in milliseconds: `0` for no limit. Leave it out for the zone's (see [Time limits](how-it-runs.md#time-limits)). |
 | `scanRadius` | `50` | How far out to look for it when pulling. |
 | `scanHeight` | | How far up or down to look for it when pulling. |
 | `prebuffMs` | `10000` | How long to let the group buff up first. `0` for no buff-up. |

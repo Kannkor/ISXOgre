@@ -29,6 +29,14 @@ Item Embargo stops your characters all using the same item at once: when one of 
 
 
 
+## Item list
+
+| Control | What it does |
+|---|---|
+| **Open Items tab** | Takes you to the Items tab, which lists everything in your bags and equipped. Double-click a new item there to register it, and it then shows in the Full Item list. |
+
+
+
 ## Options
 
 | Control | What it does | Default |
@@ -52,7 +60,7 @@ Item Embargo stops your characters all using the same item at once: when one of 
 - A row is matched by the item's name, so it works for an item in your bags or one you have equipped.
 - The embargo is sent with the -ItemEmbargo command and the item's LinkID, so you can watch it go out in OgreConsole (unless Hide from OgreConsole or Globally Mute is ticked). The character that used the item gets it too, as in the old bot.
 - Loading a profile clears every item embargo still running.
-- The Full Item list only shows items you have registered on the Items tab. If it is empty, register some there first.
+- The Full Item list only shows items you have registered on the Items tab, not everything in your bags, so new loot is not in it yet. Press Open Items tab under the list and double-click the item there to register it.
 - The option flags stay ticked after an Add. Use Clear Options to untick them all before the next item.
 - On the list each row shows its options as coloured letters: IRC, G (Group), Me, I (Incl. caster) and H (Hide from OgreConsole). The same colour is used on the matching tick box.
 
