@@ -594,7 +594,7 @@ Old names whose job is now in `OgreBotAPI.Movement`.
 | `OgreBotAPI:AutoRun` | does nothing | `OgreBotAPI.Movement:AutoRun` `[fw]` | ➡️ Moved |  |
 | `OgreBotAPI:CallGH` | does nothing | `OgreBotAPI.Movement:CallGH` `[fw]` | ➡️ Moved |  |
 | `OgreBotAPI:Come2Me` | does nothing | `OgreBotAPI.Movement:Come2Me` `[fw,toWho=me,precision=3]` | ⚠️ Argument order changed | The for-who moved from argument 2 to argument 1 (first). |
-| `OgreBotAPI:Crouch` | does nothing | `OgreBotAPI.Movement:Crouch` `[fw]` | ➡️ Moved |  |
+| `OgreBotAPI:Crouch` | does nothing | `OgreBotAPI.Movement:Crouch` `[fw,crouched=toggle]` | ➡️ Moved |  |
 | `OgreBotAPI:Evac` | does nothing | `OgreBotAPI.Movement:Evac` `[fw,mode=""]` | ➡️ Moved |  |
 | `OgreBotAPI:FaceActor` | does nothing | `OgreBotAPI.Movement:FaceActor` `[fw,nameOrId]` | ➡️ Moved |  |
 | `OgreBotAPI:FaceAngle` | does nothing | `OgreBotAPI.Movement:FaceAngle` `[fw,angle]` | ➡️ Moved |  |

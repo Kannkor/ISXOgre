@@ -77,6 +77,38 @@ did not match your file to this zone.
 ticked, but the named must still be up in this zone, and either in range or in a fight. The one exception is a file
 with steps for [before the fight](#before-the-fight-starts).
 
+## Moving somewhere and coming back
+
+`move` runs a character to a spot, and leaves its camp spot **off**, because it is usually sent there to do something:
+click a lever, wait for an effect to end. Turn the camp spot back on when that is done, and it takes the character home:
+
+```json
+{ "do": "move", "loc": [10.9, 117.5, -96.0], "await": true },
+{ "do": "actorInteract", "op": "doubleClick", "name": "Bell rope", "awaitCastBar": true, "await": true, "onFail": "proceed" },
+{ "do": "movement", "op": "resumeMovement" }
+```
+
+Keep `"await": true` on a click that has a cast bar: without it the next step runs before the cast has started, and the
+camp spot can pull the character away from it.
+
+With nothing to do there, put it on the move itself: `"resumeMovementAfter": true`. After several moves in a row, put it
+on the last one. Either way it only turns back on what this fight's own moves turned off.
+
+**The way back.** A character that was knocked off its camp spot walks round what is in the way, using navigation.
+Navigation does not know every hazard in a fight. If it takes people through one, have them run straight back for that
+fight, in `setup` (it is put back when the fight ends):
+
+```json
+{ "do": "ogreBotUIOption", "id": "checkbox_settings_disable_campspotnav", "value": true, "silent": true }
+```
+
+**Crouching.** Say which way you want the character: `"value": true` crouched, `"value": false` standing. The crouch key
+only switches between the two, so without `value` a character that died and was revived in between ends up the wrong way.
+
+```json
+{ "do": "movement", "op": "crouch", "value": true }
+```
+
 ## Before the fight starts
 
 Some fights are won or lost while the named is still being spawned. `beforeFight` holds steps for that: they run while

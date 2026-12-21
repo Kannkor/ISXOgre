@@ -717,10 +717,21 @@ over. If the group is still fighting something else when the step begins, it fir
 | `scanRadius` | `50` | How far out to look for it when pulling. |
 | `scanHeight` | | How far up or down to look for it when pulling. |
 | `prebuffMs` | `10000` | How long to let the group buff up first. `0` for no buff-up. |
+| `clearWithin` | `20` | Meters, up to `100`. When the named is up but cannot be attacked yet and nothing is fighting the group, kill every mob this close to wake it. `0` to only wait. |
 | `waitForCombat` | `true` | The hold after the kill, as for `path`. |
 
 It records `killed`, `alreadyDead`, `skipped` (Skip the boss), `neverSpawned` or `timedOut`. A named that never
 spawns does not fail the zone; the run goes on and notes it.
+
+Some nameds stand there but cannot be attacked until the mobs around them are dead. The step waits up to 60 seconds
+for the named to turn (longer if `spawnWaitMs` is longer), and time spent fighting does not count. If nothing has
+been fighting the group for 5 seconds, it pulls and kills every mob within `clearWithin` meters, then goes on waiting.
+If the named still cannot be attacked, the step fails. Set `clearWithin` to `0` for a named that wakes some other way,
+or whose mobs you want left alone:
+
+```json
+{ "stepId": "named2", "do": "named", "name": "Glorfab Flit", "clearWithin": 0 }
+```
 
 ## loot
 
@@ -1084,6 +1095,38 @@ did not match your file to this zone.
 **By hand:** from a button, a zone file or a script, below. This works while paused and with Disable Auto Setups
 ticked, but the named must still be up in this zone, and either in range or in a fight. The one exception is a file
 with steps for [before the fight](#before-the-fight-starts).
+
+## Moving somewhere and coming back
+
+`move` runs a character to a spot, and leaves its camp spot **off**, because it is usually sent there to do something:
+click a lever, wait for an effect to end. Turn the camp spot back on when that is done, and it takes the character home:
+
+```json
+{ "do": "move", "loc": [10.9, 117.5, -96.0], "await": true },
+{ "do": "actorInteract", "op": "doubleClick", "name": "Bell rope", "awaitCastBar": true, "await": true, "onFail": "proceed" },
+{ "do": "movement", "op": "resumeMovement" }
+```
+
+Keep `"await": true` on a click that has a cast bar: without it the next step runs before the cast has started, and the
+camp spot can pull the character away from it.
+
+With nothing to do there, put it on the move itself: `"resumeMovementAfter": true`. After several moves in a row, put it
+on the last one. Either way it only turns back on what this fight's own moves turned off.
+
+**The way back.** A character that was knocked off its camp spot walks round what is in the way, using navigation.
+Navigation does not know every hazard in a fight. If it takes people through one, have them run straight back for that
+fight, in `setup` (it is put back when the fight ends):
+
+```json
+{ "do": "ogreBotUIOption", "id": "checkbox_settings_disable_campspotnav", "value": true, "silent": true }
+```
+
+**Crouching.** Say which way you want the character: `"value": true` crouched, `"value": false` standing. The crouch key
+only switches between the two, so without `value` a character that died and was revived in between ends up the wrong way.
+
+```json
+{ "do": "movement", "op": "crouch", "value": true }
+```
 
 ## Before the fight starts
 

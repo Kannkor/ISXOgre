@@ -88,10 +88,21 @@ over. If the group is still fighting something else when the step begins, it fir
 | `scanRadius` | `50` | How far out to look for it when pulling. |
 | `scanHeight` | | How far up or down to look for it when pulling. |
 | `prebuffMs` | `10000` | How long to let the group buff up first. `0` for no buff-up. |
+| `clearWithin` | `20` | Meters, up to `100`. When the named is up but cannot be attacked yet and nothing is fighting the group, kill every mob this close to wake it. `0` to only wait. |
 | `waitForCombat` | `true` | The hold after the kill, as for `path`. |
 
 It records `killed`, `alreadyDead`, `skipped` (Skip the boss), `neverSpawned` or `timedOut`. A named that never
 spawns does not fail the zone; the run goes on and notes it.
+
+Some nameds stand there but cannot be attacked until the mobs around them are dead. The step waits up to 60 seconds
+for the named to turn (longer if `spawnWaitMs` is longer), and time spent fighting does not count. If nothing has
+been fighting the group for 5 seconds, it pulls and kills every mob within `clearWithin` meters, then goes on waiting.
+If the named still cannot be attacked, the step fails. Set `clearWithin` to `0` for a named that wakes some other way,
+or whose mobs you want left alone:
+
+```json
+{ "stepId": "named2", "do": "named", "name": "Glorfab Flit", "clearWithin": 0 }
+```
 
 ## loot
 

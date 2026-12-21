@@ -435,6 +435,25 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.21.008 {#r2026-12-21-008}
+
+*Monday, December 21, 2026 at 6:33 PM EST*
+
+- **New** · Bot: **Fight files can move you and then turn the camp spot back on.** A fight file's `move` leaves the camp spot off, and nothing in the file could turn it back on by itself. Add `"resumeMovementAfter": true` to the move, or `movement` `resumeMovement` after whatever you were sent to do. The Sporeganoid and Draveth the Severed now bring everyone back to the camp spot this way.
+- **New** · Bot: **OgreFollow can walk round what is in the way.** OgreFollow runs straight at the leader, and gets stuck when a wall is between you. Tick the new **OgreFollow uses navigation** on the Settings tab and the bot walks round it instead, and goes straight again as soon as the way is clear. It is off by default.
+- **New** · Bot: **The camp spot finds its way back.** A character knocked off its camp spot used to run straight back, and got stuck when a wall or a ledge was in the way. The bot now walks it round using navigation when the straight way is blocked, or when it gets stuck. To turn this off, tick **Disable camp spot navigation** on the Settings tab.
+- **Changed** · Bot: **Horrorhusk's cocoons are killed before they cost a life.** In Puppeteer's Playground, every cocoon Horrorhusk reaches alive kills the nearest player, and the group used to ignore them. The tank now targets the cocoons while he spawns them and hardly takes damage, and any cocoon he is about to reach, then goes straight back to him.
+- **Changed** · Instance Controller: **IC pulls the mobs that wake a named.** Some nameds cannot be attacked until the mobs around them are dead, and a zone failed when those mobs never attacked by themselves. Now, after 5 seconds with nothing fighting you, the Instance Controller pulls and kills the mobs within 20 meters of you. Zone file writers can change the distance, or turn it off, with `clearWithin` on the named's step.
+- **Fixed** · Bot: **Closing EverQuest II no longer leaves an OgreBot crash report.** When the game closed on its own, or after its own "Fatal Error" box, OgreBot could crash on the way out, and Windows then blamed ISXOgreEQ2.dll for a game that was already closing. That no longer happens. If the game shows "Failed to create zone", that error is the game's own and this does not change it.
+- **Fixed** · Bot: **Fight files no longer leave you crouched.** A character who died and was revived just as a fight wanted it to crouch, such as in Frightfin's, could stay crouched for the rest of the zone. The bot now checks whether you are crouched before it presses the key, and never presses it while you are dead. Fight file writers can say which way they want it with `"value": true` or `false` on `movement` `crouch`.
+- **Fixed** · Bot: **Grumbel Stonesplitter's kick no longer throws the group over the edge.** In Harrowed Heights, the group ran from one camp spot to the other for Grumbel's kick, and on the upper one it could throw them off the cliff. They now always take the kick at the lower spot, which has a wall behind it.
+- **Fixed** · Bot: **Navigation gets itself off a ledge.** A character that ran wide at a corner could end up pressed against a low ledge beside its route, and stand there until the trip failed. Navigation now notices after a second, steps back onto the route and takes the corner on the other side.
+- **Fixed** · Bot: **Tzarveth's exploding markers are dodged again.** In Puppeteer's Playground, the group no longer moved off Tzarveth's exploding markers, and they threw people off the platform. The fight file looked for them as one type of actor, and they now show up as another, so it never found them. It now finds them whatever type they are.
+- **Fixed** · Instance Controller: **IC frees someone wedged on a ledge.** The Instance Controller brings back someone who fell and has no way up by using their Call of the Tinkerer, but on some ledges the game interrupts every cast. Now, when they have not moved 20 seconds after using it, the Instance Controller jumps them off the ledge and uses it once more.
+- **Fixed** · Instance Controller: **IC lets a character stop before using Call of the Tinkerer.** When the Instance Controller brought someone back with Call of the Tinkerer, the cast often started while they were still running, and the game interrupted it. They now stop for a second and a half first.
+- **Fixed** · Instance Controller: **IC recovers when a fight throws people off a platform.** When a mob followed someone who had been thrown far from the group, nobody fought it, and with someone dead the Instance Controller waited for that fight forever. Now, after 8 seconds, the leader targets that mob, so whoever is near it fights it. When a dead character's body is more than 60 meters from everyone alive, they revive at once, where before the group waited two minutes for a res that could not reach.
+- **Fixed** · Instance Controller: **Resume shows when a zone failed at its first named.** When a zone failed or was stopped at its first named, the Instance Controller window had no Resume button, even though the log said Resume would start there. The button now shows, and starts at the walk to that named.
+
 ## 2026.12.21.006 {#r2026-12-21-006}
 
 *Monday, December 21, 2026 at 2:49 AM EST*
@@ -6265,7 +6284,7 @@ When the window is too short for every option, the option grid scrolls (the list
 | **named #** | Type which named you are on (1, 2, 3...) and press Enter, or just press Run. Only works for the queue row whose zone you are standing in: that row's next run starts at that named's lead-in (its walk and pre-fight steps). The row shows 'start at step N (named X)'. Used once. 1 or blank = from the top. If you are not in a queued zone, it is ignored with a warning.<br>*The box empties once it is used. A file with no such named is refused.* | blank |
 | **Stop after this zone** | Shown only while a list runs. The zone you are in finishes as always (its steps, then Halt at end of zone or Call to GH after each zone), then the list stops as if that were its last row - no Ogre IM, no loop wait, no next zone, no Stay until a zone is ready - and the end-of-list actions run. Untick it to carry on.<br>*Run clears it, and so does the list stopping. Not saved. A failed zone still stops the list without the end-of-list actions. Also a console switch: `ogre ic -stopAfterZone` (`=off` turns it off).* | off |
 | **Pause / Resume** | Turns IC's own pause on or off. While paused, IC does nothing: no zone steps advance, the zone-in stops, and the list waits. Actions already started keep going. OgreBot's pause is NOT touched. Also releases a Halt at end of zone hold.<br>*The window keeps updating while IC is paused (for example when OgreBot is paused or resumed). Run also clears the pause.* | running |
-| **Resume** | Only shown when you stand in a queued zone whose last run was stopped mid-zone. That row restarts at the step where it stopped, then Run fires.<br>*The stop point is not saved to disk.* | hidden |
+| **Resume** | Only shown when you stand in a queued zone whose last run failed or was stopped before its end. That row restarts at the step where it stopped - for a named, at the walk that leads to it - then Run fires.<br>*The stop point is not saved to disk.* | hidden |
 | **Run** | Starts the list. It starts at the queue row for the zone you are standing in, otherwise row 1, never the highlighted row. It clears IC's pause, checks the row's choices against the zone file again, and runs the safety checks (at least 10 free slots, nobody dead). Each row then runs in turn: zone-in, apply startup options, zone steps, exit.<br>*Greyed out while running, while the end-of-list actions of the last list are still going (press End to cancel them first), with an empty queue, or if OgreBot is not loaded with a profile. Refuses right after a zone-in while the bot is still learning what is around it. A failed zone stops the list and IC stays in the zone, unless Go on after a failed zone is ticked.* |  |
 | **End** | Stops the run where it stands and clears IC's pause. A list waiting for its next zone (a loop list waiting for a lockout, Ogre IM after a zone) is stopped there too. The current step is cancelled, exit steps do NOT run, and the list stops. The stop step is remembered for Resume, and the startup options are reverted. During a zone-in, IC's travel route is stopped and the group stays put. End-of-list actions are not triggered. For a zone run by a LavishScript (.iss) file, IC stops following it but the script itself keeps running. While the end-of-list actions are running, End cancels them: nothing that has not started yet runs (no camp, no exit), and an unfinished camp is stopped so the client is not closed. A trip to the guild hall or a Call to Home already under way finishes on its own, and the group stays paused - resume OgreBot when you are ready. The console says what was left behind.<br>*Greyed out only when nothing is running, no list is waiting for its next zone, and no end-of-list action is running. If the game had already begun the /camp countdown, the camp can still take the character to the login screen; the client stays open.* |  |
 
@@ -13173,10 +13192,21 @@ over. If the group is still fighting something else when the step begins, it fir
 | `scanRadius` | `50` | How far out to look for it when pulling. |
 | `scanHeight` | | How far up or down to look for it when pulling. |
 | `prebuffMs` | `10000` | How long to let the group buff up first. `0` for no buff-up. |
+| `clearWithin` | `20` | Meters, up to `100`. When the named is up but cannot be attacked yet and nothing is fighting the group, kill every mob this close to wake it. `0` to only wait. |
 | `waitForCombat` | `true` | The hold after the kill, as for `path`. |
 
 It records `killed`, `alreadyDead`, `skipped` (Skip the boss), `neverSpawned` or `timedOut`. A named that never
 spawns does not fail the zone; the run goes on and notes it.
+
+Some nameds stand there but cannot be attacked until the mobs around them are dead. The step waits up to 60 seconds
+for the named to turn (longer if `spawnWaitMs` is longer), and time spent fighting does not count. If nothing has
+been fighting the group for 5 seconds, it pulls and kills every mob within `clearWithin` meters, then goes on waiting.
+If the named still cannot be attacked, the step fails. Set `clearWithin` to `0` for a named that wakes some other way,
+or whose mobs you want left alone:
+
+```json
+{ "stepId": "named2", "do": "named", "name": "Glorfab Flit", "clearWithin": 0 }
+```
 
 ## loot
 
@@ -13540,6 +13570,38 @@ did not match your file to this zone.
 **By hand:** from a button, a zone file or a script, below. This works while paused and with Disable Auto Setups
 ticked, but the named must still be up in this zone, and either in range or in a fight. The one exception is a file
 with steps for [before the fight](#before-the-fight-starts).
+
+## Moving somewhere and coming back
+
+`move` runs a character to a spot, and leaves its camp spot **off**, because it is usually sent there to do something:
+click a lever, wait for an effect to end. Turn the camp spot back on when that is done, and it takes the character home:
+
+```json
+{ "do": "move", "loc": [10.9, 117.5, -96.0], "await": true },
+{ "do": "actorInteract", "op": "doubleClick", "name": "Bell rope", "awaitCastBar": true, "await": true, "onFail": "proceed" },
+{ "do": "movement", "op": "resumeMovement" }
+```
+
+Keep `"await": true` on a click that has a cast bar: without it the next step runs before the cast has started, and the
+camp spot can pull the character away from it.
+
+With nothing to do there, put it on the move itself: `"resumeMovementAfter": true`. After several moves in a row, put it
+on the last one. Either way it only turns back on what this fight's own moves turned off.
+
+**The way back.** A character that was knocked off its camp spot walks round what is in the way, using navigation.
+Navigation does not know every hazard in a fight. If it takes people through one, have them run straight back for that
+fight, in `setup` (it is put back when the fight ends):
+
+```json
+{ "do": "ogreBotUIOption", "id": "checkbox_settings_disable_campspotnav", "value": true, "silent": true }
+```
+
+**Crouching.** Say which way you want the character: `"value": true` crouched, `"value": false` standing. The crouch key
+only switches between the two, so without `value` a character that died and was revived in between ends up the wrong way.
+
+```json
+{ "do": "movement", "op": "crouch", "value": true }
+```
 
 ## Before the fight starts
 
@@ -23222,16 +23284,17 @@ OgreBotAPI.Movement:Come2Me[${Me.Name},${Group[1].Name},3]
 
 ### `Crouch`
 
-`OgreBotAPI.Movement:Crouch[fw]`
+`OgreBotAPI.Movement:Crouch[fw, crouched=toggle]`
 
-Presses your crouch key once (Z unless you have bound another).
+Crouches (TRUE) or stands you up (FALSE), pressing your crouch key only when you are not already that way. Without the second argument it presses the key once (Z unless you have bound another), which stands you up if you are crouched.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `crouched` | bool | `toggle` | TRUE to be crouched, FALSE to be standing |
 
 ```text
-OgreBotAPI.Movement:Crouch[${Me.Name}]
+OgreBotAPI.Movement:Crouch[${Me.Name},TRUE]
 ```
 
 *Was (OldBot):* `OgreBotAPI:Crouch`, `OgreCrouchKey`

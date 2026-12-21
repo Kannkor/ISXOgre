@@ -383,16 +383,17 @@ OgreBotAPI.Movement:Come2Me[${Me.Name},${Group[1].Name},3]
 
 ### `Crouch`
 
-`OgreBotAPI.Movement:Crouch[fw]`
+`OgreBotAPI.Movement:Crouch[fw, crouched=toggle]`
 
-Presses your crouch key once (Z unless you have bound another).
+Crouches (TRUE) or stands you up (FALSE), pressing your crouch key only when you are not already that way. Without the second argument it presses the key once (Z unless you have bound another), which stands you up if you are crouched.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `crouched` | bool | `toggle` | TRUE to be crouched, FALSE to be standing |
 
 ```text
-OgreBotAPI.Movement:Crouch[${Me.Name}]
+OgreBotAPI.Movement:Crouch[${Me.Name},TRUE]
 ```
 
 *Was (OldBot):* `OgreBotAPI:Crouch`, `OgreCrouchKey`
