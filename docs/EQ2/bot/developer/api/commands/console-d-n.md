@@ -365,6 +365,24 @@ Runs: `OgreBotAPI.Abilities:SetInterruptsEnabled`
 oc !c -Enable_Interrupts igw:${Me.Name}
 ```
 
+## `-EncounterOption`
+
+`-EncounterOption <who> <option> <value>`
+
+Turns a part of an encounter on or off on each matching character, or sets its number or choice, and saves it there. The Encounter Options window (ogre encounteroptions) lists the names and sends this for you.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `option` | string |  | The option's name, as ogre encounter options lists it. |
+| `value` | string |  | on, off, default, or the number or choice the option takes. toggle flips each character's own value; the window and ogre encounter option send everyone the same one. |
+
+Runs: `OgreBotAPI.Vars:SetEncounterOption`
+
+```text
+oc !c -EncounterOption igw:${Me.Name} Voice_Secretions off
+```
+
 ## `-End_Bot`
 
 `-End_Bot <who>`

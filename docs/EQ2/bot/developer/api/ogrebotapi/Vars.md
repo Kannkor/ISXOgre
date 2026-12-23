@@ -1,8 +1,8 @@
-# OgreBotAPI.Vars
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../../index.md).
 </div>
+
+# OgreBotAPI.Vars
 
 ## Members
 
@@ -181,6 +181,22 @@ OgreBotAPI.Vars:Set[igw:${Me.Name},PullCount,3]
 ```
 
 *Was (OldBot):* `OgreBotAPI:Set_Variable`
+
+### `SetEncounterOption`
+
+`OgreBotAPI.Vars:SetEncounterOption[fw, name, value]`
+
+Turns an encounter option on or off, or sets its number or choice, on each matching character, and saves it there. An unknown name or a value that does not fit changes nothing and prints what does.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `name` | string |  | The option's name, as `ogre encounter options` lists it. |
+| `value` | string |  | on, off, default, or the number or choice the option takes. |
+
+```text
+OgreBotAPI.Vars:SetEncounterOption[igw:${Me.Name},Voice_Secretions,off]
+```
 
 ### `SetInternal`
 

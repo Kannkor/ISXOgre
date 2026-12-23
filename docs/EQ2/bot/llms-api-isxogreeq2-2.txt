@@ -260,6 +260,13 @@ ${ISXOgreEQ2.Encounter.Loaded}
   returns: int: the number of loaded encounters.
   example: echo ${ISXOgreEQ2.Encounter.Loaded}
 
+ISXOgreEQ2.Encounter.OptionValues[names]
+  kind: member of ISXOgreEQ2.Encounter
+  what: This character's encounter option values for the names given, in the same order with | between them. A name no fight file here declares reads ?.
+  arg names (string): One option name, or several with | between them.
+  returns: string
+  example: echo ${ISXOgreEQ2.Encounter.OptionValues[Voice_Secretions]}
+
 ${ISXOgreEQ2.Encounter.Sequences}
   kind: member of ISXOgreEQ2.Encounter
   what: Every live encounter sequence as a JSON array, so you can see which step a fight is waiting on. Each entry names its encounter and holds either its condition rules or the list it is running (setup, a trigger and so on) with the current step.
@@ -272,6 +279,11 @@ ${ISXOgreEQ2.Encounter.Validation}
   returns: string: JSON, for example {"ok":true,"errors":0,"warnings":0,"fileErrors":0,"ruleErrors":0,"issues":[]}; "" before the first Encounter:Validate.
   example: echo ${ISXOgreEQ2.Encounter.Validation}
   more: https://kannkor.github.io/ISXOgre/EQ2/bot/developer/zone-files/builder
+
+ISXOgreEQ2.Encounter:CloseOptions
+  kind: method of ISXOgreEQ2.Encounter
+  what: Closes the Encounter Options window. The choices stay.
+  example: ISXOgreEQ2.Encounter:CloseOptions
 
 ISXOgreEQ2.Encounter:Debug[switch,value]
   kind: method of ISXOgreEQ2.Encounter
@@ -295,6 +307,24 @@ ISXOgreEQ2.Encounter:List
   kind: method of ISXOgreEQ2.Encounter
   what: Prints this zone's encounter coding to the console: one line per fight with its named mobs, (DISABLED) when switched off, and its file. It always answers, even "No encounter coding for this zone", and is OgreBotAPI.Encounter:List without the for-who.
   example: ISXOgreEQ2.Encounter:List
+
+ISXOgreEQ2.Encounter:OpenOptions
+  kind: method of ISXOgreEQ2.Encounter
+  what: Opens the Encounter Options window, where parts of an encounter can be turned on or off (the same as `ogre encounteroptions`).
+  example: ISXOgreEQ2.Encounter:OpenOptions
+
+ISXOgreEQ2.Encounter:Option[name,value,who]
+  kind: method of ISXOgreEQ2.Encounter
+  what: Sends a change to one encounter option, to the characters the MCP For Who names or the ones you give. With no value it prints what the option is now.
+  arg name (string): The option's name, as `ogre encounter options` lists it.
+  arg value (string, default: none): on, off, toggle, default, or the number or choice the option takes. toggle reads this character's value and sends everyone the opposite, so a group never ends up mixed.
+  arg who (string, default: the MCP For Who): me, group, raid, a character's name or any for-who.
+  example: ISXOgreEQ2.Encounter:Option[Voice_Secretions,toggle,group]
+
+ISXOgreEQ2.Encounter:Options
+  kind: method of ISXOgreEQ2.Encounter
+  what: Lists the options of this zone's encounters in the console: what each is now on this character, its default and its name.
+  example: ISXOgreEQ2.Encounter:Options
 
 ISXOgreEQ2.Encounter:Reload
   kind: method of ISXOgreEQ2.Encounter

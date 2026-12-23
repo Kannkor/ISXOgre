@@ -1,9 +1,540 @@
-# OgreBot for EverQuest II - documentation, Developers (part 11 of 15)
+# OgreBot for EverQuest II - documentation, Developers (part 11 of 16)
 
 OgreBot is in beta testing. For OgreBot Classic see https://kannkor.github.io/ISXOgre/EQ2/
-This file is ONE PIECE of the documentation: Developers (part 11 of 15) - Developers - API reference - ISXOgreEQ2.
+This file is ONE PIECE of the documentation: Developers (part 11 of 16) - Developers - API reference - ISXOgreEQ2.
 The entire documentation in one document: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-full.txt
 Index of every page and of every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms.txt
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/IC.md
+
+# ISXOgreEQ2.IC
+
+## Members
+
+### `FightLimit`
+
+`${ISXOgreEQ2.IC.FightLimit}`
+
+Max time for one fight in seconds (default 3600, saved with the IC settings, 0 for no limit; replaced MaxWait on 2026-12-20). A fight that runs longer is left like a wipe and the zone starts over once, a second one gives the zone up, and a zone file's or a named step's fightLimitMs replaces this there.
+
+**Returns:** int: seconds one fight may run; 0 means no limit.
+
+```text
+echo ${ISXOgreEQ2.IC.FightLimit}
+```
+
+### `FileArgs`
+
+`${ISXOgreEQ2.IC.FileArgs}`
+
+The IC File Args text from the IC window (or set with IC:SetFileArgs or the -fileArgs option). A running zone also sees it in its values as options.fileArgs.
+
+**Returns:** string: the IC File Args text; "" when none.
+
+```text
+echo ${ISXOgreEQ2.IC.FileArgs}
+```
+
+### `FileOption`
+
+`${ISXOgreEQ2.IC.FileOption[n]}`
+
+Whether IC File Option n (1, 2 or 3) is ticked in the IC window; what each one means is up to the zone file. Any n outside 1-3 reads NULL.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | which IC File Option, 1 to 3 |
+
+**Returns:** bool: TRUE when that option is ticked; FALSE when not; NULL for n outside 1-3.
+
+```text
+echo ${ISXOgreEQ2.IC.FileOption[1]}
+```
+
+### `FileOptionLabel`
+
+`${ISXOgreEQ2.IC.FileOptionLabel[n]}`
+
+The text the IC window shows for IC File Option n: a label set with IC:SetFileOptionLabel, else the zone file's own label (the running file, else the one selected in the window), else "IC File Option n". Any n outside 1-3 reads NULL.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | which IC File Option, 1 to 3 |
+
+**Returns:** string: the option's label as shown; NULL for n outside 1-3.
+
+```text
+echo ${ISXOgreEQ2.IC.FileOptionLabel[2]}
+```
+
+### `Loaded`
+
+`${ISXOgreEQ2.IC.Loaded}`
+
+The number of zone files IC has loaded. It reads 0 until IC first reads its folders, which happens on Reload or the first IC call that needs them (reading this member does not load them).
+
+**Returns:** int: how many zone files are loaded; 0 before the first load.
+
+```text
+echo ${ISXOgreEQ2.IC.Loaded}
+```
+
+### `NamedKillLimit`
+
+`${ISXOgreEQ2.IC.NamedKillLimit}`
+
+Max time without a named kill in seconds (default 3600, saved with the IC settings, 0 for no limit; replaced MaxWait on 2026-12-20). A zone that goes longer without killing a named fails, checked only when nobody in the group is in combat, and a zone file's namedKillLimitMs replaces this there.
+
+**Returns:** int: seconds a zone may go without a named kill; 0 means no limit.
+
+```text
+echo ${ISXOgreEQ2.IC.NamedKillLimit}
+```
+
+### `Note`
+
+`${ISXOgreEQ2.IC.Note}`
+
+Why the current or last run ended, such as "reported complete", a failure reason or "by user" after a stop. It is cleared when a new run starts.
+
+**Returns:** string: the end reason of the last run; "" while a run is going or before any.
+
+```text
+echo ${ISXOgreEQ2.IC.Note}
+```
+
+### `Paused`
+
+`${ISXOgreEQ2.IC.Paused}`
+
+Whether IC's own pause is on (set by Pause, the IC window, a halt at end of zone or a no-trade shiny). This is not OgreBot's pause.
+
+**Returns:** bool: TRUE while IC is paused; FALSE otherwise.
+
+```text
+echo ${ISXOgreEQ2.IC.Paused}
+```
+
+### `RunId`
+
+`${ISXOgreEQ2.IC.RunId}`
+
+The id of the current or last run, a short hex text that is new each time a zone file starts. The run's values are also saved as OgreSave/EQ2/IC/runs/&lt;RunId>.json; each run start deletes the ones over 7 days old.
+
+**Returns:** string: the current or last run's id; "" before any zone has started.
+
+```text
+echo ${ISXOgreEQ2.IC.RunId}
+```
+
+### `Running`
+
+`${ISXOgreEQ2.IC.Running}`
+
+Whether a run is in flight: TRUE while IC is zoning in, launching a zone script or running a zone. FALSE when idle, done or failed.
+
+**Returns:** bool: TRUE while a run is zoning in, launching or running; FALSE otherwise.
+
+```text
+echo ${ISXOgreEQ2.IC.Running}
+```
+
+### `RunState`
+
+`${ISXOgreEQ2.IC.RunState}`
+
+Where the current or last run stands, as a word: idle, zoning in, launching, running, done, failed or stopped (ended by End, the X, ogre end ic or ogre ic stop).
+
+**Returns:** string: "idle", "zoning in", "launching", "running", "done", "failed" or "stopped".
+
+```text
+echo ${ISXOgreEQ2.IC.RunState}
+```
+
+### `State`
+
+`${ISXOgreEQ2.IC.State}`
+
+IC's whole state as JSON text: zone files loaded and skipped, its folders, both pauses, the run (state, id, zone, script, step, verdict, both time limits), the list and the lockout table. A bare ${ISXOgreEQ2.IC} returns the same text.
+
+**Returns:** string: IC's state as one JSON object.
+
+```text
+echo ${ISXOgreEQ2.IC.State}
+```
+
+### `Validation`
+
+`${ISXOgreEQ2.IC.Validation}`
+
+The answer of the last IC:Validate, as JSON: ok (true when the file would load), errors and warnings (how many), and issues - one for each line it printed, with the list and the step it belongs to (counted from 1), the message, and whether it is only a warning. Empty until IC:Validate has run.
+
+**Returns:** string: JSON, for example {"ok":true,"errors":0,"warnings":0,"issues":[]}; "" before the first IC:Validate.
+
+```text
+echo ${ISXOgreEQ2.IC.Validation}
+```
+
+More: [developer/zone-files/builder.md](../../zone-files/builder.md)
+
+### `Value`
+
+`${ISXOgreEQ2.IC.Value[key]}`
+
+The run's values that IC publishes for the zone file to read (zone, options, run, list, group and more): bare, the whole document as JSON text; with a key, one dotted key such as zone.fullName or run.completed.1 (arrays count from 1, keys are case-sensitive). True/false values read TRUE or FALSE, objects and arrays read as JSON text, an absent key reads NULL and a key that holds empty text reads empty.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `key` | string |  | a dotted key into the values, such as zone.fullName or options.fileArgs; leave it off for the whole document |
+
+**Returns:** string: the whole values document as JSON, or one value as text; NULL before any run, for an absent key, or for a key that holds empty text.
+
+```text
+echo ${ISXOgreEQ2.IC.Value[zone.fullName]}
+```
+
+### `Verdict`
+
+`${ISXOgreEQ2.IC.Verdict}`
+
+The run's verdict: idle (nothing has run), pending (a run is in flight), completed, completedWithFailures (a steps zone ended but a step did not do its job), failed, or stopped (ended by End, the X, ogre end ic or ogre ic stop - a steps zone, a zone script run or a zone-in alike). A skipped zone reads completed.
+
+**Returns:** string: "idle", "pending", "completed", "completedWithFailures", "failed" or "stopped".
+
+```text
+echo ${ISXOgreEQ2.IC.Verdict}
+```
+
+### `Zone`
+
+`${ISXOgreEQ2.IC.Zone}`
+
+The full zone name (with its difficulty) of the current or last run. It is set when a zone file starts, so while IC is still zoning in it names the last zone.
+
+**Returns:** string: the run's full zone name; "" before any zone has started.
+
+```text
+echo ${ISXOgreEQ2.IC.Zone}
+```
+
+### `ZoneEnd`
+
+`${ISXOgreEQ2.IC.ZoneEnd}`
+
+Where a script zone's zone end stands after it called IC:ZoneEnd: none (not asked), busy (calling the group to the guild hall or staying in the zone), halted (halt at end of zone, waiting for Resume), zoneOut (zone out now), calledGH (the group is in the guild hall, so do not zone out) or ghFailed (the call failed; end the zone as usual). It goes back to none when a new run starts or the run is stopped.
+
+**Returns:** string: "none", "busy", "halted", "zoneOut", "calledGH" or "ghFailed".
+
+```text
+echo ${ISXOgreEQ2.IC.ZoneEnd}
+```
+
+## Methods
+
+### `Check`
+
+`ISXOgreEQ2.IC:Check[zone]`
+
+Prints which zone files claim a zone (exact or prefix match) and whether the zone is available according to the lockout table; no zone means the one you are in. When the table is out of date it asks for a fresh read and says to ask again shortly, except while IC is paused, you are out of the world or a read is already pending, when it only says the table is not fresh.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `zone` | string |  | the zone name to check; leave it off for your current zone |
+
+```text
+ISXOgreEQ2.IC:Check["${Zone.Name}"]
+```
+
+### `Complete`
+
+`ISXOgreEQ2.IC:Complete[note]`
+
+For a zone run by a script: marks the run completed, so it is scored COMPLETED when the script exits, while a script that exits without calling this is scored FAILED. It does not end the run, prints nothing, does nothing when no run is in flight, and a steps zone, which completes itself, refuses it with one line.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `note` | string |  | optional text kept as the run's note; empty gives "reported complete" |
+
+```text
+ISXOgreEQ2.IC:Complete["all nameds killed"]
+```
+
+### `End`
+
+`ISXOgreEQ2.IC:End`
+
+Closes IC out, the same as the IC window's X and `ogre end ic`: the window closes, IC's pause clears, and a running zone and list stop as with Stop. Unlike Stop it does not cancel end-of-list actions already under way and says nothing when nothing is running.
+
+```text
+ISXOgreEQ2.IC:End
+```
+
+### `Fail`
+
+`ISXOgreEQ2.IC:Fail[reason]`
+
+Ends the current run at once as FAILED with the reason, printed on the console; a zone script keeps running, a steps zone stops at its current step without its exit steps, and a zone-in stops its route. Does nothing when no run is in flight.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `reason` | string |  | why it failed; empty gives "the script reported failure", or on a steps zone "IC:Fail was called with no reason" |
+
+```text
+ISXOgreEQ2.IC:Fail["group member missing"]
+```
+
+### `List`
+
+`ISXOgreEQ2.IC:List[filter]`
+
+Prints every loaded zone file (folder, path, zone, difficulties, and [delegates] for one that hands off to another file or a script) and a count. A filter keeps only files whose zone or path contains it, any case, with its words joined by a space.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `filter` | string |  | text to match in the zone name or file path; leave it off to list all |
+
+```text
+ISXOgreEQ2.IC:List[Zobboz]
+```
+
+### `Open`
+
+`ISXOgreEQ2.IC:Open`
+
+Opens the IC window, the same as `ogre ic`. Already open does nothing, and it warns when the UI host is not available.
+
+```text
+ISXOgreEQ2.IC:Open
+```
+
+### `Options`
+
+`ISXOgreEQ2.IC:Options[switches...]`
+
+Sets IC options by switch: -&lt;option> turns a tick-box on and -&lt;option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -fightLimit=, -namedKillLimit=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `switches...` | string |  | one or more option switches, each starting with - |
+
+```text
+ISXOgreEQ2.IC:Options[-loop,-skipShinies=off,-fightLimit=5400]
+```
+
+### `Pause`
+
+`ISXOgreEQ2.IC:Pause`
+
+Turns on IC's own pause, which stops IC moving the zone and the list along while OgreBot, and any fight already under way, keep going. Prints "IC PAUSED" when it changes, and time paused does not count against the time limits.
+
+```text
+ISXOgreEQ2.IC:Pause
+```
+
+### `Queue`
+
+`ISXOgreEQ2.IC:Queue[action,args...]`
+
+Edits the IC list: add,&lt;tier>,&lt;path>, add,&lt;tier>,&lt;zone name> or add,&lt;zone name> adds a zone file, startat,&lt;row>,&lt;N> makes that row start at step N (N of 1 or less clears it), and clear empties the list. No action, or any other word, prints the list, and add or startat without their arguments is refused.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `action` | string |  | add, startat or clear; anything else or nothing prints the list |
+| `args...` | string |  | the action's arguments: a tier and path or a zone name for add, a row and step number for startat |
+
+```text
+ISXOgreEQ2.IC:Queue[add,default,"Rage of Cthurath/_04_Zon_Zobboz_The_Graftwerk.json"]
+```
+
+### `Refresh`
+
+`ISXOgreEQ2.IC:Refresh`
+
+Marks IC's cached zone lockout table out of date, so the next check reads it from the game again. Prints "lock table invalidated - it re-seeds on the next check".
+
+```text
+ISXOgreEQ2.IC:Refresh
+```
+
+### `Reload`
+
+`ISXOgreEQ2.IC:Reload`
+
+Re-reads every zone file from IC's folders and prints "N zone(s) from M file(s) - X skipped, Y warning(s)". Same as the IC window's Reload and `ogre ic reload`.
+
+```text
+ISXOgreEQ2.IC:Reload
+```
+
+### `Resume`
+
+`ISXOgreEQ2.IC:Resume`
+
+Clears IC's own pause and prints "IC resumed" when it changes. It is also how you go on after a halt at end of zone or a pause for a no-trade shiny.
+
+```text
+ISXOgreEQ2.IC:Resume
+```
+
+### `Run`
+
+`ISXOgreEQ2.IC:Run[tier,relPath]`
+
+Starts one zone file (not the list): when you are not in its zone and the travel data knows the way, IC first takes the group there (into the file's only variant - a file with several must be queued with one), then a zone that hands off to a script launches it with no arguments (the script reads ${ISXOgreEQ2.IC.Value}) and a steps zone runs its own steps. It refuses with a console line when you are not in the world, a run is already in flight, IC is paused, OgreBot has no profile loaded, the file is missing, not valid or disabled, or it names several variants and you are not in its zone.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `tier` | string |  | which zone file folder: default (the shipped files) or custom (your own, under OgreSave/EQ2/IC/custom) |
+| `relPath` | string |  | the zone file's path inside that folder; further arguments are joined to it with a space |
+
+```text
+ISXOgreEQ2.IC:Run[default,"Rage of Cthurath/_04_Zon_Zobboz_The_Graftwerk.json"]
+```
+
+### `RunList`
+
+`ISXOgreEQ2.IC:RunList[row]`
+
+Starts the queued list from a row (1-based, default the top); a row the queue does not have, or one that is not a number, prints "no row N (the queue has M)" and starts nothing. It refuses with a console line when you are not in the world, a run or the end-of-list actions are still going, or the queue is empty.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `row` | int | `1` | the list row to start at, counting from 1 |
+
+```text
+ISXOgreEQ2.IC:RunList[2]
+```
+
+### `SetFightLimit`
+
+`ISXOgreEQ2.IC:SetFightLimit[seconds]`
+
+Sets Max time for one fight in seconds and saves it, 0 for no limit (replaced SetMaxWait on 2026-12-20). A fraction rounds up, a number below 0 becomes 1 and a huge one is held at the largest value, while text that is not a number (or no argument) changes nothing, each with a console line.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `seconds` | number |  | seconds one fight may run; 0 means no limit |
+
+```text
+ISXOgreEQ2.IC:SetFightLimit[5400]
+```
+
+### `SetFileArgs`
+
+`ISXOgreEQ2.IC:SetFileArgs[text]`
+
+Sets the IC File Args text and saves it; no argument clears it. Only the first argument is used, so quote text that holds commas.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `text` | string |  | the new IC File Args text; empty clears it |
+
+```text
+ISXOgreEQ2.IC:SetFileArgs["fast loot"]
+```
+
+### `SetFileOptionLabel`
+
+`ISXOgreEQ2.IC:SetFileOptionLabel[n,text]`
+
+Sets the text the IC window shows for IC File Option n (1-3); empty text goes back to the zone file's own label or "IC File Option n". The label is cleared when the next zone starts, and n outside 1-3 prints a warning.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `n` | int |  | which IC File Option, 1 to 3 |
+| `text` | string |  | the label to show; empty restores the default |
+
+```text
+ISXOgreEQ2.IC:SetFileOptionLabel[1,"Kill the optional named"]
+```
+
+### `SetNamedKillLimit`
+
+`ISXOgreEQ2.IC:SetNamedKillLimit[seconds]`
+
+Sets Max time without a named kill in seconds and saves it, 0 for no limit (replaced SetMaxWait on 2026-12-20). A fraction rounds up, a number below 0 becomes 1 and a huge one is held at the largest value, while text that is not a number (or no argument) changes nothing, each with a console line.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `seconds` | number |  | seconds a zone may go without a named kill; 0 means no limit |
+
+```text
+ISXOgreEQ2.IC:SetNamedKillLimit[5400]
+```
+
+### `Status`
+
+`ISXOgreEQ2.IC:Status`
+
+Prints IC's report on the console: zone files loaded and their folders, both pauses, the lockout table, the run, its verdict and both time limits, the current step, the list and the options that are on. Same as `ogre ic status`.
+
+```text
+ISXOgreEQ2.IC:Status
+```
+
+### `Stop`
+
+`ISXOgreEQ2.IC:Stop`
+
+Stops the run and the list where they stand and clears IC's pause: a zone script is no longer tracked but is NOT ended, and a steps zone stops at its current step without running its exit steps. With nothing running it cancels end-of-list actions still under way, or prints "nothing is running" (same as the IC window's End and `ogre ic stop`).
+
+```text
+ISXOgreEQ2.IC:Stop
+```
+
+### `Validate`
+
+`ISXOgreEQ2.IC:Validate[tier,path]`
+
+Checks one zone file by the same rules the Instance Controller uses when it loads zone files, and changes nothing: a file on disk by its tier and path (the same as `ogre ic validate`), or the base64 text of a zone file's JSON. It prints whether the file would load and each problem, and keeps the answer for IC.Validation.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `tier` | string |  | The root the zone file is in: default or custom. With no path, this one argument is read as the base64 text of a zone file's JSON. |
+| `path` | string | `none` | The zone file's path inside that root, ending in .json. |
+
+```text
+ISXOgreEQ2.IC:Validate[custom,"My_Zone.json"]
+```
+
+More: [developer/zone-files/builder.md](../../zone-files/builder.md)
+
+### `Value`
+
+`ISXOgreEQ2.IC:Value[key]`
+
+Prints the run's values on the console: no key prints the whole document and the path of its saved copy, a dotted key prints one value, "" (empty) for empty text, or "NULL (absent)". Before any run it prints "no values - nothing has run yet"; a script reads values with ${ISXOgreEQ2.IC.Value[key]} instead.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `key` | string |  | a dotted key such as zone.fullName; leave it off to print the whole document |
+
+```text
+ISXOgreEQ2.IC:Value[zone.fullName]
+```
+
+### `Wipe`
+
+`ISXOgreEQ2.IC:Wipe`
+
+Declares a wipe now: a steps zone that is running its enter or steps list stops and runs its wipe recovery. Out of the world, or with no such zone running, it prints why and does nothing.
+
+```text
+ISXOgreEQ2.IC:Wipe
+```
+
+### `ZoneEnd`
+
+`ISXOgreEQ2.IC:ZoneEnd`
+
+Called by a zone script where it would zone out: IC runs the zone end a steps zone gets (halt at end of zone, then Call to GH after each zone or Stay in zone until a zone is ready, as ticked), and the script then reads ${ISXOgreEQ2.IC.ZoneEnd} until it is not busy or halted. With no zone script running, or on a steps zone, it prints a warning and does nothing.
+
+```text
+ISXOgreEQ2.IC:ZoneEnd
+```
 
 
 ---
@@ -2480,784 +3011,4 @@ Stops both halves of a quiver refill, the bag moves and the ammo depot pull it s
 
 ```text
 ISXOgreEQ2.Quiver:Stop
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Radar.md
-
-# ISXOgreEQ2.Radar
-
-## Methods
-
-### `Budget`
-
-`ISXOgreEQ2.Radar:Budget[n,ms]`
-
-The read budget: how many actors a pulse may read their slow fields, and how old a slow field may get. With no argument it prints both; an age out of range is refused, but the actor count is still written.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `n` | int |  | Actors per pulse, 0-5000. Optional. |
-| `ms` | int |  | The oldest a slow field may get, 0-600000 ms. Optional. |
-
-```text
-ISXOgreEQ2.Radar:Budget[60,3000]
-```
-
-### `Cap`
-
-`ISXOgreEQ2.Radar:Cap[n]`
-
-Draws only the nearest n blips, where 0 means no cap; it bounds what is drawn, not what is read. With no argument it prints the cap, and out of range is refused.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `n` | int |  | The cap, 0-5000. Optional. |
-
-```text
-ISXOgreEQ2.Radar:Cap[200]
-```
-
-### `CfgPath`
-
-`ISXOgreEQ2.Radar:CfgPath`
-
-Prints the path of the radar's settings file.
-
-```text
-ISXOgreEQ2.Radar:CfgPath
-```
-
-### `CfgSave`
-
-`ISXOgreEQ2.Radar:CfgSave`
-
-Writes the settings the panel left in the host store to the radar's settings file, and says whether it worked. The Save button sends this.
-
-```text
-ISXOgreEQ2.Radar:CfgSave
-```
-
-### `Chunk`
-
-`ISXOgreEQ2.Radar:Chunk[n]`
-
-Spreads a refresh over frames: n actors a frame, 0 to 500, where 0 means the whole refresh on one frame. With no argument it prints it.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `n` | int |  | Actors per frame, 0-500. Optional. |
-
-```text
-ISXOgreEQ2.Radar:Chunk[50]
-```
-
-### `Click`
-
-`ISXOgreEQ2.Radar:Click[word]`
-
-on lets the mouse pass through the panel to the game; off captures it again. A click-through panel can never be clicked back, so this is the way out.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | on or off (any yes or no word). With neither it prints the usage. |
-
-```text
-ISXOgreEQ2.Radar:Click[off]
-```
-
-### `Dump`
-
-`ISXOgreEQ2.Radar:Dump[n]`
-
-Prints the first n blips of the last snapshot to the console.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `n` | int |  | How many. 10 when absent. |
-
-```text
-ISXOgreEQ2.Radar:Dump[25]
-```
-
-### `Fields`
-
-`ISXOgreEQ2.Radar:Fields[word]`
-
-full reads level, health and con on the slow budget; lean stops reading them, so they stop updating. It is not saved, and any other word prints the usage.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | lean or full. |
-
-```text
-ISXOgreEQ2.Radar:Fields[lean]
-```
-
-### `Help`
-
-`ISXOgreEQ2.Radar:Help`
-
-Prints every radar word to the console, the same as `ogre radar help`.
-
-```text
-ISXOgreEQ2.Radar:Help
-```
-
-### `LoadTest`
-
-`ISXOgreEQ2.Radar:LoadTest[range,labels,glide]`
-
-Panel only: widens the zoom so that many blips are really drawn, for measuring a loaded panel.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `range` | int |  | The range to draw. 400 when absent. |
-| `labels` | string |  | on to draw labels. Optional. |
-| `glide` | string |  | on to glide. Optional. |
-
-```text
-ISXOgreEQ2.Radar:LoadTest[800,on,on]
-```
-
-### `MaxRate`
-
-`ISXOgreEQ2.Radar:MaxRate[n]`
-
-Never refreshes faster than n a second, where 0 means no ceiling and a number outside 0-240 is clamped. Without the number it prints the usage.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `n` | int |  | The ceiling. Required. |
-
-```text
-ISXOgreEQ2.Radar:MaxRate[30]
-```
-
-### `Off`
-
-`ISXOgreEQ2.Radar:Off`
-
-Stops scanning and closes the panel, the same as `ogre end radar` and the panel's X.
-
-```text
-ISXOgreEQ2.Radar:Off
-```
-
-### `On`
-
-`ISXOgreEQ2.Radar:On`
-
-Starts scanning and opens the panel, the same as bare `ogre radar`. On a radar already on and open it says nothing.
-
-```text
-ISXOgreEQ2.Radar:On
-```
-
-### `Panel`
-
-`ISXOgreEQ2.Radar:Panel[word]`
-
-The panel only, scanning left as it is: on opens it, off closes it, reload reads radar.html and radar.js from disk again. Any other word prints the usage.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | on, off or reload. |
-
-```text
-ISXOgreEQ2.Radar:Panel[reload]
-```
-
-### `Parity`
-
-`ISXOgreEQ2.Radar:Parity`
-
-Prints every field of every blip in the last snapshot, one line each sorted by id, so two captures compare as a line diff. It reads the snapshot only.
-
-```text
-ISXOgreEQ2.Radar:Parity
-```
-
-### `Perf`
-
-`ISXOgreEQ2.Radar:Perf[word]`
-
-Prints the radar's cost report to the console. With reset it clears the counters, so the next report covers from now.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | reset. Optional. |
-
-```text
-ISXOgreEQ2.Radar:Perf
-```
-
-### `Push`
-
-`ISXOgreEQ2.Radar:Push[word]`
-
-off stops handing snapshots to the panel while refreshes still run, so Perf shows the data cost alone; on hands them over again.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | on or off (any yes or no word). With neither it prints the usage. |
-
-```text
-ISXOgreEQ2.Radar:Push[off]
-```
-
-### `Quest`
-
-`ISXOgreEQ2.Radar:Quest[word]`
-
-on makes the radar read UpdatesMyQuest for the panel's quest-only filter and off stops it, so it costs nothing unless it is used. With no argument it prints the setting.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | on or off. Optional. |
-
-```text
-ISXOgreEQ2.Radar:Quest[on]
-```
-
-### `QuestNpc`
-
-`ISXOgreEQ2.Radar:QuestNpc[word]`
-
-on makes the radar find quest NPCs for the panel's quest NPC filter and off stops it. With no argument it prints the setting.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | on or off. Optional. |
-
-```text
-ISXOgreEQ2.Radar:QuestNpc[on]
-```
-
-### `Radius`
-
-`ISXOgreEQ2.Radar:Radius[n]`
-
-Sets the display radius in game units; the panel applies it, so no game read is saved. With no argument it prints the radius, and out of range is refused.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `n` | int |  | The radius, 5-500. Optional. |
-
-```text
-ISXOgreEQ2.Radar:Radius[150]
-```
-
-### `Rate`
-
-`ISXOgreEQ2.Radar:Rate[hz]`
-
-Sets refreshes per second, where 0 means every pulse. With no argument it prints the rate, and out of range is refused.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `hz` | int |  | The rate, 0-60. Optional. |
-
-```text
-ISXOgreEQ2.Radar:Rate[20]
-```
-
-### `Reload`
-
-`ISXOgreEQ2.Radar:Reload`
-
-Reads radar.html and radar.js from disk again and redraws the panel, with no rebuild and no client restart.
-
-```text
-ISXOgreEQ2.Radar:Reload
-```
-
-### `Scan`
-
-`ISXOgreEQ2.Radar:Scan`
-
-Forces one refresh on the next pulse, ignoring the rate.
-
-```text
-ISXOgreEQ2.Radar:Scan
-```
-
-### `Settings`
-
-`ISXOgreEQ2.Radar:Settings`
-
-Opens the panel's settings drawer and forces mouse capture on while it is open, so it works on a click-through or borderless panel.
-
-```text
-ISXOgreEQ2.Radar:Settings
-```
-
-### `Shake`
-
-`ISXOgreEQ2.Radar:Shake[word,rotate]`
-
-Panel only: synthetic blip motion every tick, no running required. on starts it, anything else stops it; a second argument of on rotates as well.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | on or off (any yes or no word). With neither it prints the usage. |
-| `rotate` | string |  | on to rotate too. Optional. |
-
-```text
-ISXOgreEQ2.Radar:Shake[on,on]
-```
-
-### `Status`
-
-`ISXOgreEQ2.Radar:Status`
-
-Prints the radar's state to the console: scanning, panel, push, radius, rate, fields, chunk and cap, what the rate really works out to, where the actors come from, the last snapshot and the settings file.
-
-```text
-ISXOgreEQ2.Radar:Status
-```
-
-### `Target`
-
-`ISXOgreEQ2.Radar:Target[id]`
-
-Targets an actor through the targeting arbiter on the radar's next pulse: what a blip click sends. No id prints the usage; an id that reads as 0 is refused.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `id` | string |  | The actor id. Required. |
-
-```text
-ISXOgreEQ2.Radar:Target[12345]
-```
-
-### `TestPattern`
-
-`ISXOgreEQ2.Radar:TestPattern[word]`
-
-A pink dot orbits the scope on the panel's own clock, with no game data, so the eye can judge the panel's smoothness alone.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | on or off (any yes or no word). With neither it prints the usage. |
-
-```text
-ISXOgreEQ2.Radar:TestPattern[on]
-```
-
-### `Toggle`
-
-`ISXOgreEQ2.Radar:Toggle`
-
-Turns the radar on with its panel if it is off, and off if it is on.
-
-```text
-ISXOgreEQ2.Radar:Toggle
-```
-
-### `TypeLive`
-
-`ISXOgreEQ2.Radar:TypeLive[word]`
-
-on reads Type every pass, so a corpse draws as a corpse on the next refresh; off puts Type on the slow budget. With no argument it prints the setting.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | on or off. Optional. |
-
-```text
-ISXOgreEQ2.Radar:TypeLive[on]
-```
-
-### `UiDump`
-
-`ISXOgreEQ2.Radar:UiDump[word]`
-
-Prints what the panel itself reports: draw rate, render cost and JS errors, or says it has published nothing. With reset it clears the panel's held peaks.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `word` | string |  | reset. Optional. |
-
-```text
-ISXOgreEQ2.Radar:UiDump
-```
-
-### `UiEcho`
-
-`ISXOgreEQ2.Radar:UiEcho[words]`
-
-Prints its words to the console: the panel's way of putting a value where a redirect can capture it.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `words` | string |  | What to print, joined with spaces. |
-
-```text
-ISXOgreEQ2.Radar:UiEcho[hello]
-```
-
-### `UiReset`
-
-`ISXOgreEQ2.Radar:UiReset`
-
-Puts the panel's look back to its defaults, for a look that left nothing on screen to click. It is not saved until you press Save in the drawer.
-
-```text
-ISXOgreEQ2.Radar:UiReset
-```
-
-### `Verify`
-
-`ISXOgreEQ2.Radar:Verify`
-
-Compares the held actor index against a fresh scan and names any drift on the console; on drift it rebuilds the index and clears the radar's field cache. The Verify button sends this.
-
-```text
-ISXOgreEQ2.Radar:Verify
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Refine.md
-
-# ISXOgreEQ2.Refine
-
-## Methods
-
-### `Bags`
-
-`ISXOgreEQ2.Refine:Bags[bags...]`
-
-Sets which carried bags (1 to 6) a refine run scans - bags 1 and 2 by default - and echoes the new list. A missing list is refused with a console line, anything that is not bag numbers, all or none prints the usage line and changes nothing, and the setting is not saved.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `bags...` | string |  | bag numbers 1 to 6, as separate arguments or one list such as 1,2,5; each digit is one bag, so 12 means bags 1 and 2; or all / none |
-
-```text
-ISXOgreEQ2.Refine:Bags[1,2,3]
-```
-
-### `Plan`
-
-`ISXOgreEQ2.Refine:Plan`
-
-A dry run: scans the selected bags with the current settings and prints each item a run would refine (bag, slot, quantity, name) and why the others were skipped. Nothing is refined, and out of the world it only prints a warning.
-
-```text
-ISXOgreEQ2.Refine:Plan
-```
-
-### `Rare`
-
-`ISXOgreEQ2.Refine:Rare[value]`
-
-Turns refining of Rare resources on or off (off by default) and echoes the new setting. A missing value is refused with a console line, a value that is not on or off prints the usage line, and the setting is not saved.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `value` | string |  | on or off (1 / 0 and true / false also work) |
-
-```text
-ISXOgreEQ2.Refine:Rare[off]
-```
-
-### `Raw`
-
-`ISXOgreEQ2.Refine:Raw[value]`
-
-Turns refining of Raw resources on or off (on by default) and echoes the new setting. A missing value is refused with a console line, a value that is not on or off prints the usage line, and the setting is not saved.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `value` | string |  | on or off (1 / 0 and true / false also work) |
-
-```text
-ISXOgreEQ2.Refine:Raw[on]
-```
-
-### `Reload`
-
-`ISXOgreEQ2.Refine:Reload`
-
-Re-reads the refiner's resource list now: the shipped files under Ogre/EQ2/Refine/default plus your own under OgreSave/EQ2/Refine/custom. It echoes how many resources loaded, and a warning for any file it could not read or when no files were found.
-
-```text
-ISXOgreEQ2.Refine:Reload
-```
-
-### `Rewards`
-
-`ISXOgreEQ2.Refine:Rewards[value]`
-
-When on, every reward window that appears while a refine run is in progress is accepted automatically - including ones unrelated to refining, such as a quest reward. Off by default; a missing value is refused with a console line, and the setting is not saved.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `value` | string |  | on or off (1 / 0 and true / false also work) |
-
-```text
-ISXOgreEQ2.Refine:Rewards[off]
-```
-
-### `Start`
-
-`ISXOgreEQ2.Refine:Start`
-
-Starts one background pass over the selected carried bags: for each Raw or Rare resource on the refiner's list (provisioner resources skipped) it uses your Refine ability, refines the item until the stack is gone or a try limit is reached, and answers the refine confirm window itself while the run lasts. It refuses with a console line when a run is already going, you are not in the world, the resource list is empty, you lack the Refine ability, or Raw and Rare are both off.
-
-```text
-ISXOgreEQ2.Refine:Start
-```
-
-### `Status`
-
-`ISXOgreEQ2.Refine:Status`
-
-Prints the refiner's state to the console: how many resources its list holds, whether Raw and Rare are on, which bags it scans, whether reward windows are auto-accepted, and the progress of a run in flight, then the usage line. The same as `ogre refine` or `ogre refine status`.
-
-```text
-ISXOgreEQ2.Refine:Status
-```
-
-### `Stop`
-
-`ISXOgreEQ2.Refine:Stop`
-
-Stops a refine run in progress, the same as `ogre end refine`. When nothing is running it prints "refine: not running." to the console.
-
-```text
-ISXOgreEQ2.Refine:Stop
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/ReplenishNames.md
-
-# ISXOgreEQ2.ReplenishNames
-
-## Methods
-
-### `Reload`
-
-`ISXOgreEQ2.ReplenishNames:Reload`
-
-Re-reads both replenish name files now, warning in the console about any problem it finds, then prints the same report as ReplenishNames:Show. A changed file is picked up on its next use anyway, so this is only needed to see the result straight away.
-
-```text
-ISXOgreEQ2.ReplenishNames:Reload
-```
-
-### `Show`
-
-`ISXOgreEQ2.ReplenishNames:Show`
-
-Prints the fallback potion, food and drink names the replenish options use when nothing better is set, plus where the shipped file and your own file (OgreSave/EQ2/Replenish/custom/replenish-names.json) live. The files are re-read first when either has changed since the last read.
-
-```text
-ISXOgreEQ2.ReplenishNames:Show
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/SafeFall.md
-
-# ISXOgreEQ2.SafeFall
-
-## Methods
-
-### `End`
-
-`ISXOgreEQ2.SafeFall:End`
-
-Stops the trainer and closes the window, the same as `ogre end safefall` and the window's X. It takes no arguments.
-
-```text
-ISXOgreEQ2.SafeFall:End
-```
-
-### `Help`
-
-`ISXOgreEQ2.SafeFall:Help`
-
-Prints the `ogre safefall` usage to the console.
-
-```text
-ISXOgreEQ2.SafeFall:Help
-```
-
-### `Off`
-
-`ISXOgreEQ2.SafeFall:Off`
-
-Stops the trainer on the next tick and leaves the window up. It takes no arguments.
-
-```text
-ISXOgreEQ2.SafeFall:Off
-```
-
-### `On`
-
-`ISXOgreEQ2.SafeFall:On[ticks]`
-
-Arms the trainer: on the next tick it flies up, falls and repeats, gaining flight time as it goes. Already running, it restarts; a bad value prints why and the usage.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `ticks` | int |  | Flight time in tenths of a second, 5 to 600. Optional: 30 when left out. |
-
-```text
-ISXOgreEQ2.SafeFall:On[45]
-```
-
-### `Open`
-
-`ISXOgreEQ2.SafeFall:Open`
-
-Opens the Safe Fall Trainer window. It takes no arguments.
-
-```text
-ISXOgreEQ2.SafeFall:Open
-```
-
-### `Status`
-
-`ISXOgreEQ2.SafeFall:Status`
-
-Prints the trainer's state and usage to the console, the same as bare `ogre safefall`. It takes no arguments.
-
-```text
-ISXOgreEQ2.SafeFall:Status
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Scheduler.md
-
-# ISXOgreEQ2.Scheduler
-
-## Members
-
-### `Active`
-
-`${ISXOgreEQ2.Scheduler.Active[key]}`
-
-Whether a timer with this key still has a fire pending. Keys ignore case; a one-shot timer reads FALSE once it has fired.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `key` | string |  | the timer's key (its event name unless it was armed with -key) |
-
-**Returns:** bool: TRUE when a fire is still pending for this key; FALSE when there is no such timer.
-
-```text
-echo ${ISXOgreEQ2.Scheduler.Active[MyTimerEvent]}
-```
-
-### `Count`
-
-`${ISXOgreEQ2.Scheduler.Count}`
-
-How many keyed timers are pending in the scheduler. The encounter engine's timers live in the same table, so they count too.
-
-**Returns:** int: number of pending keyed timers.
-
-```text
-echo ${ISXOgreEQ2.Scheduler.Count}
-```
-
-### `Remaining`
-
-`${ISXOgreEQ2.Scheduler.Remaining[key]}`
-
-Milliseconds until the next fire of the timer with this key. Reads 0 when there is no such timer or it is due now.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `key` | string |  | the timer's key (its event name unless it was armed with -key) |
-
-**Returns:** int64: milliseconds to the next fire; 0 when there is no such timer or it is due.
-
-```text
-echo ${ISXOgreEQ2.Scheduler.Remaining[MyTimerEvent]}
-```
-
-## Methods
-
-### `Cancel`
-
-`ISXOgreEQ2.Scheduler:Cancel[key]`
-
-Stops the timer with this key before it fires again. Keys ignore case, and a key with no timer does nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `key` | string |  | the timer's key (its event name unless it was armed with -key) |
-
-```text
-ISXOgreEQ2.Scheduler:Cancel[MyTimerEvent]
-```
-
-### `ClearNonPersistent`
-
-`ISXOgreEQ2.Scheduler:ClearNonPersistent`
-
-Cancels every script and encounter timer that was not armed with -persistent, and leaves the bot's own pending delayed casts and actions. Finishing a zone clears every non-persistent timer, the bot's included.
-
-```text
-ISXOgreEQ2.Scheduler:ClearNonPersistent
-```
-
-### `FireEvent`
-
-`ISXOgreEQ2.Scheduler:FireEvent[delay,eventName,payload,-persistent,-key]`
-
-Fires the LavishScript event eventName once after the delay, always with exactly one argument (the payload, or an empty string). Arming a key that is already pending replaces that timer, and unless -persistent is given the timer is dropped when you finish zoning; a bad delay such as 30x fires nothing and warns on the console.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `delay` | string |  | how long to wait: a whole number of milliseconds, or a number with ms, s, m or h (30s, 1.5s, 2m) |
-| `eventName` | string |  | the LavishScript event to fire |
-| `payload` | string | `""` | the one argument passed to the event; the first extra word not starting with a dash |
-| `-persistent` | switch | `off` | keep the timer across zoning |
-| `-key` | switch | `the event name` | -key &lt;k>: the timer's key, case-insensitive |
-
-```text
-ISXOgreEQ2.Scheduler:FireEvent[5s,MyTimerEvent,hello]
-```
-
-### `FireEventEvery`
-
-`ISXOgreEQ2.Scheduler:FireEventEvery[interval,eventName,repeats,payload,-persistent,-key]`
-
-Fires the LavishScript event eventName every interval, repeats times, always with exactly one argument (the payload, or an empty string); a missing, 0 or negative repeats means forever. Re-arming a pending key replaces it, and unless -persistent is given the timer is dropped when you finish zoning; a bad interval fires nothing and warns on the console.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `interval` | string |  | time between fires: a whole number of milliseconds, or a number with ms, s, m or h; the first fire comes one interval after the call |
-| `eventName` | string |  | the LavishScript event to fire |
-| `repeats` | int | `forever` | how many times to fire; 0 or less fires until cancelled |
-| `payload` | string | `""` | the one argument passed to the event; the first extra word not starting with a dash |
-| `-persistent` | switch | `off` | keep the timer across zoning |
-| `-key` | switch | `the event name` | -key &lt;k>: the timer's key, case-insensitive |
-
-```text
-ISXOgreEQ2.Scheduler:FireEventEvery[10s,MyTimerEvent,6,tick]
-```
-
-### `Spew`
-
-`ISXOgreEQ2.Scheduler:Spew`
-
-Prints every pending keyed timer to the console, the encounter engine's included: a count line, then one line per timer with its key, event, milliseconds to the next fire, how many times it has fired, and whether it is persistent.
-
-```text
-ISXOgreEQ2.Scheduler:Spew
 ```

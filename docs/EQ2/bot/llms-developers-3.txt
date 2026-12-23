@@ -1,7 +1,7 @@
-# OgreBot for EverQuest II - documentation, Developers (part 3 of 15)
+# OgreBot for EverQuest II - documentation, Developers (part 3 of 16)
 
 OgreBot is in beta testing. For OgreBot Classic see https://kannkor.github.io/ISXOgre/EQ2/
-This file is ONE PIECE of the documentation: Developers (part 3 of 15) - Developers - API reference - OgreBotAPI.
+This file is ONE PIECE of the documentation: Developers (part 3 of 16) - Developers - API reference - OgreBotAPI.
 The entire documentation in one document: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-full.txt
 Index of every page and of every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms.txt
 
@@ -1897,6 +1897,22 @@ echo ${OgreBotAPI.Actors.CountByType[NPC,-distance,20]}
 ```
 
 *Was (OldBot):* `OgreBotAPI.GetActorCountByType`
+
+### `FindIDs`
+
+`${OgreBotAPI.Actors.FindIDs[filter]}`
+
+Finds every actor that matches an actor filter and gives their ids, nearest first. It reads the actor list the bot already keeps, so a script can ask often; read anything else about an actor by its id.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `filter` | string |  | an ISXEQ2 actor filter, in quotes; put text inside it in single quotes (Name == 'a gnoll' && !IsDead && Distance &lt; 30) |
+
+**Returns:** string: the ids with \| between them (take one with .Token[1,\|]); empty when nothing matches, so check .NotNULLOrEmpty before you split it; NULL when it cannot be answered - no filter, a filter it cannot read, or the first 2-3 seconds after zoning in.
+
+```text
+echo ${OgreBotAPI.Actors.FindIDs["Name == 'a gnoll' && !IsDead && Distance < 30"]}
+```
 
 ### `IsPC`
 

@@ -58,6 +58,22 @@ The number of encounter files loaded, across every zone. It changes when a reloa
 echo ${ISXOgreEQ2.Encounter.Loaded}
 ```
 
+### `OptionValues`
+
+`ISXOgreEQ2.Encounter.OptionValues[names]`
+
+This character's encounter option values for the names given, in the same order with \| between them. A name no fight file here declares reads ?.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `names` | string |  | One option name, or several with \| between them. |
+
+**Returns:** string
+
+```text
+echo ${ISXOgreEQ2.Encounter.OptionValues[Voice_Secretions]}
+```
+
 ### `Sequences`
 
 `${ISXOgreEQ2.Encounter.Sequences}`
@@ -85,6 +101,16 @@ echo ${ISXOgreEQ2.Encounter.Validation}
 More: [developer/zone-files/builder.md](../../zone-files/builder.md)
 
 ## Methods
+
+### `CloseOptions`
+
+`ISXOgreEQ2.Encounter:CloseOptions`
+
+Closes the Encounter Options window. The choices stay.
+
+```text
+ISXOgreEQ2.Encounter:CloseOptions
+```
 
 ### `Debug`
 
@@ -133,6 +159,42 @@ Prints this zone's encounter coding to the console: one line per fight with its 
 
 ```text
 ISXOgreEQ2.Encounter:List
+```
+
+### `OpenOptions`
+
+`ISXOgreEQ2.Encounter:OpenOptions`
+
+Opens the Encounter Options window, where parts of an encounter can be turned on or off (the same as `ogre encounteroptions`).
+
+```text
+ISXOgreEQ2.Encounter:OpenOptions
+```
+
+### `Option`
+
+`ISXOgreEQ2.Encounter:Option[name,value,who]`
+
+Sends a change to one encounter option, to the characters the MCP For Who names or the ones you give. With no value it prints what the option is now.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | The option's name, as `ogre encounter options` lists it. |
+| `value` | string | `none` | on, off, toggle, default, or the number or choice the option takes. toggle reads this character's value and sends everyone the opposite, so a group never ends up mixed. |
+| `who` | string | `the MCP For Who` | me, group, raid, a character's name or any for-who. |
+
+```text
+ISXOgreEQ2.Encounter:Option[Voice_Secretions,toggle,group]
+```
+
+### `Options`
+
+`ISXOgreEQ2.Encounter:Options`
+
+Lists the options of this zone's encounters in the console: what each is now on this character, its default and its name.
+
+```text
+ISXOgreEQ2.Encounter:Options
 ```
 
 ### `Reload`

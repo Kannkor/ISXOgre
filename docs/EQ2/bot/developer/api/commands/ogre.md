@@ -479,7 +479,7 @@ ogre effecttracker on
 
 ## `encounter`
 
-`ogre encounter [reload [changed]|debug comms|steps on|off|sequences]`
+`ogre encounter [option <name> [on|off|toggle|default|<value>] [<who>]|options|reload [changed]|debug comms|steps on|off|sequences]`
 
 Encounter authoring: reload the json from disk, toggle the debug echoes, list live sequences
 
@@ -492,6 +492,14 @@ Encounter authoring: reload the json from disk, toggle the debug echoes, list li
 ```text
 ogre encounter reload
 ```
+
+## `encounteroptions`
+
+`ogre encounteroptions`
+
+Also: `ogre fightoptions`, `ogre fo`
+
+Turn parts of an encounter on or off, for you or your group (`ogre end encounteroptions` closes it)
 
 ## `encounterrecorder`
 

@@ -1,2665 +1,1582 @@
-# OgreBot for EverQuest II - documentation, Developers (part 13 of 15)
+# OgreBot for EverQuest II - documentation, Developers (part 13 of 16)
 
 OgreBot is in beta testing. For OgreBot Classic see https://kannkor.github.io/ISXOgre/EQ2/
-This file is ONE PIECE of the documentation: Developers (part 13 of 15) - Developers - API reference - Commands.
+This file is ONE PIECE of the documentation: Developers (part 13 of 16) - Developers - API reference; Developers - API reference - Commands.
 The entire documentation in one document: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-full.txt
 Index of every page and of every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms.txt
 
 
 ---
 
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/commands/ogre.md
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogrex.md
 
-# `ogre` commands
+# ISXOgreX
 
-## `abilitydetails`
+The core extension: `${ISXOgreX}` and the objects under it.
 
-`ogre abilitydetails [name or id]`
+## ISXOgreX
 
-Show every field your ability export holds for an ability, with a search
+### Members
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `<name or id>` | text | the window opens with nothing picked | An ability's name or ID: a base name picks the rank the bot uses, a rank's full name or an ID picks exactly that rank, and the search box is filled in with it. |
+#### `Auth`
 
-```text
-ogre abilitydetails Kick
-```
+`${ISXOgreX.Auth}`
 
-## `account`
+The login status object. Read its members: Authenticated, AccessLevel, Username and Status.
 
-`ogre account`
+All of it: [ISXOgreX.Auth](#isxogrexauth)
 
-Show this session's account and access level
+**Returns:** ogrexauth: the login status object; as text it reads ISXOgreX.Auth.
 
 ```text
-ogre account
+echo ${ISXOgreX.Auth.Status}
 ```
 
-## `ae`
+#### `Console`
 
-`ogre ae [-nogui] [-targets <n>] [-list]`
+`${ISXOgreX.Console}`
 
-Also: `ogre abilityefficiency`
+The Ogre console object. It has no members of its own; call its methods, such as ISXOgreX.Console:Toggle.
 
-Your abilities' damage / (cast + recovery), at 1 to n targets: a window, or -nogui for the report file
+All of it: [ISXOgreX.Console](#isxogrexconsole)
 
+**Returns:** ogrexconsole: the console object (methods only); as text it reads ISXOgreX.Console.
+
 ```text
-ogre ae
+echo ${ISXOgreX.Console}
 ```
 
-## `afk`
+#### `Login`
 
-`ogre afk [0|on|off]`
+`${ISXOgreX.Login}`
 
-Also: `ogre antiafk`
+The login box object. ISXOgreX.Login:Show opens the login box, and ISXOgreX.Login:Submit[username,password] saves a login and logs in again with it.
 
-Keep the session alive (bare = silent; 0 = noisy; off = stop)
+All of it: [ISXOgreX.Login](#isxogrexlogin)
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `0` | word | bare `ogre afk` turns it on silent | Turn the keepalive on in noisy mode: it prints a line each time it sends its /who all (every 10 to 15 minutes). |
-| `on` | word |  | Turn the keepalive on and keep the silent or noisy choice it already has. |
-| `off` | word |  | Stop the keepalive (the same as `ogre end afk`); invite accepting is not changed. |
-| `invites` | word | off at load | `invites on` or `invites off`: auto-accept group invites from names on your characters list; separate from the keepalive. |
+**Returns:** ogrexlogin: the login box object (methods only); as text it reads ISXOgreX.Login.
 
 ```text
-ogre afk off
+echo ${ISXOgreX.Login}
 ```
 
-## `analysis`
+#### `Options`
 
-`ogre analysis [scan|monitor|taps|export|import|end]`
+`${ISXOgreX.Options}`
 
-Also: `ogre anal`
+The Ogre options window object. Its methods are Open, Save, Close and Ready (fill the open window's fields again).
 
-Watch actors, record what changes and when, and diff two of them
+All of it: [ISXOgreX.Options](#isxogrexoptions)
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `scan` | word | bare `ogre analysis` opens the window | Scan the zone's actors; add `<member>=<value>` terms (`<member><<value>` and `<member>><value>` too) to keep only matching ones, none reuses the window's terms or scans everything. |
-| `monitor` | word |  | `monitor on\|off\|clear\|list`, or `monitor add <id\|target\|cursor>` / `monitor remove <id>`: pick the actors to watch and record their changes. |
-| `taps` | word |  | `taps on` or `taps off`: log the choice and reward windows that appear (any word but off turns them on). |
-| `export` | word |  | `export [<name>]`: save what was recorded to a file. |
-| `import` | word |  | `import <name\|path>`: load a saved session back in. |
-| `end` | word |  | Stop sampling, the taps and any scan, then close the window (the same as `ogre end analysis`). |
-| `panel` | word |  | Open the window. |
-| `close` | word |  | Close the window only; recording goes on. |
-| `status` | word |  | Print what is monitored, the sample count, the scan and the taps. |
-| `rate` | word |  | `rate <ms>`: how often monitored actors are sampled, 100 to 10000 ms. |
-| `sessions` | word |  | List the saved sessions you can import. |
+**Returns:** ogrexoptions: the options window object (methods only); as text it reads ISXOgreX.Options.
 
 ```text
-ogre analysis monitor add target
+echo ${ISXOgreX.Options}
 ```
+
+#### `Patch`
+
+`${ISXOgreX.Patch}`
 
-## `assist`
+The patcher object: its members report the patcher's state and its methods run the patcher's commands. See the ISXOgreX.Patch rows.
 
-`ogre assist`
+All of it: [ISXOgreX.Patch](#isxogrexpatch)
 
-Show who this toon is assisting right now, and why
+**Returns:** ogrexpatch: the patcher object; as text it reads ISXOgreX.Patch.
 
 ```text
-ogre assist
+echo ${ISXOgreX.Patch}
 ```
 
-## `atb`
+#### `Release`
 
-`ogre atb`
+`${ISXOgreX.Release}`
 
-Also: `ogre autotargetbalance`
+The name of the release this PC was last patched to, the same name the What's new page uses. It is empty when this PC has never been patched or the last release had no name.
 
-Open OgreBot at the AutoTarget tab (Balance generator)
+**Returns:** string: the release name (like 2026.10.16.005); empty when there is none.
 
 ```text
-ogre atb
+echo ${ISXOgreX.Release}
 ```
 
-## `autologin`
+#### `UI`
 
-`ogre autologin`
+`${ISXOgreX.UI}`
 
-Open the auto-login config panel
+The in-game UI object: windows, their values and the UI store. See the ISXOgreX.UI rows for its members and methods.
 
+All of it: [ISXOgreX.UI](#isxogrexui)
+
+**Returns:** ogrexui: the in-game UI object; as text it reads ISXOgreX.UI.
+
 ```text
-ogre autologin
+echo ${ISXOgreX.UI}
 ```
 
-## `bgrender`
+#### `Version`
 
-`ogre bgrender [on|off|draw <ms>|hz <n>|force on|off|hold <name>|release <name>|clear]`
+`${ISXOgreX.Version}`
 
-Skip drawing while this client is in the background (once a second; full drawing when active)
+The build date of the loaded core extension. It is not the release name - use Release for that.
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `on` | word | off at load; bare `ogre bgrender` prints the status | Turn background render skipping on. |
-| `off` | word |  | Turn it off - full drawing again (the same as `ogre end bgrender`). |
-| `draw` | word |  | Set how often a background client still draws a frame, the `<ms>` after it. |
-| `<ms>` | number | 1000 | The background draw interval in milliseconds; 0 means never draw in the background. |
-| `hz` | word |  | Set the background loop cap, the `<n>` after it. |
-| `<n>` | number | 100 | Loops per second while in the background; 0 means no cap. |
-| `hold` | word |  | `hold <name>`: keep every frame drawn until that name is released (for scripts that need the screen drawn). |
-| `release` | word |  | `release <name>`: drop that hold. |
-| `clear` | word |  | Drop every hold. |
+**Returns:** string: the core's build date as yyyymmdd.
 
 ```text
-ogre bgrender on
+echo ${ISXOgreX.Version}
 ```
 
-## `bot`
+### Methods
 
-`ogre bot [<toon>] [-s <server>] [-c <class>]`
+#### `ReloadExtension`
 
-Load OgreBot (logs &lt;toon> in first if given, on that server and as that class if given)
+`ISXOgreX:ReloadExtension[reason]`
 
-| Word | Type | Default | Meaning |
+Reloads this session's core (the game adapter reloads under it) when the core or adapter file on disk is newer than the one this session loaded; otherwise it prints that this session already runs the files on disk. It does nothing while a patch run is in progress on this session, and nothing before the patcher has started.
+
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<toon>` | name | OgreBot loads on the character you are on now | Log this character in first, then load OgreBot. |
-| `-s` | flag |  | Log in on the server named next (`-server` works too); needed when the character is on more than one server and none is the default. |
-| `<server>` | name | the character's default server | The server for `-s`; `ogre login -?` lists the short forms. |
-| `-c` | flag |  | Log in as the class named next (`-class` works too). |
-| `<class>` | name | whatever class it was | The class for `-c`. |
+| `reason` | string | `another session on this PC patched` | Text shown in the reload message, saying why the reload was asked for. |
 
 ```text
-ogre bot Mytoon
+ISXOgreX:ReloadExtension["files updated"]
 ```
 
-## `buycrate`
+#### `ShowVersion`
 
-`ogre buycrate [-r|-h|-all]`
+`ISXOgreX:ShowVersion`
 
-Buy this zone's heroic/raid crates (-r raid, -h heroic, -all)
-
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `-r` | flag | with no flag both crates are bought | Buy only the raid crate (`-raid` works too). |
-| `-h` | flag |  | Buy only the heroic crate (`-heroic` works too). |
-| `-all` | flag | on | Buy both the heroic and the raid crate. |
+Prints the release this PC was patched to and the core's build date to the InnerSpace console, with a link to what changed. When this PC was never patched it says so, and when the release has no name it shows the release id instead.
 
 ```text
-ogre buycrate -r
+ISXOgreX:ShowVersion
 ```
 
-## `buyfuel`
+## ISXOgreX.Auth
 
-`ogre buyfuel [amount]`
+### Members
 
-Buy the EXAMINED fuel up to &lt;amount> in the guild fuel depot
+#### `AccessLevel`
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `<amount>` | number | 90000 | Buy the examined fuel until the guild Fuel Depot holds this many. |
+`${ISXOgreX.Auth.AccessLevel}`
+
+The access level name the Ogre server sent for this account at login. Before a login reply arrives it reads a default value.
+
+**Returns:** string: the access level name from the server; a default value before a login reply arrives or when the server sent none.
 
 ```text
-ogre buyfuel 50000
+echo ${ISXOgreX.Auth.AccessLevel}
 ```
 
-## `buyoverseermissions`
+#### `Authenticated`
 
-`ogre buyoverseermissions [flags] | stop | status`
+`${ISXOgreX.Auth.Authenticated}`
 
-Also: `ogre bom`
+Whether this session's login to the Ogre server succeeded. It is FALSE while the login is still waiting for the server.
 
-Buy Overseer missions from the Administrator agent
+**Returns:** bool: TRUE when the login succeeded; FALSE when it has not started, is waiting, failed, or no login is saved.
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `-season` | flag | bare = the options on this character's Overseer Buy tab | `-season <n>`: only missions of season 1 to 7 (`-s` works too). |
-| `-colour` | flag | any colour | `-colour <name>`: only Blue, Yellow, Purple or Green missions (`-c` / `-color` work too). |
-| `-num` | flag | 10 | `-num <n>`: how many different missions to buy (`-n` works too). |
-| `-amount` | flag | 10 | `-amount <n>`: how many of each to buy, at most 20 (`-a` works too). |
-| `-replenishonly` | flag | off | Only top up missions you already have (`-r` / `-ro` work too). |
-| `-noscribe` | flag | scribe is on | Do not scribe the bought missions (`-scribe` turns it back on). |
-| `-destroy` | flag | off | Destroy the copies left over after scribing (`-nodestroy` turns it off). |
-| `-gettogh` | flag | off | Go to the guild hall when the run finishes (`-gh`; `-nogettogh` / `-nogh` turn it off). |
-| `stop` | word |  | Stop a running buy (`abort` works too). |
-| `status` | word |  | Print how the buy run is going. |
-
 ```text
-ogre buyoverseermissions -num 5 -amount 2
+echo ${ISXOgreX.Auth.Authenticated}
 ```
 
-## `camp`
+#### `Status`
 
-`ogre camp [charselect]`
+`${ISXOgreX.Auth.Status}`
 
-Camp out to login+exit ('charselect' stays at char select)
+Where this session's login stands, as one word.
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `charselect` | word | camps to the login screen, then exits the game | Camp to character select and stay there (`cs` / `select` work too). |
+**Returns:** string: idle (not started), pending (waiting for the server), authenticated, failed, or nocreds (no saved login).
 
 ```text
-ogre camp charselect
+echo ${ISXOgreX.Auth.Status}
 ```
 
-## `chatcmd`
+#### `Username`
 
-`ogre chatcmd [off|status|debug [on|off]|reloadauth|test <chattype> <speaker> [message]]`
+`${ISXOgreX.Auth.Username}`
 
-Run the commands your own characters send you in chat
+The account name of the saved login this session logs in with. It is filled from the saved login before the server answers, so use Authenticated to know whether the login succeeded.
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `off` | word | bare `ogre chatcmd` turns it on | Stop running commands sent to you in chat (the same as `ogre end chatcmd`). |
-| `status` | word |  | Print whether it is on, how many names it trusts, and how many lines it ran or rejected. |
-| `reloadauth` | word |  | Re-read the names of your own characters whose chat lines it will obey. |
+**Returns:** string: the saved login's account name; empty when no login is saved.
 
 ```text
-ogre chatcmd status
+echo ${ISXOgreX.Auth.Username}
 ```
 
-## `cm`
+## ISXOgreX.Login
 
-`ogre cm [-small|-large]`
+### Methods
 
-Also: `ogre collection`, `ogre collections`
+#### `Show`
 
-Add collectibles from your collectible depot to your collections
+`ISXOgreX.Login:Show`
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `-small` | flag | the nearest Collectible Depot, else your Personal Collectible Stash | Use the Collectible Depot (the small one) only. |
-| `-large` | flag |  | Use the Collectible Depot (Large) only. |
-| `-inventory` | flag | off | Add the collectibles in your bags instead of a depot (`1` / `-1` work too). |
+Opens the small Windows login box where you type your Ogre account username and password; if it is already open it is brought to the front instead. Its Login button saves what you typed and logs in, and Cancel just closes it (the Account tab of Ogre Options is the usual place for this - the box is the fallback when that window cannot load).
 
 ```text
-ogre cm -large
+ISXOgreX.Login:Show
 ```
 
-## `codexinspect`
+#### `Submit`
 
-`ogre codexinspect <Name[,Name...]|reset>`
+`ISXOgreX.Login:Submit[username,password]`
 
-Inspect group/raid members and upload their gear to eq2codex.com
+Saves the given Ogre account username and password on this PC, closes the login box if it is open and logs in again on the next frame - even when you are already logged in. With either argument missing or blank nothing is saved and one console warning says so.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<Name[,Name...]>` | text | bare prints the status and the usage | Inspect these group or raid members (names split by commas) and upload their gear to eq2codex.com. |
-| `reset` | word |  | Reset your active raid on eq2codex.com. |
-| `status` | word |  | Print how the upload pass is going (`?` works too). |
+| `username` | string |  | Your Ogre account name. |
+| `password` | string |  | Your Ogre account password. |
 
 ```text
-ogre codexinspect Alpha,Bravo
+ISXOgreX.Login:Submit["MyOgreAccount","MyOgrePassword"]
 ```
 
-## `codextoon`
+## ISXOgreX.Options
 
-`ogre codextoon [status]`
+### Methods
 
-Upload your own gear/stat snapshot to eq2codex.com
+#### `Close`
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `status` | word | bare uploads your own gear and stats now | Print the upload status instead of uploading (`?` works too). |
+`ISXOgreX.Options:Close`
 
+Closes the Ogre Options window without saving anything.
+
 ```text
-ogre codextoon
+ISXOgreX.Options:Close
 ```
+
+#### `Open`
+
+`ISXOgreX.Options:Open`
 
-## `commandpacks`
+Opens the Ogre Options window and fills its fields from the saved settings. If the window is already open it does nothing, so what you typed in it stays (the same as `ogre config`).
+
+```text
+ISXOgreX.Options:Open
+```
 
-`ogre commandpacks`
+#### `Save`
 
-Also: `ogre packs`
+`ISXOgreX.Options:Save`
 
-Re-read the console's commands, including command packs (Scripts/OgreExternal)
+Saves the values the Ogre Options window's Save button hands over (this is the call that button makes): UI scale, the console setting, session watch, navmesh downloads and your Ogre login, which tries to log in again if you are not logged in. The window's status line then shows 'Saved.', 'Saved - logging in...' or 'Save FAILED', or 'Save failed (no data)' or 'Save failed (bad JSON)' when nothing usable was handed over.
 
 ```text
-ogre commandpacks
+ISXOgreX.Options:Save
 ```
 
-## `commands`
+## ISXOgreX.Console
 
-`ogre commands`
+### Methods
 
-Also: `ogre help`
+#### `Clear`
 
-Open the Commands panel: every ogre command, searchable and runnable
+`ISXOgreX.Console:Clear`
 
+Clears the Ogre console's output and the lines it keeps on this session. New lines show as normal afterwards.
+
 ```text
-ogre commands
+ISXOgreX.Console:Clear
 ```
 
-## `console`
+#### `Close`
 
-`ogre console`
+`ISXOgreX.Console:Close`
 
-Also: `ogre oc`, `ogre ogreconsole`
+Closes the Ogre console window on this session. It stays closed until opened again, even if the UI reloads.
 
-Open the OgreConsole window
-
 ```text
-ogre console
+ISXOgreX.Console:Close
 ```
+
+#### `Open`
 
-## `contentbuilder`
+`ISXOgreX.Console:Open`
+
+Opens the Ogre console window on this session. Opening a console that is already open does nothing.
+
+```text
+ISXOgreX.Console:Open
+```
 
-`ogre contentbuilder [<tier> <path>]`
+#### `ReloadSchema`
 
-Also: `ogre icbuilder`
+`ISXOgreX.Console:ReloadSchema[game]`
 
-Build and edit Instance Controller zone files and fight files as boxes: every step and its options, checked as you go
+Reads the console command lists again from disk on this session: the common list, the game's list and any command packs. A missing file just leaves its commands out, and pack problems are shown in the console's Commands tab.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<tier>` | text | opens the window | The root the zone file is in: default or custom. Leave it and the path out to open the window as it was. |
-| `<path>` | text | none | The zone file's path inside that root, ending in .json; the rest of the line, spaces and all. |
+| `game` | string | `everquest2` | The game id whose command list to load, such as everquest2 or pantheon. |
 
 ```text
-ogre contentbuilder custom mine/My_Zone.json
+ISXOgreX.Console:ReloadSchema[everquest2]
 ```
 
-## `craft`
+#### `Send`
 
-`ogre craft [status|start|writs|tinker|lll|stop|end|minimize|scan|add|set|shop|?]`
+`ISXOgreX.Console:Send[message,-tab,tab,-rg,group,-cfw,who,-kind,kind]`
 
-Also: `ogre craft2`
+Sends message through the uplink to every session in the relay group: a message starting !c or !ci is a command that each session parses, anything else is a chat line. With no arguments it sends the line typed in the console's input box instead.
 
-Open the crafting panel
-
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `status` | word | bare `ogre craft` opens the panel and turns on craft reactions | Print what crafting is doing, how many are crafted and the last error. |
-| `start` | word |  | Craft what is in the queue. |
-| `writs` | word |  | Run the writ flow. |
-| `tinker` | word |  | Run auto tinkering. |
-| `lll` | word |  | Run low level leveling. |
-| `stop` | word |  | Stop the run; the panel stays open. |
-| `end` | word |  | Stop everything and close the window (the same as `ogre end craft`). |
-| `minimize` | word |  | Roll the window up to its title bar; crafting goes on, bare `ogre craft` brings it back. |
-| `scan` | word |  | Re-read your recipe book. |
-| `add` | word |  | `add <recipe name\|id\|lastknownrecipe> [<quantity>]`: put a recipe in the queue; a trailing whole number is the quantity (default 1), lastknownrecipe is the last one you scribed. |
-| `set` | word |  | `set <key> <value>`: change one craft setting (saved a second later). |
-| `shop` | word |  | `shop books`, `shop sell <name>...` or `shop destroy <name>...`: run one merchant errand by hand (not while a craft runs). |
-| `?` | word |  | Print the word list (`help` works too). |
-| `pause` | word |  | `pause` or `pause on` pauses the run; `pause off` resumes it. |
-| `clear` | word |  | Empty the queue. |
-| `queue` | word |  | List what is in the queue. |
-| `quest` | word |  | Craft the recipe steps of your current quest until none is left. |
-| `save` | word |  | Save the craft settings now. |
-| `reload` | word |  | Re-read the craft settings and the data files. |
+| `message` | string | `the input box line` | The literal line to send; a leading !c or !ci makes it a command. Leave out every argument to send the input box line. |
+| `-tab` | switch | `(none)` | Also show the line in the console tab named by the next argument; may be given more than once. |
+| `tab` | string | `(none)` | The console tab name that follows -tab. |
+| `-rg` | switch | `(none)` | Send to the relay group named by the next argument instead of the bot's own relay group. |
+| `group` | string | `the bot's relay group` | The relay group name that follows -rg. |
+| `-cfw` | switch | `(none)` | Give a command a for-who, used by its commands whose own for-who is left as auto. |
+| `who` | for-who | `all` | [for-who](ogrebotapi/ForWho.md): this runs only when this character is one it names, for the commands in the line that leave theirs as auto. |
+| `-kind` | switch | `(none)` | Show a chat line as a status line of the kind named by the next argument; ignored for a command. |
+| `kind` | string | `(none)` | error, warn or system; the line then shows only in its -tab tabs and All, in that kind's colour. |
 
 ```text
-ogre craft writs
+ISXOgreX.Console:Send["Pulling now",-tab,Raid]
 ```
 
-## `craftgm`
+#### `Sessions`
 
-`ogre craftgm [<range>] | scan [<range>] | start [<range>] | queue [<range>] | status | stop | end | close  [depot|nodepot]`
+`ISXOgreX.Console:Sessions[mode]`
 
-Open the Grandmaster crafting panel ((Master) scrolls -> (Grandmaster) crafts)
+With on or off, turns the uplink's session watch (it says when a session freezes, recovers or closes) on or off until the uplink restarts. With no argument it prints the sessions the uplink has heard from to this session's console; any other word prints the usage.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<range>` | text | bare opens the panel and does nothing else | A level (`131`), a range (`131-135` or `131 135`), or `all`; on its own it opens the panel with the range filled in and scans nothing. |
-| `scan` | word |  | `scan [<range>]`: open the panel and find the (Master) scrolls to craft, crafting nothing. |
-| `start` | word |  | `start [<range>]`: open the panel and scan, queue and craft the (Grandmaster) recipes. |
-| `queue` | word |  | `queue [<range>]`: scan and replace the Craft queue with the (Grandmaster) recipes, then stop; never uses the Scroll Depot. |
-| `status` | word |  | Print the state; does not touch the panel. |
-| `stop` | word |  | Stop a run; the panel stays as it is. |
-| `end` | word |  | Stop a run and close the panel (the same as `ogre end craftgm`). |
-| `close` | word |  | The same as end. |
-| `depot` | word | as last set (off to start) | Also pull scrolls from the Scroll Depot; sticks, and works with any word that takes a range. |
-| `nodepot` | word |  | Use your bags only (`bagsonly` works too); sticks. |
+| `mode` | string | `(none - print the table)` | on or off to switch the watch; leave it out to print the session table. |
 
 ```text
-ogre craftgm start 131-135 depot
+ISXOgreX.Console:Sessions[on]
 ```
-
-## `craftingmats`
 
-`ogre craftingmats [-<expansion> -<category> ...] | ogre craftingmats plan|help|end`
+#### `SetOption`
 
-Also: `ogre cmats`
+`ISXOgreX.Console:SetOption[key,value]`
 
-Edit the crafting-mats lists; with flags, pull a craft's mats from the harvest depot
+Saves one console setting to the console's settings file (the same as the console's settings panel). It does nothing with fewer than two arguments, and an unknown key is ignored with nothing on screen.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `-<expansion>` | flag | with only a category, Visions of Vetrovia | Which list to pull from: -vov, -cd, -mm, -pop or -ka (any list file's key); several may be given. |
-| `-<category>` | flag | the list's own line (signature; for -ka daily and weekly) | -sig (or -s), -daily (or -d) or -weekly (or -w). |
-| `plan` | word |  | `plan [-<expansion> -<category> ...]`: print the shopping list and stop, without the depot (`preview` and `-plan` work too). |
-| `help` | word |  | Print the usage (`?` works too). |
-| `end` | word |  | Stop a pull and close the editor (the same as `ogre end craftingmats`). |
-| `panel` | word | bare `ogre craftingmats` opens the editor | Open the list editor (`config` / `edit` work too). |
+| `key` | string |  | hide_on_load, send_to_irc, show_timestamps, verb_trace, or a colour key starting color_. |
+| `value` | string |  | 1 or true (lower case) for on, anything else (TRUE included) for off; for a color_ key, a hex colour of up to six digits. |
 
 ```text
-ogre craftingmats -vov -sig
+ISXOgreX.Console:SetOption[show_timestamps,1]
 ```
 
-## `craftlite`
+#### `Toggle`
 
-`ogre craftlite`
+`ISXOgreX.Console:Toggle`
 
-Also: `ogre cl`
+Opens the Ogre console window when it is closed, and closes it when it is open.
 
-Cast crafting reactions only (no panel, no queue)
-
 ```text
-ogre craftlite
+ISXOgreX.Console:Toggle
 ```
 
-## `dets`
+## ISXOgreX.UI
 
-`ogre dets [m|target] [-noinfo]`
+### Members
 
-Also: `ogre detrimentals`
+#### `Get`
 
-Dump your detrimentals, with Name and Description (a server read each; -noinfo skips them)
+`${ISXOgreX.UI.Get[key]}`
 
-| Word | Type | Default | Meaning |
+Reads the value a UI page stored under `key` with ogreCall('set',key,value); there is one store, shared by every page, and the UI host is loaded first if needed. Returns NULL when the key was never stored, its value is empty, or the UI host is not loaded.
+
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `m` | word | your own detrimentals | Dump your maintained effects instead (`maintained` works too). |
-| `target` | word |  | Dump your target's effects instead (`t` works too). |
-| `-noinfo` | flag | Name and Description are read (one server read each) | Skip the Name and Description - a cheap dump with the icon pair only. |
+| `key` | string |  | the store key the page used (case as the page wrote it) |
+
+**Returns:** string: the stored value; NULL when the key is absent, its value is empty, or the UI host is not loaded
 
 ```text
-ogre dets target -noinfo
+echo ${ISXOgreX.UI.Get[radar_cfg]}
 ```
 
-## `effecttracker`
+#### `Value`
 
-`ogre effecttracker [on|off|npc on|merge|status|end]`
+`${ISXOgreX.UI.Value[name,id]}`
 
-Also: `ogre oet`
+Reads element `id` of the open window `name` as the page last published it: a checkbox or radio reads TRUE or FALSE, an input or textarea its value (an empty box reads an empty string), any other element its text. NULL when the window is not open or the element never published - only windows opened with ISXOgreX.UI:Open publish, and a read right after your own ISXOgreX.UI:Set waits up to 50 ms for the page to apply it.
 
-Capture what every detrimental and NPC effect says it does, into the shared zone dataset
-
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `on` | word | bare opens the window | Start capturing your detrimental effects. |
-| `off` | word |  | Stop both captures (players and NPCs); the window stays open. |
-| `npc` | word |  | `npc on` or `npc off`: also capture NPC effects. |
-| `merge` | word |  | Merge every character's captures for the zone you are in into the zone's one dataset file. |
-| `status` | word |  | Print what is armed and how much was captured. |
-| `end` | word |  | Stop both captures and close the window (the same as `ogre end effecttracker`). |
-| `panel` | word |  | Open the window. |
-| `close` | word |  | Close the window only. |
-| `reload` | word |  | Re-read the capture files from disk; anything not yet saved is dropped. |
-| `describe` | word | on | `describe on` or `describe off`: read each new effect's info once from the server (off loses only the Description). |
-| `closewindow` | word |  | `closewindow [all]`: close one leftover examine window, or all of them. |
+| `name` | string |  | the window name given to ISXOgreX.UI:Open (case-sensitive) |
+| `id` | string |  | the element's HTML id inside that window |
 
+**Returns:** string: the element's published value; NULL when the window is not open or the element never published a value
+
 ```text
-ogre effecttracker on
+echo ${ISXOgreX.UI.Value[hello,hello-name]}
 ```
+
+#### `Window`
 
-## `encounter`
+`${ISXOgreX.UI.Window[name]}`
 
-`ogre encounter [reload [changed]|debug comms|steps on|off|sequences]`
+Gives the open window `name` - your own, OgreBot's or a help window - as an ogrexuiwindow object (Name, Visible, X, Y, Width, Height) that prints as the window's name. NULL when no window by that name is open, so (exists) answers "is it open"; a window counts as open from the moment OgreUI_Opened fires for it.
 
-Encounter authoring: reload the json from disk, toggle the debug echoes, list live sequences
+All of it: [ISXOgreX.UI.Window](#isxogrexuiwindow)
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `reload` | word | bare prints the word list | Re-read the encounter json from disk and swap it in; a line follows with the loaded, scanned and error counts. |
-| `debug` | word |  | `debug comms on\|off` or `debug steps on\|off`: console echo for comms or step changes; `debug` alone prints the current switches. |
-| `sequences` | word |  | List every live sequence: its step, how long it has been there and what holds it (`seq` works too). |
+| `name` | string |  | the window name (case-sensitive) |
 
+**Returns:** ogrexuiwindow: the open window; NULL when no window with that name is open
+
 ```text
-ogre encounter reload
+echo ${ISXOgreX.UI.Window[hello](exists)}
 ```
 
-## `encounterrecorder`
+### Methods
 
-`ogre er [on | off | end | status | start | stop | mark <text> | pets | npceffects | everydet | trash | onforwho | offforwho | pages [zone] [rebuild] | upload [on|off|now] | raid <slug> | raids]`
+#### `Close`
 
-Also: `ogre er`
+`ISXOgreX.UI:Close[name]`
 
-Record every fight as it happens: one folder per named, one per pull
+Closes the window `name` - your own or any other open UI window - and OgreUI_Closed fires with reason "closed". Nothing happens when no window by that name is open; a missing name is refused with one console warning.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | the window's name (case-sensitive) |
 
-## `examine`
+```text
+ISXOgreX.UI:Close[hello]
+```
 
-`ogre examine [on|off|reset]`
+#### `Drain`
 
-Examine each NEW detrimental signature once and report it
+`ISXOgreX.UI:Drain`
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `on` | word | bare turns it on | Examine each new detrimental once and report its Name and Description (`start` works too). |
-| `off` | word |  | Stop examining (`stop` works too; the same as `ogre end examine`). |
-| `reset` | word |  | Forget the ones already seen, so each is examined again (`clear` works too). |
-| `status` | word |  | Print whether it is on and what it has seen. |
+Runs, right now and in order, the commands UI pages have queued for the script side, stopping after about 1,000 in one call. The extension already does this every frame, so a script rarely needs it.
 
 ```text
-ogre examine reset
+ISXOgreX.UI:Drain
 ```
 
-## `experiment`
+#### `Eval`
 
-`ogre experiment [-<stat> <n>]... | items | run <row> ...`
+`ISXOgreX.UI:Eval[js]`
 
-Also: `ogre experimentui`
+Runs the JavaScript js in the UI page, loading the UI host first if needed. Nothing comes back to the script, and without js it is refused with one console warning.
 
-Boost item stats on the tradeskill Experiment tab
-
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `-<stat>` | flag | bare prints the status and the usage | A stat to boost on the item already selected on the Experiment tab: -potency (or -p), -critbonus (or -cb), or any other option's label. |
-| `<n>` | number |  | How many times to boost the stat before it; a count of 0 or less adds nothing. |
-| `items` | word |  | List the item rows on the Experiment tab. |
-| `run` | word |  | `run <row> -<stat> <n> ...`: the same boost on item row `<row>` from `items`. |
-| `stop` | word |  | Stop and put the window size back (`off` works too; the same as `ogre end experiment`). |
-| `status` | word |  | Print the state and the usage. |
+| `js` | string |  | the JavaScript to run in the UI page |
 
 ```text
-ogre experiment -potency 3
+ISXOgreX.UI:Eval["radarSaveNow()"]
 ```
-
-## `export`
 
-`ogre export [flags]`
+#### `EvalFile`
 
-Also: `ogre abilityexport`
+`ISXOgreX.UI:EvalFile[path]`
 
-Open the export panel; with export flags (-passive, -new, -maxlevel 130 ...) run the export now with them; -start runs the panel's options, -default the defaults
+Reads the JavaScript file `path` from disk and runs it in the UI page, loading the UI host first if needed. A file that cannot be read writes a warning to the log file only, not the console, and a missing path is refused with one console warning.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `-default` | flag | the current saved options | Use the default options for this run only; the saved ones are not changed. |
-| `-start` | flag | bare opens the options panel | Run the export now, without the options panel. |
-| `-stop` | flag |  | Stop an export that is running. |
-| `<export flags>` | string |  | Any flag ISXOgreEQ2.Export:Abilities takes (-passive, -tradeskill, -NoAscension, -AscensionOnly, -nodesc, -j/-a/-e/-m/-gm/-ancient, -minlevel &lt;n>, -maxlevel &lt;n>, -new, -nonew, -NewAbilities, -nosave, -noreloadbot, -consolidate, -consolidateOnly, -clearcache, -path &lt;file>), or an ability name or ID: runs the export now with exactly these. |
+| `path` | string |  | full path of the .js file to run |
 
 ```text
-ogre export -new -maxlevel 130
+ISXOgreX.UI:EvalFile["${LavishScript.HomeDirectory}/Scripts/Ogre/Common/OgreUI/common/WindowReset/windowreset.js"]
 ```
 
-## `find`
+#### `Focus`
 
-`ogre find <name> [-rorr]`
+`ISXOgreX.UI:Focus[name,id]`
 
-Watch for named actors and waypoint them when they spawn
+Gives the text field `id` in the open window `name` the keyboard, so keys go to that field and not the game until Escape or a click elsewhere; every call is logged. A hidden window, a missing element or anything that is not a text field is refused (logged only), and leaving out either argument prints a warning to the console.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<name>` | name | bare prints the usage and the built-in options | Watch for actors with exactly this name (any case); each word is one name, and the list replaces the old one and does one scan now. |
-| `-rorr` | flag |  | Watch for the four Renewal of Ro researchers. |
-| `-add` | flag |  | `-add <name>`: add a name to the list. |
-| `-remove` | flag |  | `-remove <name>`: take a name off the list. |
-| `-clear` | flag |  | Empty the list. |
-| `-list` | flag |  | Print the list. |
-| `-on` | flag |  | Start watching. |
-| `-off` | flag |  | Stop watching (the same as `ogre end find`). |
-| `-scan` | flag |  | Look for the listed names now. |
-| `-status` | flag |  | Print whether it is watching and how many names. |
-| `-panel` | flag |  | Open the window. |
+| `name` | string |  | the open window's name (case-sensitive) |
+| `id` | string |  | the HTML id of a text input, textarea or editable element in that window |
 
 ```text
-ogre find Gorenaire
+ISXOgreX.UI:Focus[hello,hello-name]
 ```
 
-## `forwhogroups`
+#### `Help`
 
-`ogre forwhogroups [list|panel|reload]`
+`ISXOgreX.UI:Help`
 
-Also: `ogre fwg`
+Opens, in the default web browser, the online documentation page of the window whose Full documentation button was pressed; the window name comes from what the help window stored under help_name. It takes no arguments, and a window with no documentation page only writes a warning to the log file.
 
-Name a set of toons once, then select them all with one *Team:&lt;group> for-who token
+```text
+ISXOgreX.UI:Help
+```
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `list` | word | bare prints the groups | Print every group and its toons. |
-| `panel` | word |  | Open the editor where you name groups (`config` works too). |
-| `reload` | word |  | Re-read the groups from disk (`refresh` works too). |
-| `close` | word |  | Close the editor (the same as `ogre end forwhogroups`). |
+#### `Host`
 
+`ISXOgreX.UI:Host`
+
+Loads the UI host if it is not loaded yet; it does not open or show anything. Safe to call any number of times.
+
 ```text
-ogre forwhogroups panel
+ISXOgreX.UI:Host
 ```
-
-## `getquest`
 
-`ogre getquest [list|reload|status|off]`
+#### `KeyboardDump`
 
-Hail the configured NPC for this zone and pick up its quest (you must be standing next to them)
+`ISXOgreX.UI:KeyboardDump`
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `list` | word | bare hails this zone's NPC and takes the quest | Print which areas are loaded and for which zones. |
-| `reload` | word |  | Re-read the data files (refused while a run is going). |
-| `status` | word |  | Print the run's state and counts. |
-| `off` | word |  | Stop a run (`stop` works too; the same as `ogre end getquest`). |
+Prints a keyboard report to the console: Shift (as the game and the hardware see it), Caps Lock, Ctrl, Alt, the keys held down, whether the game window is in front, and the UI host's keyboard state. It is meant for pasting into a report about a key that seems stuck.
 
 ```text
-ogre getquest status
+ISXOgreX.UI:KeyboardDump
 ```
 
-## `ghtohouse`
+#### `Load`
 
-`ogre ghtohouse [flags]`
+`ISXOgreX.UI:Load[path]`
 
-Move the guild-hall depots into your house ones (-all, -scroll, ...)
+Loads the UI host, then replaces the whole UI page with the HTML file path, which takes away the desktop and every window on it: each window closes with OgreUI_Closed reason "reload", as UI:Reload does, and nothing waiting for the desktop runs until a page says it is ready. Without path it is refused with one console warning (ISXOgreX.UI:Host loads the host alone).
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `-all` | flag | no depot = refused | Move all eight shared depots (harvest, ammo, adorn, food, lore, potion, collectible, fuel); not scroll. |
-| `-harvest` | flag |  | Move the harvest depot (`-h` works too). |
-| `-ammo` | flag |  | Move the ammo depot. |
-| `-adorn` | flag |  | Move the adornment depot. |
-| `-food` | flag |  | Move the food and drink depot. |
-| `-lore` | flag |  | Move the lore and legend depot. |
-| `-potion` | flag |  | Move the poison, potion and totem depot. |
-| `-collectible` | flag |  | Move the collectible depot (`-collect` / `-c` work too). |
-| `-fuel` | flag |  | Move the fuel depot. |
-| `-scroll` | flag |  | Move the scroll depot (only this direction has one). |
-| `-no<depot>` | flag |  | Turn one depot back off, e.g. `-nofuel` after `-all` (also `-nh`, `-nc`). |
-| `<owner>` | name | your own house | Whose house to deposit into. |
+| `path` | string |  | full path of the HTML file to show as the UI page |
 
 ```text
-ogre ghtohouse -all -scroll
+ISXOgreX.UI:Load["${LavishScript.HomeDirectory}/Scripts/Ogre/Common/OgreUI/common/Desktop/desktop.html"]
 ```
 
-## `heartstone`
+#### `Move`
 
-`ogre heartstone [on|off|now]`
+`ISXOgreX.UI:Move[name,x,y]`
 
-Also: `ogre hs`
+Moves the open window `name` (yours or any other) so its top-left corner sits at x,y in desktop pixels - the same numbers the Window object's X and Y read back. The move is not saved, so the window opens at its saved spot next time; anything but two whole numbers prints a warning to the console, and a window that is not open is left alone.
 
-Rekindle a guild-hall Heartstone (always-on; arms itself at zone-in)
-
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `on` | word | on; bare prints the status | Turn the Heartstone rekindler on. |
-| `off` | word |  | Turn it off (the same as `ogre end heartstone`). |
-| `now` | word |  | Try a rekindle on the next pulse, or look for a Heartstone if it has not found one yet. |
+| `name` | string |  | the open window's name (case-sensitive) |
+| `x` | int |  | left edge in desktop pixels (a whole number) |
+| `y` | int |  | top edge in desktop pixels (a whole number) |
 
 ```text
-ogre heartstone now
+ISXOgreX.UI:Move[hello,200,150]
 ```
 
-## `hideeffects`
+#### `Open`
 
-`ogre hideeffects [panel|clear|end]`
+`ISXOgreX.UI:Open[name,path,helpPath]`
 
-Hide the listed junk effects on your character (plain `ogre hideeffects` runs it now)
+Opens your own window `name` from one HTML file `path`, with an optional markdown file `helpPath` as the text of the title bar's help (?) button; both files are read when you call it, and the window appears once the UI desktop is up, when OgreUI_Opened fires. If a window by that name is already open only its help text is refreshed, and a file that cannot be read prints a warning to the console and opens nothing; a missing name or path is refused with one console warning.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `panel` | word | bare runs it now | Open the editor for the list of effects to hide (`config` works too). |
-| `clear` | word |  | Un-hide every effect the client is hiding. |
-| `end` | word |  | Stop a run and close the window (the same as `ogre end hideeffects`); hidden effects stay hidden. |
-| `run` | word |  | Hide the listed effects on your character now. |
-| `list` | word |  | Have the client print what it is hiding, in the EQ2 chat window. |
-| `delete` | word |  | `delete <id>`: un-hide one effect (`del` works too). |
-| `reload` | word |  | Re-read the effect list files. |
-| `reset` | word |  | Delete your own edits so the list is back to what shipped. |
-| `status` | word |  | Print what is loaded, what applies to this character and how the last run went. |
+| `name` | string |  | the window's name, used by every other window call (case-sensitive) |
+| `path` | string |  | full path of the HTML file: style, markup and &lt;script> blocks, plus an optional &lt;script type="ogre/window"> block holding the window's options as JSON (title, w, h ...) |
+| `helpPath` | string | `"" (no help text)` | full path of a markdown file shown by the title bar's ? button |
 
 ```text
-ogre hideeffects panel
+ISXOgreX.UI:Open[hello,"${LavishScript.HomeDirectory}/Scripts/Ogre/Common/OgreUI/examples/hello/hello.html","${LavishScript.HomeDirectory}/Scripts/Ogre/Common/OgreUI/examples/hello/hello.md"]
 ```
+
+#### `Reload`
 
-## `hl`
+`ISXOgreX.UI:Reload`
 
-`ogre hl [off|status|interval <ms>]`
+Reloads the UI page: every open window goes away at once and OgreUI_Closed fires for each with reason "reload", which is the cue for a script to re-open its own window. The UI host is loaded first if needed; if it cannot load, nothing happens.
 
-Also: `ogre harvestlite`
+```text
+ISXOgreX.UI:Reload
+```
 
-Collect resource nodes already in reach (no walking)
+#### `SavePref`
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `off` | word | bare turns it on | Stop collecting (the same as `ogre end hl`). |
-| `status` | word |  | Print whether it is on and what it has done. |
-| `interval` | word |  | Set how often it looks for nodes in reach, the `<ms>` after it. |
-| `<ms>` | number | 500 | The pass interval in milliseconds, 250 to 10000. |
+`ISXOgreX.UI:SavePref`
+
+Saves a UI page's own preferences: the JSON the page stored under uipref_blob is written into the saved UI state (UIState.json in the Common save folder) under the name it stored in uipref_name, replacing what that name held. Pages call it themselves; it takes no arguments, and missing or invalid values only write a warning to the log file.
+
+```text
+ISXOgreX.UI:SavePref
+```
+
+#### `SaveWindow`
+
+`ISXOgreX.UI:SaveWindow`
 
+Saves one window's position, size, scale and lock settings, read from the blob the page stored under wm_save_blob, into the saved UI state (UIState.json in the Common save folder), replacing what that window had. The window manager calls it from a window's Save Position; it takes no arguments, and a missing or invalid blob only writes a warning to the log file.
+
 ```text
-ogre hl interval 1000
+ISXOgreX.UI:SaveWindow
 ```
 
-## `housetogh`
+#### `Set`
 
-`ogre housetogh [flags]`
+`ISXOgreX.UI:Set[name,id,value]`
 
-Move your house depots into the guild-hall ones (-all, -harvest, ...)
+Changes element `id` in the open window `name` as if the user did it: a checkbox or radio is checked for TRUE, 1, on or yes and unchecked for anything else, an input, textarea or dropdown takes the value, any other element shows it as its text, and a form element's change event fires. A missing window, id or value is refused with one console warning (a blank value is a value); nothing happens when the window is not open or no element has that id.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `-all` | flag | no depot = refused | Move all eight depots (harvest, ammo, adorn, food, lore, potion, collectible, fuel). |
-| `-harvest` | flag |  | Move the harvest depot (`-h` works too). |
-| `-ammo` | flag |  | Move the ammo depot. |
-| `-adorn` | flag |  | Move the adornment depot. |
-| `-food` | flag |  | Move the food and drink depot. |
-| `-lore` | flag |  | Move the lore and legend depot. |
-| `-potion` | flag |  | Move the poison, potion and totem depot. |
-| `-collectible` | flag |  | Move the collectible depot (`-collect` / `-c` work too). |
-| `-fuel` | flag |  | Move the fuel depot. |
-| `-no<depot>` | flag |  | Turn one depot back off, e.g. `-nofuel` after `-all` (also `-nh`, `-nc`). |
-| `<owner>` | name | your own house | Whose house to take from. |
+| `name` | string |  | the open window's name (case-sensitive) |
+| `id` | string |  | the element's HTML id inside that window |
+| `value` | string |  | the new value: TRUE/FALSE for a checkbox or radio, otherwise the text or value to put in |
 
 ```text
-ogre housetogh -all -nofuel
+ISXOgreX.UI:Set[hello,hello-status,"Said hello"]
 ```
 
-## `ic`
+#### `Size`
 
-`ogre ic [status|list|run|check|pause|end|options] | ogre ic -<option>[=off] ...`
+`ISXOgreX.UI:Size[name,width,height]`
 
-Also: `ogre icx`, `ogre instancecontroller`
+Sizes the open window `name` (yours or any other) to width by height pixels on screen with its scale applied - the same numbers the Window object's Width and Height read back. The size is not saved, so the window opens at its saved size next time; anything but two whole numbers above 0 prints a warning to the console, and a window that is not open is left alone.
 
-Open the instance controller - run zones from a queue (doc 28)
-
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `status` | word | bare opens the window | Print the run's state as text. |
-| `list` | word |  | `list [<filter>]`: every loaded zone file, or those whose zone or path holds the filter. |
-| `run` | word |  | `run <tier> <relative/path.json>`: run that one zone file (not the list); tier is default (the files that ship) or custom (your own). |
-| `check` | word |  | `check [<zone>]`: which files claim the zone (no zone = the one you are in) and whether it is available. |
-| `pause` | word |  | Pause the run. |
-| `end` | word |  | Close the instance controller out (the same as `ogre end ic` and the window's X). |
-| `options` | word |  | `options` lists every option; `options -<option>[=on\|off] ...` sets them. |
-| `-<option>` | flag | a bare -option means on | Set any option of the window, e.g. `-loop`, `-haltAtEnd=off`, `-fightLimit=5400`; several at once. |
-| `resume` | word |  | Resume a paused run. |
-| `stop` | word |  | End the run (the window's End button). |
-| `runlist` | word |  | `runlist [<row>]`: run the queue from the top, or from row `<row>`. |
-| `queue` | word |  | `queue` lists it; `queue add <zone name>`, `queue add <tier> <path.json>`, `queue startat <row> <N>` (start that row at step N) or `queue clear`. |
-| `wipe` | word |  | Declare a wipe now and start recovering. |
-| `reload` | word |  | Re-read the zone files (the window's Reload). |
-| `refresh` | word |  | Refresh the zone lock table. |
-| `panel` | word |  | Open the window. |
+| `name` | string |  | the open window's name (case-sensitive) |
+| `width` | int |  | width in on-screen pixels (a whole number above 0) |
+| `height` | int |  | height in on-screen pixels (a whole number above 0) |
 
 ```text
-ogre ic -loop -haltAtEnd=off
+ISXOgreX.UI:Size[hello,320,200]
 ```
+
+#### `WindowResetPanel`
 
-## `im`
+`ISXOgreX.UI:WindowResetPanel`
 
-`ogre im [-depot -sell -destroy -tse -end] | depot|sell|destroy|tse|restock|trade <args> | chain | status | stop | close`
+Opens the Reset UI Windows window, centered on the screen, which lists the open windows and lets the player put each one back at its default spot. It waits for the desktop if that is not up yet, and does nothing if the Reset UI Windows window is already open.
 
-Also: `ogre inventorymanager`
+```text
+ISXOgreX.UI:WindowResetPanel
+```
 
-Inventory manager - the window is the session; runs depot/sell/destroy/tse/restock/trade
+## ISXOgreX.Patch
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `-depot` | flag | bare opens the window | In a chain: deposit to depots. Chain flags run in order: -depot, -sell, -destroy, -tse, -restock, -trade. |
-| `-sell` | flag |  | In a chain: sell to the merchant. |
-| `-destroy` | flag |  | In a chain: destroy the listed items. |
-| `-tse` | flag |  | In a chain: consume items for tradeskill experience. |
-| `-end` | flag |  | Close the window once the chain is done. |
-| `depot` | word |  | `depot <depot flags>`: deposit into house or guild-hall depots; `ogre im help` lists the flags. |
-| `sell` | word |  | Sell; `sell preview\|list\|add\|remove\|status\|stop\|reload` too. |
-| `destroy` | word |  | Destroy the list, or `destroy <name>` for one item; `destroy preview\|list\|add\|remove\|status\|stop` too. |
-| `tse` | word |  | Consume items for tradeskill experience; `tse -stopafter <n>` stops after that many. |
-| `restock` | word |  | `restock [<profile>]` buys up to a profile; `restock list\|show <profile>\|preview\|stop` too. |
-| `trade` | word |  | Run the trade queue; `trade add <player> <qty\|all> <item>`, `trade list\|remove <n>\|clear\|preview`. |
-| `chain` | word |  | Show what each chain flag does. |
-| `status` | word |  | Print what the window and each mode is doing. |
-| `stop` | word |  | Stop whatever mode or chain is running. |
-| `close` | word |  | Close the window only. |
-| `end` | word |  | Stop and close the window (the same as `ogre end im`). |
-| `queue` | word |  | `queue <mode>`: run that mode when the current one finishes; `queue` alone shows what waits. |
-| `console` | word |  | `console [always\|running\|never\|clear]`: the activity log strip. |
-| `settings` | word |  | Print the saved options; `settings bag ...` and `settings tse <option> <value>` change them. |
-| `transmute` | word |  | `transmute <name>`: transmute that item. |
-| `reload` | word |  | Re-read the data files. |
-| `help` | word |  | Print the full usage (`?` works too). |
+### Members
 
+#### `Enabled`
+
+`${ISXOgreX.Patch.Enabled}`
+
+Whether the Ogre patcher may update this PC, as the patcher last read its setting. The setting is read again whenever an update starts or Status runs, so a change shows here after that.
+
+**Returns:** bool: TRUE when patching is on; FALSE when it is off for this PC, its setting cannot be read, or before the patcher has started.
+
 ```text
-ogre im -depot -sell -end
+echo ${ISXOgreX.Patch.Enabled}
 ```
 
-## `info`
+#### `InProgress`
 
-`ogre config`
+`${ISXOgreX.Patch.InProgress}`
 
-Also: `ogre options`, `ogre config`
+Whether an update run is going on in this session, including the short wait before the update check at load and a reload queued after an extension was updated. Background navmesh downloads do not count.
 
-Open Ogre Options (account, UI scale, theme, per-game options)
+**Returns:** bool: TRUE while an update run is active in this session; FALSE when none is.
 
 ```text
-ogre config
+echo ${ISXOgreX.Patch.InProgress}
 ```
 
-## `irc`
+#### `LastResult`
 
-`ogre irc`
+`${ISXOgreX.Patch.LastResult}`
 
-Also: `ogre ogreirc`
+The one-line result of the last update run on this PC, the same text the run printed after 'patch:' (for example a line starting 'up to date' or 'done - release', which counts the files updated and failed). It is kept in OgreSave/patcher-state.json, so it survives a restart.
 
-Connect to IRC (`ogre end irc` disconnects). `irc <message>` sends.
+**Returns:** string: the last run's result line; "" when no run has finished on this PC or patching was off when the session started.
 
 ```text
-ogre irc
+echo ${ISXOgreX.Patch.LastResult}
 ```
 
-## `keys`
+#### `ReleaseId`
 
-`ogre keys`
+`${ISXOgreX.Patch.ReleaseId}`
 
-Also: `ogre keyboard`, `ogre kbd`
+The id of the release the last update run on this PC checked against, kept in OgreSave/patcher-state.json. For the release name players see, use ${ISXOgreX.Release}.
 
-Dump the keyboard state (Shift stuck? run it while it happens and send the lines)
+**Returns:** string: the last run's release id; "" when this PC has never been patched or patching was off when the session started.
 
 ```text
-ogre keys
+echo ${ISXOgreX.Patch.ReleaseId}
 ```
 
-## `lag`
+#### `Tier`
 
-`ogre lag [report [s]|dump [s]|on|off|overhead|budget <ms> <ms>|minutes <1-60>|clear|close]`
+`${ISXOgreX.Patch.Tier}`
 
-Every frame of the last few minutes - what it cost and what ran in it; find and open the FPS dips
+The release channel number the update server sent with the release the last update run on this PC checked against, kept with ReleaseId in OgreSave/patcher-state.json.
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `report` | word | bare opens the window | Print a report of the last `<s>` seconds: the FPS dips and what caused them. |
-| `<s>` | number | 60 for report; everything recorded for dump | How many seconds back report or dump looks. |
-| `dump` | word |  | Save the last `<s>` seconds of frames to a file (the save itself costs one frame). |
-| `on` | word | on | Record every frame (saved). |
-| `off` | word |  | Stop recording; frames already recorded are kept. |
-| `overhead` | word |  | Measure and print what the recorder itself costs. |
-| `budget` | word | 25 and 33.3 ms | `budget <ms> <ms>`: the two frame budgets the report counts against; the second must be above the first. |
-| `minutes` | word | 5 | `minutes <1-60>`: how many minutes of frames are kept; it starts again empty. |
-| `clear` | word |  | Throw away the recorded frames. |
-| `close` | word |  | Close the window (the same as `ogre end lag`). |
+**Returns:** int: that number; -1 when no update run has recorded one.
 
 ```text
-ogre lag report 30
+echo ${ISXOgreX.Patch.Tier}
 ```
 
-## `leveltransmuting`
+### Methods
 
-`ogre leveltransmuting [on|off|status|end]`
+#### `Ignore`
 
-Also: `ogre lt`
+`ISXOgreX.Patch:Ignore[op,path]`
 
-Buy transmuter's stones from Barnaby, then transmute them, for transmuting skill-ups
+Manages the list of files the patcher never writes, kept in OgreSave/patcher-ignore.json, so your own copy of a file is left alone: add or remove a path, or list them. Paths are relative to the InnerSpace folder with forward slashes (backslashes are turned into them), and every change prints a confirmation line.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `on` | word | bare opens the panel | Start: buy transmuter's stones from Barnaby (travelling there if needed), transmute them, and repeat. |
-| `<count>` | number | 60 | For `on`: stones to hold per merchant visit, 1 to 800. |
-| `<rounds>` | number | 20 | For `on`: stop after this many rounds, 1 to 500; there is no unlimited mode. |
-| `off` | word |  | Stop the run. |
-| `status` | word |  | Print the run's phase and round count. |
-| `end` | word |  | Stop and close the panel (the same as `ogre end leveltransmuting`). |
-| `panel` | word |  | Open the panel (`gui` / `ui` work too). |
+| `op` | string | `list` | add, remove or list; leave it out to list. |
+| `path` | string | `""` | The file for add or remove, relative to the InnerSpace folder, such as Scripts/Ogre/EQ2/x.json; not used by list. |
 
 ```text
-ogre leveltransmuting on 60 20
+ISXOgreX.Patch:Ignore[add,"Scripts/Ogre/EQ2/Commands/everquest2.json"]
 ```
 
-## `login`
+#### `Mesh`
 
-`ogre login <toon> [-s <server>] [-c <class>]`
+`ISXOgreX.Patch:Mesh[mode]`
 
-Log a character in (does not load OgreBot). 'ogre login -?' lists the server short forms
+Sets how navmeshes download and applies it at once: all (every zone in the background), ondemand (a zone's mesh when you need it) or off. With no argument it prints the navmesh download summary, and an unknown word prints the usage line.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<toon>` | name |  | The character to log in; nothing happens without it. |
-| `-s` | flag | the character's default row | Log in on this server, a full name or a short form such as `ab`; it matters only for a name on more than one server. |
-| `-c` | flag | logs in whatever class it was | Log in as this class; a character already in the world as another class camps and comes back as it. |
-| `-?` | flag |  | List the server short forms instead of logging in. |
+| `mode` | string | `""` | all, ondemand or off; leave it out to print the summary instead. |
 
 ```text
-ogre login Mytoon -s ab
+ISXOgreX.Patch:Mesh[ondemand]
 ```
+
+#### `RevertExt`
 
-## `mbc`
+`ISXOgreX.Patch:RevertExt`
 
-`ogre mbc <from> <to>`
+Puts back the previous ISXOgreX DLL kept after a self-update (the .prev file) and reloads the extension, keeping the replaced one beside it as .reverted. It is refused while a run is in progress, says there is nothing to revert when no .prev exists, and the next update run installs the current release again.
 
-Also: `ogre movebagcontents`
+```text
+ISXOgreX.Patch:RevertExt
+```
 
-Move a bag's contents into another bag (bags 1-6)
+#### `Status`
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `<from>` | number |  | The bag (1-6) to empty. |
-| `<to>` | number |  | The bag (1-6) to move its items into. |
+`ISXOgreX.Patch:Status`
 
+Prints the patcher's state to the console: whether patching is on, your login state, your file switches, the last release and run, whether this session runs older DLLs than the ones on disk, any run in progress and the navmesh download summary. It changes nothing.
+
 ```text
-ogre mbc 2 5
+ISXOgreX.Patch:Status
 ```
+
+#### `TestCorrupt`
+
+`ISXOgreX.Patch:TestCorrupt`
 
-## `mcp`
+A diagnostic switch: each call arms or disarms a one-time fault that flips one byte of the next downloaded file before it is checked, so you can see the check refuse it and keep the old file. It prints ARMED or disarmed and fires on the next update or navmesh download.
 
-`ogre mcp`
+```text
+ISXOgreX.Patch:TestCorrupt
+```
+
+#### `Update`
 
-Also: `ogre ogremcp`
+`ISXOgreX.Patch:Update`
 
-Open the Master Control Panel
+Checks for an Ogre update now and installs it: fetches the current release, downloads every changed file, checks each one and swaps them in, reloading the extension if one of its DLLs changed, and afterwards every other session on this PC that runs older files reloads too. It runs in the background, prints 'patch: &lt;result>' when done, and refuses with a console line when a run is already going, patching is off or you are not logged in to Ogre.
 
 ```text
-ogre mcp
+ISXOgreX.Patch:Update
 ```
 
-## `merchant_craft`
+## ISXOgreX.UI.Window
 
-`ogre mc [list | #<n>|<recipe> [count]]`
+### Members
 
-Also: `ogre mc`
+#### `Height`
 
-Buy limited recipes from a merchant, then craft them
+`${ISXOgreX.UI.Window[name].Height}`
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `list` | word |  | Scan the targeted merchant and number the limited recipes it sells. |
-| `<recipe>` | text |  | Part of a recipe name: each round buys it if you do not know it, scribes it, summons the station and crafts 3. |
-| `#<n>` | word |  | Use row `<n>` from the last `ogre mc list` instead of a name. |
-| `<count>` | number | 1 | After the recipe: how many rounds to run (1-999). |
-| `stop` | word |  | Abandon the run (the same as `ogre end mc`). |
-| `status` | word | this is what no word does | Say what it is doing and what the last scan found, then the usage. |
-| `help` | word |  | Show the usage. |
+The window's on-screen height in pixels with its scale applied, as the page last published it - the number ISXOgreX.UI:Size takes. A hidden window keeps its last on-screen size (0 if it was never shown), and the member reads NULL once the window has closed.
 
+**Returns:** int: on-screen height in pixels; NULL when the window has closed
+
 ```text
-ogre mc ferrite bracelet 4
+echo ${ISXOgreX.UI.Window[hello].Height}
 ```
-
-## `mesh`
 
-`ogre mesh <destination>`
+#### `Name`
 
-Also: `ogre ogretravelmesh`
+`${ISXOgreX.UI.Window[name].Name}`
 
-Travel to a destination across the zone-network mesh
+The window's name, as given to ISXOgreX.UI.Window. It still answers after the window has closed, while every other member then reads NULL.
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `<destination>` | text |  | The zone to travel to; the whole rest of the line is one name, spaces and all. |
+**Returns:** string: the window name
 
 ```text
-ogre mesh Qeynos Harbor
+echo ${ISXOgreX.UI.Window[hello].Name}
 ```
+
+#### `Visible`
 
-## `migrate`
+`${ISXOgreX.UI.Window[name].Visible}`
 
-`ogre migrate`
+TRUE while the window is shown, FALSE while it is open but hidden. NULL once the window has closed.
 
-Review migration status and re-run any item
+**Returns:** bool: TRUE when the window is shown; FALSE when it is open but hidden; NULL when it has closed
 
 ```text
-ogre migrate
+echo ${ISXOgreX.UI.Window[hello].Visible}
 ```
 
-## `move`
+#### `Width`
 
-`ogre move`
+`${ISXOgreX.UI.Window[name].Width}`
 
-NOT PORTED YET - comes with the new movement and navigation
+The window's on-screen width in pixels with its scale applied, as the page last published it - the number ISXOgreX.UI:Size takes. A hidden window keeps its last on-screen size (0 if it was never shown), and the member reads NULL once the window has closed.
 
+**Returns:** int: on-screen width in pixels; NULL when the window has closed
+
 ```text
-ogre move
+echo ${ISXOgreX.UI.Window[hello].Width}
 ```
 
-## `moveincombat`
+#### `X`
 
-`ogre moveincombat`
+`${ISXOgreX.UI.Window[name].X}`
 
-NOT PORTED YET - comes with the new movement and navigation
+The window's left edge in desktop pixels, as the page last published it - the number ISXOgreX.UI:Move takes. A hidden window keeps its last on-screen position (0 if it was never shown), and the member reads NULL once the window has closed.
 
+**Returns:** int: left edge in desktop pixels; NULL when the window has closed
+
 ```text
-ogre moveincombat
+echo ${ISXOgreX.UI.Window[hello].X}
 ```
+
+#### `Y`
 
-## `movent`
+`${ISXOgreX.UI.Window[name].Y}`
 
-`ogre movent`
+The window's top edge in desktop pixels, as the page last published it - the number ISXOgreX.UI:Move takes. A hidden window keeps its last on-screen position (0 if it was never shown), and the member reads NULL once the window has closed.
 
-NOT PORTED YET - comes with the new movement and navigation
+**Returns:** int: top edge in desktop pixels; NULL when the window has closed
 
 ```text
-ogre movent
+echo ${ISXOgreX.UI.Window[hello].Y}
 ```
 
-## `nav`
+## ogretimer
 
-`ogre nav -loc \"x,y,z\" [flags]`
+### Members
 
-Also: `ogre navigate`
+#### `DeciLeft`
 
-Walk somewhere over the baked navmesh (`ogre nav -help` for the flags)
+`${T.DeciLeft}`
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `-loc` | flag |  | Walk to these coordinates: x,y,z as one quoted word or three words (Y is up). |
-| `-nearest` | flag |  | Walk to the matching actor you can reach soonest on foot: an actor name, an actor ID, or "Query, &lt;filter>" (one quoted word or several). Instead of -loc. |
-| `-precision` | flag |  | Stop within this many units of the spot; it stays set for the session. |
-| `-fly` | flag | auto: flies only on a long detour | Fly this trip. |
-| `-nofly` | flag | auto: flies only on a long detour | Never fly this trip. |
-| `-nodoors` | flag | doors are opened | Do not open doors on the way. |
-| `-doors` | flag |  | Open doors on the way again. |
-| `-on` | flag |  | Let nav move this character. |
-| `-off` | flag |  | Stop nav from moving this character at all. |
-| `-set` | flag |  | Change one nav setting: `-set <key> <value>` (arrive, lookmax, avoid, doortries and more). `-set` alone lists the keys. |
-| `-reset` | flag |  | Put every nav setting back to its default, or only `<key>` when you name one. |
-| `-panel` | flag |  | Open the nav window now and on every trip. |
-| `-nopanel` | flag |  | Close the nav window and stop it opening on each trip. |
-| `stop` | word |  | Stop the trip; the nav window stays open. |
-| `end` | word |  | Stop the trip and close the nav window (the same as `ogre end nav`). |
-| `status` | word |  | Say what nav is doing, which mesh is loaded and any setting you changed. |
-| `panel` | word |  | Open the nav window. |
-| `help` | word | this is what no word does | Show the flags. |
+Seconds left before the timer runs out, as text with one decimal, as Object_Timer's DeciLeft: 1500 ms left reads 1.5. It reads 0.0 once the timer has run out or was stopped.
 
+**Returns:** string: seconds left with one decimal; "0.0" when the timer ran out, was stopped or was never set
+
 ```text
-ogre nav -loc "100,20,-300" -precision 3
+variable ogretimer T
+echo ${T.DeciLeft}
 ```
+
+#### `MinutesLeft`
 
-## `navlib`
+`${T.MinutesLeft}`
 
-`ogre navlib`
+Whole minutes left before the timer runs out, rounded down, as Object_Timer's MinutesLeft: 119 seconds left reads 1. It reads 0 in the last minute as well as once the timer has run out or was stopped.
 
-NOT PORTED YET - comes with the new navigation
+**Returns:** int64: whole minutes left (rounded down); 0 when under a minute is left, or the timer ran out, was stopped or was never set
 
 ```text
-ogre navlib
+variable ogretimer T
+echo ${T.MinutesLeft}
 ```
 
-## `npccast`
+#### `Running`
 
-`ogre npccast [monitor [target|named|all|off|copy]|status|zone|capture|reload|import|end]`
+`${T.Running}`
 
-Also: `ogre npccastmonitoring`
+Whether the timer still has time left. A timer set to 0, run out, stopped or never set is not running.
 
-Log what mobs cast (spell name + ability id) to copy or send; watch named mobs' casts - interrupt them or run your own commands
+**Returns:** bool: TRUE while TimeLeft is above 0; FALSE when it has run out, was stopped or was never set
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `monitor` | word |  | Start the cast monitor: each cast is logged with mob, spell name, ability id and cast time, ready to copy. |
-| `target` | word | the monitor's default | After `monitor`: watch your target and its target (these casts come with the spell name). |
-| `named` | word |  | After `monitor`: also watch every named mob nearby. |
-| `all` | word |  | After `monitor`: also watch every NPC nearby. |
-| `off` | word |  | After `monitor`: stop the monitor (it saves its list). |
-| `copy` | word |  | After `monitor`: put the logged casts on the clipboard. |
-| `watch` | word |  | Add a mob to the watch list: `watch <mob name>`, every word after it is the name. |
-| `unwatch` | word |  | Take a mob off the watch list: `unwatch <mob name>`. |
-| `clear` | word |  | Clear the watches you added; the zone's and the fights' own stay. |
-| `radius` | word |  | Set the scan radius for this zone: `radius <n>`. |
-| `status` | word |  | Show the scan counters, the watch list and what is being cast now. |
-| `zone` | word |  | Show the cast data loaded for this zone. |
-| `capture` | word |  | Add the spell your target is casting right now to your own copy of this zone's file. |
-| `reload` | word |  | Re-read this zone's cast files. |
-| `import` | word |  | Copy the shipped OgreBot Classic custom cast files into your own folder, never over a file you already have. |
-| `end` | word |  | Stop the monitor and close the window (the same as `ogre end npccast`); the watch list keeps running. |
-
 ```text
-ogre npccast monitor named
+variable ogretimer T
+echo ${T.Running}
 ```
-
-## `oau`
 
-`ogre oau [minLevel]`
+#### `SecondsLeft`
 
-Also: `ogre abilityupgrades`, `ogre ogreabilityupgrades`
+`${T.SecondsLeft}`
 
-Report which Scroll Depot scrolls upgrade an ability you know
+Whole seconds left before the timer runs out, rounded down, so 1999 ms left reads 1. It reads 0 in the last second as well as once the timer has run out or was stopped.
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `<minLevel>` | number | 121 | Ignore scrolls below this level (1-1000). |
+**Returns:** int64: whole seconds left (rounded down); 0 when under one second is left, or the timer ran out, was stopped or was never set
 
 ```text
-ogre oau 125
+variable ogretimer T
+echo ${T.SecondsLeft}
 ```
 
-## `osa`
+#### `TimeLeft`
 
-`ogre osa`
+`${T.TimeLeft}`
 
-Open the On-Screen Assistant
+Milliseconds left before the timer runs out - 0 once it has run out, and 0 for a timer that was stopped or never set. Reading the variable itself (${T}) gives the same number, so `if ${T}` means still running.
 
+**Returns:** int64: milliseconds left; 0 when the timer has run out, was stopped or was never set
+
 ```text
-ogre osa
+variable ogretimer T
+echo ${T.TimeLeft}
 ```
+
+### Methods
 
-## `overflow`
+#### `Dec`
 
-`ogre overflow`
+`T:Dec[ms]`
 
-Move overflow-window items into your bags
+Takes ms milliseconds off the time left - taking off as much as is left (or more) stops the timer, and a timer that is not running stays stopped. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `ms` | number |  | milliseconds to take off (fractions are rounded) |
+
 ```text
-ogre overflow
+variable ogretimer T
+T:Dec[1000]
 ```
 
-## `overseer`
+#### `DecMinutes`
 
-`ogre overseer [status|stop]`
+`T:DecMinutes[minutes]`
 
-Run the daily Overseer missions
+Takes that many minutes off the time left - taking off as much as is left (or more) stops the timer, and a timer that is not running stays stopped. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `run` | word | this is what no word does | Run the daily Overseer missions now. |
-| `stop` | word |  | Stop the run (the same as `ogre end overseer`). |
-| `status` | word |  | Say what the run is doing, how many it started and finished, and when the next run may start. |
+| `minutes` | number |  | minutes to take off (fractions allowed) |
 
 ```text
-ogre overseer status
+variable ogretimer T
+T:DecMinutes[1]
 ```
-
-## `patch`
 
-`ogre patch [status|revert-ext]`
+#### `DecSeconds`
 
-Also: `ogre patcher`, `ogre update`
+`T:DecSeconds[seconds]`
 
-Check for and apply updates (status: the release you are on; revert-ext: undo a core self-update)
+Takes that many seconds off the time left - taking off as much as is left (or more) stops the timer, and a timer that is not running stays stopped. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `status` | word |  | Say which release you are on. |
-| `revert-ext` | word |  | Undo a core self-update. |
-| `mesh` | word |  | The navmesh download setting; with no word after it, a summary of the meshes. |
-| `all` | word |  | After `mesh`: every mesh downloads in the background. |
-| `ondemand` | word |  | After `mesh`: a zone's mesh downloads when you need it. |
-| `off` | word |  | After `mesh`: no meshes download. |
-| `ignore` | word |  | The files the patcher never writes; with no word after it, the list. |
-| `add` | word |  | After `ignore`: add `<path>` to that list. |
-| `remove` | word |  | After `ignore`: take `<path>` off that list. |
-| `list` | word |  | After `ignore`: show the list. |
-| `<path>` | text |  | After `ignore add` or `ignore remove`: a path from the InnerSpace folder, such as Scripts/Ogre/EQ2/x.json. |
+| `seconds` | number |  | seconds to take off (fractions allowed) |
 
 ```text
-ogre patch mesh ondemand
+variable ogretimer T
+T:DecSeconds[5]
 ```
 
-## `paths`
+#### `Inc`
 
-`ogre paths [<path>]`
+`T:Inc[ms]`
 
-This zone's points of interest and saved paths: add them, order them, walk them, import OgreBot Classic's
+Adds ms milliseconds to the time left, and a timer that has run out, was stopped or was never set counts from now instead. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<path>` | text | opens the window | Open the window on this saved path of the current zone; the whole rest of the line is one name. |
+| `ms` | number |  | milliseconds to add (fractions are rounded) |
 
 ```text
-ogre paths Bank Run
+variable ogretimer T
+T:Inc[2000]
 ```
 
-## `perf`
+#### `IncMinutes`
 
-`ogre perf [seconds] [nothreads] | stop | status`
+`T:IncMinutes[minutes]`
 
-Also: `ogre fps`
+Adds that many minutes to the time left, and a timer that has run out, was stopped or was never set counts from now instead. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-Measure the frame rate and what uses each frame - run it while it lags and paste the report
-
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<seconds>` | number | 10 | How long to measure (3-120 seconds); the report prints when it ends. |
-| `nothreads` | word | the thread sampler runs | Measure without the thread sampler. |
-| `stop` | word |  | Stop early and print the report now, or cancel one that has not started (the same as `ogre end perf`). |
-| `status` | word |  | Say whether it is measuring and how long is left. |
+| `minutes` | number |  | minutes to add (fractions allowed) |
 
 ```text
-ogre perf 30
+variable ogretimer T
+T:IncMinutes[1]
 ```
 
-## `persona`
+#### `IncSeconds`
 
-`ogre persona [<class>]`
+`T:IncSeconds[seconds]`
 
-Change this character's class, or with no class open the window to say which profile file each class uses on this PC; one character's own setting is on OgreBot's Persona tab
+Adds that many seconds to the time left, and a timer that has run out, was stopped or was never set counts from now instead. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<class>` | name | opens the Persona window | Change this character to that class; it camps and comes back as it (you must be in the world). |
+| `seconds` | number |  | seconds to add (fractions allowed) |
 
 ```text
-ogre persona ranger
+variable ogretimer T
+T:IncSeconds[5]
 ```
 
-## `potcb`
+#### `Set`
 
-`ogre potcb [on|off|status|reset|interval <ms>|end]`
+`T:Set[ms]`
 
-Also: `ogre cbpot`
+Starts the timer so it runs out ms milliseconds from now, replacing any time it had, and Set[0] makes it read as already run out. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-Track Potency / Crit Bonus / Fervor during fights - min, max, average and time at cap
-
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `on` | word |  | Start sampling. |
-| `off` | word |  | Stop sampling and close the window. |
-| `status` | word |  | Print every figure to the console. |
-| `reset` | word |  | Clear the history and keep sampling. |
-| `interval` | word |  | Set how often it samples; with no number, say the current one. |
-| `<ms>` | number | 200 | After `interval`: the time between samples, 50-10000 ms. |
-| `end` | word |  | Stop sampling and always close the window (the same as `ogre end potcb`). |
-| `help` | word |  | Show the usage. |
+| `ms` | number |  | milliseconds from now until the timer runs out (fractions are rounded) |
 
 ```text
-ogre potcb interval 500
+variable ogretimer T
+T:Set[5000]
 ```
-
-## `pulse`
 
-`ogre pulse [report|on|off|reset|ceiling <us>|slice <section> <us>|jobtest on|off]`
+#### `SetHours`
 
-Also: `ogre pulsebudget`
+`T:SetHours[hours]`
 
-Tune the per-frame time slice each resumable section gets
+Starts the timer so it runs out that many hours from now, replacing any time it had (fractions work). A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `report` | word |  | Print the budget report: every resumable section, its number and its slice. |
-| `on` | word |  | Turn the shared frame ceiling on and reset the counters. |
-| `off` | word |  | Turn the shared frame ceiling off; each section keeps its own slice. |
-| `reset` | word |  | Reset the counters. |
-| `ceiling` | word |  | Set the shared frame ceiling to `<us>` microseconds (0 = none). |
-| `slice` | word |  | Set one section's time per frame: `slice <section> <us>` (0 = finish it in one frame). |
-| `<section>` | text |  | After `slice`: a section's name or its number from `ogre pulse report`. |
-| `<us>` | number |  | After `ceiling` or `slice`: the time in microseconds. |
-| `close` | word |  | Close the Pulse Budget window; the budget keeps running. |
+| `hours` | number |  | hours from now until the timer runs out (fractions allowed) |
 
 ```text
-ogre pulse ceiling 2000
+variable ogretimer T
+T:SetHours[1]
 ```
 
-## `pulseprof`
+#### `SetMinimum`
 
-`ogre pulseprof [report [n] [reads]|reset|on|off|overhead|scans [n|reset|on|off]]`
+`T:SetMinimum[ms]`
 
-Frame time and native reads per pulse subsystem
+Makes the timer run for at least ms milliseconds from now, and a timer that already has more time left keeps it. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `report` | word |  | Print the top subsystems by frame time. |
-| `<n>` | number | 20 | After `report` or `scans`: how many rows to print. |
-| `reads` | word |  | After `report <n>`: break the rows down by native reads instead of time. |
-| `reset` | word |  | Reset the counters. |
-| `on` | word |  | Start profiling, counters reset. |
-| `off` | word |  | Stop profiling; the counters freeze (the same as `ogre end pulseprof`). |
-| `overhead` | word |  | Measure what the profiler itself costs. |
-| `scans` | word |  | Report actor lookups by call site; `scans on`, `scans off` and `scans reset` switch or clear that count. |
+| `ms` | number |  | the least milliseconds from now the timer should have left |
 
 ```text
-ogre pulseprof report 10 reads
+variable ogretimer T
+T:SetMinimum[3000]
 ```
 
-## `pushover`
+#### `SetMinimumMinutes`
 
-`ogre pushover <message> [-title T] [-priority N] | status|reload`
+`T:SetMinimumMinutes[minutes]`
 
-Send a push notification through Pushover.net
+Makes the timer run for at least that many minutes from now, and a timer that already has more time left keeps it. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<message>` | text |  | The text to send; every word that is not a flag is part of the message. |
-| `-title` | flag | the title in your Pushover settings | The notification's title (the next word). |
-| `-priority` | flag | the priority in your Pushover settings | The priority, -2 to 2; 2 is an emergency that repeats until seen. |
-| `-sound` | flag | the sound in your Pushover settings | The sound to play (the next word). |
-| `-device` | flag | the device in your Pushover settings | Send to this one device (the next word). |
-| `-retry` | flag | the retry in your Pushover settings | For priority 2: how often to repeat it, in seconds. |
-| `-expire` | flag | the expire in your Pushover settings | For priority 2: when to stop repeating it, in seconds. |
-| `status` | word | this is what no word does | Say whether Pushover is set up, and the usage; with more words after it, the whole line is a message. |
-| `reload` | word |  | Re-read your Pushover settings; with more words after it, the whole line is a message. |
+| `minutes` | number |  | the least minutes from now the timer should have left (fractions allowed) |
 
 ```text
-ogre pushover Raid is ready -title EQ2 -priority 1
+variable ogretimer T
+T:SetMinimumMinutes[2]
 ```
 
-## `quest`
+#### `SetMinimumSeconds`
 
-`ogre quest [1]`
+`T:SetMinimumSeconds[seconds]`
 
-Also: `ogre questhelper`, `ogre qh`
+Makes the timer run for at least that many seconds from now, and a timer that already has more time left keeps it. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-Watch for quest NPCs and dialogs and do the clicking (1 = always take reply 1)
-
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `on` | word | this is what no word does | Start watching for quest NPCs and dialogs; `on 1` is the same as `1`. |
-| `1` | word |  | Start watching and always take reply 1. |
-| `off` | word |  | Stop (the same as `ogre end quest`). |
-| `status` | word |  | Show its state, counters and what it last did. |
-| `list` | word |  | Show what the reply table holds. |
-| `reload` | word |  | Re-read the reply table. |
-| `help` | word |  | Show the usage. |
+| `seconds` | number |  | the least seconds from now the timer should have left (fractions allowed) |
 
 ```text
-ogre quest 1
+variable ogretimer T
+T:SetMinimumSeconds[10]
 ```
+
+#### `SetMinutes`
+
+`T:SetMinutes[minutes]`
 
-## `questcompare`
+Starts the timer so it runs out that many minutes from now, replacing any time it had (fractions work). A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
 
-`ogre questcompare`
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `minutes` | number |  | minutes from now until the timer runs out (fractions allowed) |
+
+```text
+variable ogretimer T
+T:SetMinutes[5]
+```
 
-Also: `ogre qc`, `ogre compare`
+#### `SetSeconds`
 
-Show whether your group is on the same step of a quest as you (`ogre end questcompare` closes it)
+`T:SetSeconds[seconds]`
 
-| Word | Type | Default | Meaning |
+Starts the timer so it runs out that many seconds from now, replacing any time it had - fractions work, so SetSeconds[1.5] is 1500 ms. A missing or non-number argument prints a warning and leaves the timer unchanged, and zero or a negative number counts as 0.
+
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `close` | word |  | Close the window (also `off`, or `ogre end questcompare`). |
+| `seconds` | number |  | seconds from now until the timer runs out (fractions allowed) |
 
 ```text
-ogre questcompare
+variable ogretimer T
+T:SetSeconds[20]
 ```
 
-## `quiver`
+#### `Stop`
 
-`ogre quiver`
+`T:Stop`
 
-Refill your quiver/pouch from your bags, then the ammo depot
+Stops the timer at once, so TimeLeft reads 0 and Running reads FALSE. It takes no arguments and ignores any it is given.
 
 ```text
-ogre quiver
+variable ogretimer T
+T:Stop
 ```
 
-## `radar`
+## ogrewebrequest
 
-`ogre radar [on|off|<verb>]`
+A web request a script declares and owns (`variable ogrewebrequest R`): set it up, :Send it, wait on Done (or OgreEvent_WebRequestDone), then read Ok, Status, Reply[...] or :ReadJson. The variable owns its request - when it goes away the request is cancelled and freed - and bodies and answers never pass through LavishScript text, so their size is no problem. The network, form encoding and parsing a JSON answer run on a worker thread.
 
-Also: `ogre r`
+### Members
 
-Show what is around you - nearby actors on a panel (`ogre end radar` to stop)
+#### `Bytes`
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `on` | word | this is what no word does | Start scanning and open the panel. |
-| `off` | word |  | Stop scanning and close the panel (the same as `ogre end radar`). |
-| `toggle` | word |  | Turn it on if it is off, off if it is on. |
-| `panel` | word |  | Open or close only the panel: `panel on` or `panel off`; scanning is not changed. |
-| `click` | word |  | `click on` lets the mouse pass through the panel to the game; `click off` makes the panel take it again. |
-| `settings` | word |  | Open the settings drawer, even when the panel lets the mouse through. |
-| `uireset` | word |  | Put the panel's look back to its defaults when you cannot reach it (press Save in the drawer to keep it). |
-| `radius` | word |  | The display radius, 5-500 game units; with no number, say the current one. |
-| `rate` | word |  | Refreshes per second, 0-60; with no number, say the current one. |
-| `cap` | word |  | Draw only the nearest `<n>` blips, 0-5000 (0 = all); with no number, say the current one. |
-| `<n>` | number |  | After `radius`, `rate` or `cap`: the new value. |
-| `status` | word |  | Show the radar's settings and state. |
-| `help` | word |  | List the radar's words. |
+`${R.Bytes}`
 
+The size of the answer's body in bytes, counting up while it arrives; for :SaveTo, the bytes written to the file.
+
+**Returns:** int64: bytes received
+
 ```text
-ogre radar radius 100
+variable ogrewebrequest R
+echo ${R.Bytes}
 ```
 
-## `refine`
+#### `Done`
 
-`ogre refine [start|stop|plan|raw|rare|bags|rewards]`
+`${R.Done}`
 
-Refine the Raw/Rare resources in your carried bags
+TRUE once the request has finished in any way: answered, failed or cancelled. It always turns TRUE within the :Timeout after :Send, so `wait N ${R.Done}` is a complete wait.
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `status` | word | this is what no word does | Show its state, settings and the usage. |
-| `start` | word |  | Refine once over the chosen bags. |
-| `stop` | word |  | Stop the run (the same as `ogre end refine`). |
-| `plan` | word |  | A dry run: list what would be refined and what is skipped; nothing is refined. |
-| `raw` | word | on | Refine Raw resources: `raw on` or `raw off`. |
-| `rare` | word | off | Refine Rare resources: `rare on` or `rare off`. |
-| `rewards` | word | off | Accept reward windows during a run: `rewards on` or `rewards off`. It accepts any reward window, a quest's too. |
-| `on` | word |  | After `raw`, `rare` or `rewards`: turn it on. |
-| `off` | word |  | After `raw`, `rare` or `rewards`: turn it off. |
-| `bags` | word | bags 1 and 2 | Which carried bags to refine: bag numbers (1,2,3 or 1 2 3), `all` or `none`. |
-| `reload` | word |  | Re-read the resource table. |
+**Returns:** bool: TRUE once finished
 
 ```text
-ogre refine bags 1,2,3
+variable ogrewebrequest R
+R:Url["https://example.com/"]
+R:Send
+wait 310 ${R.Done}
 ```
 
-## `reloadbot`
+#### `Error`
 
-`ogre reloadbot`
+`${R.Error}`
 
-Reload OgreBot if it is running (does nothing if it is not)
+Why the request failed, in plain words, for example "timed out after 60 s"; it never contains a header value. NULL when there is no error.
 
+**Returns:** string: why it failed; NULL when there is no error
+
 ```text
-ogre reloadbot
+variable ogrewebrequest R
+if ${R.Error(exists)}
+    echo ${R.Error}
 ```
 
-## `replenishnames`
+#### `Header`
 
-`ogre replenishnames [show|reload]`
+`${R.Header[name]}`
 
-Also: `ogre staples`
+A header of the answer by name (not case-sensitive), for example Retry-After on a 429. NULL when the answer has no such header or there is no answer.
 
-The fallback food/drink/potion names the *_Replenish depot verbs use - yours, in a file
-
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `show` | word | this is what no word does | Print the fallback potion, food and drink names in use. |
-| `reload` | word |  | Re-read your names file, then print them. |
+| `name` | string |  | the header's name, for example Retry-After |
+
+**Returns:** string: the header's value; NULL when absent
 
 ```text
-ogre replenishnames reload
+variable ogrewebrequest R
+echo ${R.Header[Retry-After]}
 ```
 
-## `safefall`
+#### `ID`
+
+`${R.ID}`
+
+This request's number, unique for the whole InnerSpace session and new on every :Send (0 before the first). OgreEvent_WebRequestDone passes it, so a handler can tell which request finished.
+
+**Returns:** int64: the request's number; 0 before the first :Send
+
+```text
+variable ogrewebrequest R
+R:Url["https://example.com/"]
+R:Send
+echo ${R.ID}
+```
+
+#### `Ok`
+
+`${R.Ok}`
+
+TRUE when the server answered with a status from 200 to 299. A 4xx or 5xx answer is not Ok but State is answered, so a script can tell "the server said no" from "no answer".
+
+**Returns:** bool: answered with a 2xx status
+
+```text
+variable ogrewebrequest R
+R:Url["https://example.com/"]
+R:Send
+wait 310 ${R.Done}
+if ${R.Ok}
+    echo it worked
+```
 
-`ogre safefall [on|off|panel|end]`
+#### `Reply`
 
-Also: `ogre levelsafefall`
+`${R.Reply[keys]}`
 
-Level Safe Fall: fly up, drop, remount, repeat
+One value out of a JSON answer, with no jsonvalue built: the worker parsed the answer, so this costs microseconds, and keys walk names on objects and places from 1 on arrays. A string comes back as itself, true/false as TRUE/FALSE and an object or array as its JSON up to 16 KB; NULL when the keys lead nowhere or the answer is not JSON.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `status` | word | this is what no word does | Show the trainer's state and the usage. |
-| `on` | word |  | Start: mount, climb, dismount, fall, repeat. |
-| `<ticks>` | number | 30 | After `on`: the flight time in tenths of a second (5-600); it grows by 5 every 100 rounds. |
-| `off` | word |  | Stop the trainer. |
-| `panel` | word |  | Open the Safe Fall window. |
-| `end` | word |  | Stop and close the window (the same as `ogre end safefall`). |
-| `help` | word |  | Show the usage. |
+| `keys` | strings |  | the path: a name on an object or a place from 1 on an array, as many as it needs, comma-separated |
+
+**Returns:** string: the value; NULL when there is none
 
 ```text
-ogre safefall on 40
+variable ogrewebrequest R
+echo ${R.Reply[lease,job_id]}
 ```
 
-## `sessions`
+#### `ReplyCount`
 
-`ogre sessions [on|off]`
+`${R.ReplyCount[keys]}`
 
-The uplink's session watch: on/off until the uplink restarts (the saved switch is in ogre config); bare: list every session it hears
+How many entries the array or object at that place in a JSON answer has, the top level with no keys. 0 when the place is missing or not a list.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `on` | word |  | Turn the uplink's session watch on until the uplink restarts. |
-| `off` | word |  | Turn it off until the uplink restarts. |
+| `keys` | strings |  | the path, as for Reply; none = the top level |
 
+**Returns:** int: the number of entries; 0 when none
+
 ```text
-ogre sessions on
+variable ogrewebrequest R
+echo ${R.ReplyCount[items]}
 ```
 
-## `smalldepottobigdepot`
+#### `Seconds`
 
-`ogre smalldepottobigdepot [-type]`
+`${R.Seconds}`
 
-Also: `ogre sd2bd`
+How long the request took from :Send to its end, or so far while it runs; 0 before the first :Send.
 
-Empty a guild-hall depot into its (Large) twin
+**Returns:** float: seconds
 
-| Word | Type | Default | Meaning |
-|---|---|---|---|
-| `-harvest` | flag | this is the default type | Empty the Harvesting Supply Depot into its (Large) twin. |
-| `-adorn` | flag |  | Empty the Adornment Depot instead. |
-| `-ammo` | flag |  | Empty the ammo depot instead. |
-| `-scroll` | flag |  | Empty the Scroll Depot instead. |
-| `-collectible` | flag |  | Empty the collectible depot instead. |
-| `-food` | flag |  | Empty the Food & Drink Depot instead. |
-| `-fuel` | flag |  | Empty the fuel depot instead. |
-| `-lore` | flag |  | Empty the Lore & Legend Depot instead. |
-| `-potion` | flag |  | Empty the Poison, Potion, & Totem Depot instead. |
-| `-donotdeposit` | flag | deposits | When your bags fill, stop instead of putting them into the large depot. |
+```text
+variable ogrewebrequest R
+echo ${R.Seconds}
+```
+
+#### `State`
+
+`${R.State}`
 
+Where the request is, in one word: new, waiting (queued behind other script requests), sending, answered (the server replied, any status), failed (no answer) or cancelled.
+
+**Returns:** string: new, waiting, sending, answered, failed or cancelled
+
 ```text
-ogre smalldepottobigdepot -adorn
+variable ogrewebrequest R
+echo ${R.State}
 ```
 
-## `smartloot`
+#### `Status`
 
-`ogre smartloot`
+`${R.Status}`
 
-Also: `ogre sl`
+The HTTP status of the answer (200, 404, 429 and so on), or 0 when there was no answer.
 
-Open the SmartLoot quota editor
+**Returns:** int: the HTTP status, or 0 with no answer
 
 ```text
-ogre smartloot
+variable ogrewebrequest R
+echo ${R.Status}
 ```
 
-## `tags`
+#### `Text`
 
-`ogre tags`
+`${R.Text}`
 
-Also: `ogre tagtimers`
+The answer's body as text, only when it is at most 16 KB, because bigger text wedges LavishScript. Above that it is NULL and one line per script points at Reply, :ReadJson or :SaveTo.
 
-Open the Tag Timers window: every Embargo and Allow tag on this character
+**Returns:** string: the body; NULL when over 16 KB, after a :SaveTo send, or with no answer
 
 ```text
-ogre tags
+variable ogrewebrequest R
+echo ${R.Text}
 ```
+
+### Methods
 
-## `taskrunner`
+#### `Cancel`
 
-`ogre taskrunner [-list <list>|run <list>|start|stop|end|status|panel|lists]`
+`R:Cancel`
 
-Also: `ogre tr`, `ogre packpony`, `ogre pony`
+Stops a waiting or sending request at once: State becomes cancelled, Done TRUE, and OgreEvent_WebRequestDone fires. Nothing for a request that is not running.
 
-Cycle characters through their scheduled chores
+```text
+variable ogrewebrequest R
+R:Cancel
+```
+
+#### `File`
 
-| Word | Type | Default | Meaning |
+`R:File[path,contentType,gzip]`
+
+Makes the body a file, read by the worker thread when it sends (up to 64 MB; a missing or changing file fails the request). The word gzip sends it compressed.
+
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `-list` | flag |  | Start this session on a list: `-list <list>` (the classic spelling of `run`). |
-| `run` | word |  | Start this session on a list: `run <list>`. |
-| `<list>` | name |  | After `-list`, `run` or `plan`: the list's name. |
-| `once` | word | the list's own setting | After the list: go through it once. |
-| `loop` | word | the list's own setting | After the list: keep going round it. |
-| `stagger` | word | the stagger setting | After the list: turn stagger on for this run. |
-| `nostagger` | word | the stagger setting | After the list: turn stagger off for this run. |
-| `start` | word |  | Cycle every configured character; only when no lists are set up. |
-| `stop` | word |  | Stop the run; the window stays open. |
-| `end` | word |  | Stop the run and close the window (the same as `ogre end taskrunner`). |
-| `status` | word |  | Print the run's state. |
-| `close` | word |  | Close the Lists window. |
-| `lists` | word |  | Show the lists and their characters. |
-| `reload` | word |  | Re-read the task files (refused while a character is mid-batch). |
-| `plan` | word | this session's list | Show what is due, character by character; nothing runs. |
-| `now` | word |  | Check what is due right away instead of waiting. |
-| `clear` | word | every character | Clear error and back-off records: all, one `<toon>`, or one `<task>` of that character. |
-| `<toon>` | name |  | After `clear`: the character. |
-| `<task>` | name |  | After `clear <toon>`: the task. |
+| `path` | string |  | a full path, for example one built from ${LavishScript.HomeDirectory} |
+| `contentType` | string | `application/octet-stream` | the Content-Type to send |
+| `gzip` | word |  | gzip to compress it |
 
 ```text
-ogre taskrunner run mylist loop
+variable ogrewebrequest R
+R:File["${LavishScript.HomeDirectory}/Scripts/report.json","application/json"]
 ```
 
-## `tempadorns`
+#### `Form`
 
-`ogre tempadorns [<profile> | list | end]`
+`R:Form[jsonvalue]`
 
-Pick the temporary adornment for each gear piece and save it as a profile; `ogre tempadorns <profile>` applies one
+Makes the body that jsonvalue OBJECT as form fields (application/x-www-form-urlencoded), encoded off the game thread; an object or array value is sent as its JSON. It is read by name at this call, like :Json.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<profile>` | name | opens the window | Apply this saved profile: each gear piece it names gets its temporary adornment. |
-| `list` | word |  | Print the saved profiles. |
-| `end` | word |  | Close the window (the same as `ogre end tempadorns`). |
+| `jsonvalue` | name |  | the NAME of a jsonvalue OBJECT |
 
 ```text
-ogre tempadorns CBOC
+variable ogrewebrequest R
+variable jsonvalue F = "{}"
+F:SetString[reason,"no window"]
+R:Form[F]
 ```
+
+#### `Header`
 
-## `tour`
+`R:Header[name,value]`
 
-`ogre tour`
+Adds a header to send, whose value is never written to a log. A control character, or a ':' in the name, is refused.
 
-Open the new-user tour
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | the header's name |
+| `value` | string |  | its value |
 
 ```text
-ogre tour
+variable ogrewebrequest R
+R:Header[Accept,"application/json"]
 ```
 
-## `trackshiny`
+#### `Json`
 
-`ogre trackshiny [colour]`
+`R:Json[jsonvalue]`
 
-Watch for a coloured shiny and waypoint it
+Makes the body that jsonvalue's JSON, sent as application/json and read by NAME in C++ at this call, so its size never passes through LavishScript text. A later change to the jsonvalue needs :Json again; it replaces any body set before.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<colour>` | name | Purple | Watch the whole zone for shinies of this colour and waypoint them: White, Green, Purple, Red, BlueShimmer or Blue. |
-| `-off` | flag |  | Stop watching (also `ogre end trackshiny`). |
-| `-colours` | flag |  | List the colours. |
-| `-interval` | flag |  | How often to look, in ms (250-30000): `-interval <ms>`. |
-| `-status` | flag |  | Show what it is watching for and what it found. |
-| `-panel` | flag |  | Open the Watcher window. |
+| `jsonvalue` | name |  | the NAME of a jsonvalue variable visible here |
 
 ```text
-ogre trackshiny Blue
+variable ogrewebrequest R
+variable jsonvalue Ask = "{}"
+Ask:SetInteger[lease_seconds,300]
+R:Json[Ask]
 ```
+
+#### `MaxBytes`
+
+`R:MaxBytes[bytes]`
+
+Sets the largest answer kept in memory, up to 16 MB; a bigger answer fails the request cleanly. For big downloads use :SaveTo.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `bytes` | number | `1048576` | up to 16777216 |
 
-## `trade`
+```text
+variable ogrewebrequest R
+R:MaxBytes[4194304]
+```
 
-`ogre trade [count]`
+#### `Method`
 
-Also: `ogre tradeit`
+`R:Method[word]`
 
-Trade the EXAMINED item to your target (default 12 stacks)
+Sets GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS, in any case; without it a request is GET, or POST once a body is set. HEAD and OPTIONS never carry a body.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `<count>` | number | 12 | How many stacks of the examined item to put in the trade with your target. |
+| `word` | string |  | GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS |
 
 ```text
-ogre trade 5
+variable ogrewebrequest R
+R:Method[PUT]
 ```
+
+#### `Query`
+
+`R:Query[name,value]`
+
+Adds name=value to the url's query, both encoded for you, so spaces, apostrophes, & and = are safe and a script never encodes by hand.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | the field's name |
+| `value` | string |  | its value |
 
-## `travel`
+```text
+variable ogrewebrequest R
+R:Query[server,"Maj'Dul"]
+```
 
-`ogre travel [fast|spire|druid|bell|map|end]`
+#### `ReadJson`
 
-Also: `ogre travelhelper`
+`R:ReadJson[jsonvalue]`
 
-Open the Travel Helper: list a fast-travel, spire, druid-ring or bell map's destinations and send the group to one
+Writes the whole JSON answer into that jsonvalue by name, the one step whose game-thread cost grows with size (about 8 ms per MB); for one value Reply costs nothing. If the answer is not JSON the jsonvalue is left alone and a line says so.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `fast` | word |  | Open the window and list the fast-travel destinations. |
-| `spire` | word |  | Open the window and list the wizard spire destinations. |
-| `druid` | word |  | Open the window and list the druid ring destinations. |
-| `bell` | word |  | Open the window and list the bell destinations. |
-| `map` | word |  | Open the window and list the destinations of the travel map you have open. |
-| `end` | word |  | Stop a list and close the window (the same as `ogre end travel`). |
-| `help` | word |  | Show the usage. |
+| `jsonvalue` | name |  | the NAME of a jsonvalue variable visible here |
 
 ```text
-ogre travel spire
+variable ogrewebrequest R
+variable jsonvalue Answer
+R:ReadJson[Answer]
 ```
+
+#### `Reset`
+
+`R:Reset`
+
+Clears every setting and the last answer, cancelling a running request without an event. The variable is then like a new one.
 
-## `travelsurvey`
+```text
+variable ogrewebrequest R
+R:Reset
+```
 
-`ogre travelsurvey [-r <radius>] [-all]`
+#### `SaveTo`
 
-Also: `ogre tsurvey`
+`R:SaveTo[path]`
 
-Record every actor near you into the travel survey (for building the zone corpus)
+Writes the answer straight into a file as it arrives, on the worker thread and never in memory, for binary files and downloads up to 1 GB; it is moved into place only when complete. SaveTo with no path keeps answers in memory again.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `-r` | flag | 200 | Record actors within this many units: `-r <radius>`. |
-| `-all` | flag |  | Record every actor the client holds, however far. |
+| `path` | string |  | a full path, for example one built from ${LavishScript.HomeDirectory} |
 
 ```text
-ogre travelsurvey -r 300
+variable ogrewebrequest R
+R:SaveTo["${LavishScript.HomeDirectory}/Scripts/download.zip"]
 ```
 
-## `version`
+#### `Send`
 
-`ogre version`
+`R:Send`
 
-Which OgreBot release you are on (the name the What's new page uses) and when the core was built
+Sends the request and returns at once, and Done turns TRUE within the :Timeout - a setup problem ends it as failed with Error saying why, so a wait never hangs. A finished request can be sent again with the same setup, so a retry is just :Send.
 
 ```text
-ogre version
+variable ogrewebrequest R
+R:Url["https://example.com/"]
+R:Send
 ```
+
+#### `Site`
 
-## `watcher`
+`R:Site[name,env]`
 
-`ogre watcher`
+Uses a saved site: the base url and token come from OgreSavePrivate\&lt;game>\&lt;name>.json and the token goes out as Authorization: Bearer, so the script never holds it. :Url is then a path, and Site with no name stops using one.
 
-Open the Watcher window (Find Actor + Track Shiny)
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string |  | the saved file's name, for example codex |
+| `env` | string | `the file's active section` | the section to use, for example dev |
 
 ```text
-ogre watcher
+variable ogrewebrequest R
+R:Site[codex]
+R:Url[/api/items/examine/lease]
 ```
 
-## `windowreset`
+#### `Text`
 
-`ogre windowreset`
+`R:Text[text,contentType]`
 
-Also: `ogre resetwindows`
+Makes the body a short literal text, up to 16 KB, sent as text/plain unless a content type is given.
 
-Open Reset UI Windows - put windows back where they started
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `text` | string |  | the body, up to 16 KB |
+| `contentType` | string | `text/plain; charset=utf-8` | the Content-Type to send |
 
 ```text
-ogre windowreset
+variable ogrewebrequest R
+R:Text["hello"]
 ```
+
+#### `Timeout`
 
-## `zone`
+`R:Timeout[seconds]`
+
+Sets how long the WHOLE request may take, 1 to 120 seconds from :Send, and time waiting behind other requests counts. Done always turns TRUE by then.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `seconds` | number | `30` | 1 to 120 |
+
+```text
+variable ogrewebrequest R
+R:Timeout[60]
+```
 
-`ogre zone [force <name>|end]`
+#### `Url`
 
-Also: `ogre reset`, `ogre zonereset`
+`R:Url[url]`
 
-Open the zone-reuse resetter (OldBot's `zone` / `reset`)
+Sets the address: a full http:// or https:// url, or a path starting with '/' when a :Site is used. Refused while the request is sending.
 
-| Word | Type | Default | Meaning |
+| Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `list` | word |  | Refresh and print the zone table (the Zone Reuse window opens and closes). |
-| `force` | word |  | Force-reset one zone, `force <zone name>`; this spends one of your reset charges. |
-| `add` | word |  | Add one zone to the reset queue: `add <zone name>`. |
-| `addfilter` | word |  | Add many zones to the queue at once: `resettable` (the default), `noraid` or `notlocked`. |
-| `queue` | word |  | Show the reset queue. |
-| `clear` | word |  | Empty the reset queue. |
-| `reset` | word |  | Reset the timers of every zone in the queue. |
-| `fleet` | word |  | After `reset`: do it for the characters picked in the For Who window too. |
-| `status` | word |  | Show the counters and what it is doing. |
-| `end` | word |  | Stop what it was asked to do and close the window (the same as `ogre end zone`). |
-| `help` | word |  | Show the usage. |
-| `-zone` | flag |  | Reset one zone's timer: `-zone <name>`, every word up to the next flag is the name. |
-| `-force` | flag |  | With `-zone`: force-reset it, which spends a charge. |
-| `-all` | flag |  | Reset every resettable zone; raid zones are skipped. |
-| `-allowraid` | flag |  | With `-all`: include raid zones. |
-| `-fleet` | flag |  | Do it for the characters picked in the For Who window too. |
+| `url` | string |  | the address, or a path with a :Site |
 
 ```text
-ogre zone add Kralet Penumbra: The Hive Mind
+variable ogrewebrequest R
+R:Url["https://example.com/api/thing"]
 ```
 
 
 ---
 
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/commands/console-isxogrex.md
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/commands/index.md
 
-# Console commands: ISXOgreX
+# Commands
 
-## `-auth`
+What a user types: the `ogre` commands (the in-game Commands panel lists them all) and the console commands (`oc !c` / `oc !ci`).
 
-`-auth <nick>`
+A console command is sent as `oc !c <command> <who> ...` - typed in the console, put on an MCP button or run from a script. It goes to the sessions on this PC, this one included, and the [for-who](../ogrebotapi/ForWho.md) in `<who>` picks which of them act: `igw:${Me.Name}` is your whole group, `igwbn:${Me.Name}` your group without you. Left out, or `auto`, it uses the For Who window. `oc !ci` does the same as `oc !c`.
 
-IRC only: authorizes an IRC nick to send this hub commands.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `nick` | string |  | The IRC nick to authorize |
-
-```text
-irc !c -auth SomeNick
-```
-
-## `-authlist`
-
-`-authlist`
-
-IRC only: says which IRC nicks are authorized.
-
-```text
-irc !c -authlist
-```
-
-## `-KillSession`
-
-`-KillSession <target>`
-
-IRC only, authorized senders only: ends one InnerSpace session on this PC, or all of them.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `target` | string |  | The session name (is1, is2, ...) or all |
-
-```text
-irc !c -KillSession is3
-```
-
-## `-LaunchAutoLogin`
-
-`-LaunchAutoLogin <profile>`
-
-From IRC, authorised senders only: runs an auto-login profile.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `profile` | one |  | The auto-login profile to run. |
-
-```text
-irc !c -LaunchAutoLogin MyProfile
-```
-
-## `-List_AutoLoginProfiles`
-
-`-List_AutoLoginProfiles`
-
-From IRC, authorised senders only: lists the auto-login profiles. -details adds each row, -profile &lt;name> shows one.
-
-```text
-irc !c -List_AutoLoginProfiles
-```
-
-## `-List_Sessions`
-
-`-List_Sessions`
-
-IRC only, authorized senders only: lists this PC's InnerSpace sessions.
-
-```text
-irc !c -List_Sessions
-```
-
-## `-LoadCharacter`
-
-`-LoadCharacter <toon>`
-
-From IRC, authorised senders only: logs one toon in, using the first auto-login profile that holds it.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `toon` | one |  | The toon, or toon:isN to name the session. |
-
-```text
-irc !c -LoadCharacter MyToon
-```
-
-## `-unauth`
-
-`-unauth <nick>`
-
-IRC only: removes an IRC nick from the authorized list.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `nick` | string |  | The IRC nick to remove |
-
-```text
-irc !c -unauth SomeNick
-```
-
-## `-unauthall`
-
-`-unauthall`
-
-IRC only: clears the authorized list.
-
-```text
-irc !c -unauthall
-```
-
-
----
-
-Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/commands/console-a-b.md
-
-# Console commands: A-B
-
-## `-AbilityEmbargo`
-
-`-AbilityEmbargo <who> <abilityid> <duration> <args>`
-
-Also: `-AbilityRotate`
-
-Embargo an ability (its name or id) for N seconds on the toons the for-who names (an ability rotation: the caster tells the others not to cast it).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who embargoes - leave blank to use the For Who window; `all` = every session that hears it. |
-| `abilityid` | string |  |  |
-| `duration` | string |  |  |
-| `args` | rest |  |  |
-
-Runs: `OgreBotAPI.Abilities:AddEmbargo`
-
-```text
-oc !c -AbilityEmbargo all 1234567890 15
-```
-
-## `-AbilityEmbargo_ResetAbilityEmbargo`
-
-`-AbilityEmbargo_ResetAbilityEmbargo <who> <value>`
-
-Clears the embargo on one ability, given by name or id, on the matching characters. A name that cannot be found (including the default Unknown) does nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `Unknown` |  |
-
-Runs: `OgreBotAPI.Abilities:ClearEmbargo`
-
-```text
-oc !c -AbilityEmbargo_ResetAbilityEmbargo all 1234567890
-```
-
-## `-AbilityEmbargo_ResetAllAbilityEmbargos`
-
-`-AbilityEmbargo_ResetAllAbilityEmbargos <who>`
-
-Clears every ability embargo on the matching characters, so their cast stacks may cast those abilities again. Item embargos are not touched.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Abilities:ClearAllEmbargos`
-
-```text
-oc !c -AbilityEmbargo_ResetAllAbilityEmbargos all
-```
-
-## `-AbilityTag_ResetAbilityTagAllow`
-
-`-AbilityTag_ResetAbilityTagAllow <who> <value>`
-
-Clears one held allow tag, by name, on the matching characters. A blank tag does nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `Unknown` |  |
-
-Runs: `OgreBotAPI.CastStack:ClearAllow`
-
-```text
-oc !c -AbilityTag_ResetAbilityTagAllow all Stifle
-```
-
-## `-AbilityTag_ResetAbilityTagEmbargo`
-
-`-AbilityTag_ResetAbilityTagEmbargo <who> <value>`
-
-Also: `-AbilityEmbargo_ResetAbilityTagEmbargo`
-
-Clears one held embargo tag, by name, on the matching characters. A blank tag does nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `Unknown` |  |
-
-Runs: `OgreBotAPI.CastStack:ClearEmbargo`
-
-```text
-oc !c -AbilityTag_ResetAbilityTagEmbargo all Stifle
-```
-
-## `-AbilityTag_ResetAllAbilityTagAllows`
-
-`-AbilityTag_ResetAllAbilityTagAllows <who>`
-
-Clears every held allow tag on the matching characters, so entries that need an allow tag stop casting until one is held again.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.CastStack:ClearAllAllows`
-
-```text
-oc !c -AbilityTag_ResetAllAbilityTagAllows all
-```
-
-## `-AbilityTag_ResetAllAbilityTagEmbargos`
-
-`-AbilityTag_ResetAllAbilityTagEmbargos <who>`
-
-Clears every held embargo tag on the matching characters, so entries those tags were blocking may cast again.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.CastStack:ClearAllEmbargos`
-
-```text
-oc !c -AbilityTag_ResetAllAbilityTagEmbargos all
-```
-
-## `-AbilityTagEmbargo`
-
-`-AbilityTagEmbargo <who> <tagname> <duration> <type> <args>`
-
-Also: `-AbilityTagRotate`, `-AbilityTag`
-
-Holds a cast stack tag on the matching characters for duration seconds: type Embargo (the default) stops entries carrying that embargo tag from casting, and type Allow lets entries that need that allow tag cast. It only takes effect while the Settings tab's Enable Tag Embargo or Enable Tag Allow box is ticked; -m &lt;buff> in the extra arguments ties the tag to a maintained buff, and a missing or 0 duration ends it at once.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `tagname` | string |  |  |
-| `duration` | string |  |  |
-| `type` | string | `Embargo` |  |
-| `args` | rest |  |  |
-
-Runs: `OgreBotAPI.CastStack:HoldTag`
-
-```text
-oc !c -AbilityTagEmbargo all Stifle 20 Embargo
-```
-
-## `-AbilityTracker_Add`
-
-`-AbilityTracker_Add <who> <abilityname>`
-
-Adds the named ability to the Ability Tracker watch list (an id is stored as the ability's name) and echoes the result. The name is not checked against the export, one already on the list is not added again, and the change is lost unless you save the profile.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `abilityname` | string |  |  |
-
-Runs: `OgreBotAPI.Abilities:TrackerAdd`
-
-```text
-oc !c -AbilityTracker_Add ${Me.Name} "Bulwark of Order"
-```
-
-## `-AcceptQuest`
-
-`-AcceptQuest <who> <questname>`
-
-Accepts the new-quest offer window that is on screen. It does nothing when the Do not accept quests setting is ticked, and the quest name is not used.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `questname` | string |  |  |
-
-Runs: `OgreBotAPI.Quest:Accept`
-
-```text
-oc !c -AcceptQuest igw:${Me.Name}
-```
-
-## `-AcceptReward`
-
-`-AcceptReward <who> <num> <windowid>`
-
-Also: `-AReward`
-
-Accepts reward window. If Parameter 2 is Blank or 0 will NOT touch rewards with choices.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `num` | string | `0` | If there choices what reward to pick |
-| `windowid` | string | `0` |  |
-
-Runs: `OgreBotAPI.Windows:AcceptReward`
-
-```text
-oc !c -AcceptReward igw:${Me.Name} 1 0
-```
-
-## `-Actor_Click`
-
-`-Actor_Click <who> <actorname> <exactname>`
-
-Double-clicks an actor right away: a number is taken as an actor id, otherwise it picks the nearest interactable actor whose name contains the text (or matches it exactly when exactname is TRUE). Nothing happens when no such actor is found.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `actorname` | string | `asdf1323` |  |
-| `exactname` | string | `FALSE` |  |
-
-Runs: `OgreBotAPI.Actors:Click`
-
-```text
-oc !c -Actor_Click ${Me.Name} "Strange Lever" FALSE
-```
-
-## `-Actor_ClickQueued`
-
-`-Actor_ClickQueued <who> <actorname> <exactname>`
-
-Picks the actor the same way as -Actor_Click, but puts the click in the action queue: at its turn it double-clicks the actor and waits for the cast bar (4 seconds by default) before the next queued action. If the actor is gone by then, the click is dropped.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `actorname` | string | `asdf1323` |  |
-| `exactname` | string | `FALSE` |  |
-
-Runs: `OgreBotAPI.Actors:ClickQueued`
-
-```text
-oc !c -Actor_ClickQueued igw:${Me.Name} "Strange Lever" FALSE
-```
-
-## `-AddNoOffensiveOn`
-
-`-AddNoOffensiveOn <who> <mobname> <exactmatchonly>`
-
-Adds a mob name to the no-offensive list: while your target matches it, the bot casts no offensive abilities and does not auto-attack. exactmatchonly TRUE (default) needs the exact name, and FALSE matches any name that contains it.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `mobname` | string | `DoesNotExist` |  |
-| `exactmatchonly` | bool | `TRUE` | TRUE: only a target with exactly this name. FALSE: any target whose name contains it. |
-
-Runs: `OgreBotAPI.Combat:AddNoOffensive`
-
-```text
-oc !c -AddNoOffensiveOn igw:${Me.Name} "${Target.Name}" TRUE
-```
-
-## `-Alias_AddEntry`
-
-`-Alias_AddEntry <who> <existingalias> <newalias> <noraid>`
-
-Alias Tab - Adds a new alias entry. Example: To add: *Tank=Bob.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `existingalias` | string |  | Alias: *Tank |
-| `newalias` | string |  | Alias name: Bob |
-| `noraid` | string | `FALSE` | No raid scanning |
-
-Runs: `OgreBotAPI.ForWho:AddAlias`
-
-```text
-oc !c -Alias_AddEntry igw:${Me.Name} *Tank ${Group[1].Name} FALSE
-```
-
-## `-Alias_ChangeEntryAlias`
-
-`-Alias_ChangeEntryAlias <who> <existingalias> <newalias> <silentmode>`
-
-Alias Tab - Changes an alias entry. Example: If an entry has *Tank=Bob - you could change all *Tank to *OffTank.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `existingalias` | string |  | Alias. Example: *Tank |
-| `newalias` | string |  | New alias name. OffTank |
-| `silentmode` | bool | `FALSE` | Suppress the change announcement for this call. TRUE or FALSE. |
-
-Runs: `OgreBotAPI.ForWho:RenameAlias`
-
-```text
-oc !c -Alias_ChangeEntryAlias igw:${Me.Name} *Tank *OffTank FALSE
-```
-
-## `-Alias_ChangeEntryFor`
-
-`-Alias_ChangeEntryFor <who> <existingalias> <newalias> <silentmode>`
-
-Also: `-Alias_ChangeEntry`
-
-Alias Tab - Changes an alias entry. Example: If an entry has *Tank=Bob - you could change Bob to Alice.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `existingalias` | string |  | Existing alias name. Example: Bob |
-| `newalias` | string |  | New alias name. Example: Alice |
-| `silentmode` | bool | `FALSE` | Suppress the change announcement for this call. TRUE or FALSE. |
-
-Runs: `OgreBotAPI.ForWho:ChangeAlias`
-
-```text
-oc !c -Alias_ChangeEntryFor igw:${Me.Name} ${Group[1].Name} ${Me.Name} FALSE
-```
-
-## `-Alias_RemoveEntry`
-
-`-Alias_RemoveEntry <who> <existingalias>`
-
-Deletes the named alias (the leading * is optional) from the Aliases tab of the matched toons, and all (the default) or a blank name deletes every alias. Only the first row with that name goes, and the change lasts once the profile is saved.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `existingalias` | string | `all` |  |
-
-Runs: `OgreBotAPI.ForWho:RemoveAlias`
-
-```text
-oc !c -Alias_RemoveEntry igw:${Me.Name} *Tank
-```
-
-## `-AltarOfTheAncients`
-
-`-AltarOfTheAncients <who>`
-
-Prays at the Altar Of The Ancients. Note: You need to be REALLY close to it.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Actors:ClickQueued`
-
-```text
-oc !c -AltarOfTheAncients ${Me.Name}
-```
-
-## `-ApplyVerb`
-
-`-ApplyVerb <who> <actorname> <verb>`
-
-Also: `-Apply_Verb`
-
-Apply a verb to an actor by name or actor id [Actor name or id] [case sensitive verb] - on the toons the for-who names. Note - This is an advanced button.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who acts - leave blank to use the For Who window. |
-| `actorname` | string | `All` | The actor's name or part of it, any case, its actor id, or a type word: npc, namednpc, nokillnpc, pc, special, chest, resource, door |
-| `verb` | string | `All` | verb - case sensitive |
-
-Runs: `OgreBotAPI.Actors:ApplyVerb`
-
-```text
-oc !c -ApplyVerb igw:${Me.Name} "${Target.Name}" Use
-```
-
-## `-ApplyVerbQueued`
-
-`-ApplyVerbQueued <who> <actorname> <verb>`
-
-Apply a verb to an actor by name or actor id, then wait out the cast it starts [Actor name or id] [case sensitive verb] - on the toons the for-who names. Waits its turn in the action queue, then up to 5 seconds for a free cast bar. Note - This is an advanced button.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who acts - leave blank to use the For Who window. |
-| `actorname` | string | `All` | The actor's name or part of it, any case, its actor id, or a type word: npc, namednpc, nokillnpc, pc, special, chest, resource, door |
-| `verb` | string | `All` | verb - case sensitive |
-
-Runs: `OgreBotAPI.Actors:ApplyVerbQueued`
-
-```text
-oc !c -ApplyVerbQueued igw:${Me.Name} "${Target.Name}" Use
-```
-
-## `-ArcannaseEffigyOfRebirth`
-
-`-ArcannaseEffigyOfRebirth <who>`
-
-Use Arcanna'se Effigy Of Rebirth (KA's statue). Note: You need to be REALLY close to it.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI:ArcannaseEffigyOfRebirth`
-
-```text
-oc !c -ArcannaseEffigyOfRebirth ${Me.Name}
-```
-
-## `-assist`
-
-`-assist <who> <assistwho>`
-
-Also: `-ass`
-
-Sets assists from parameters.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `assistwho` | string | `${Me.Name}` | Player to assist |
-
-Runs: `OgreBotAPI.Assist:Anchor`
-
-```text
-oc !c -assist all ${Me.Name}
-```
-
-## `-AssistForWho`
-
-`-AssistForWho <who> <assistwho>`
-
-Sets who the toon assists: from the next pulse it takes its targets from the named player (an alias such as @role works too). A blank name makes the toon assist itself, so it becomes the one others assist.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `assistwho` | string | `${Me.Name}` |  |
-
-Runs: `OgreBotAPI.Assist:Anchor`
-
-```text
-oc !c -AssistForWho igw:${Me.Name} ${Me.Name}
-```
-
-## `-AuthIfInRaid`
-
-`-AuthIfInRaid <nick> <value>`
-
-Also: `-AIIR`
-
-Authorize an IRC nick if the given toon is in my raid. Runs on every session by design; the first argument is the nick, not a for-who.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `nick` | string | `SupposeToPassAParameterHere` | The IRC nick to authorize. Not a for-who: this row runs on every session on purpose, each checking its own raid. |
-| `value` | string |  | The toon that must be in my raid for the nick to be authorized (default: me). |
-
-Runs: `OgreBotAPI.Comms:IrcAuthIfInRaid`
-
-```text
-oc !c -AuthIfInRaid ${Group[1].Name} ${Me.Name}
-```
-
-## `-AutoConsumeTemporaryFamiliarExperience`
-
-`-AutoConsumeTemporaryFamiliarExperience <who>`
-
-Auto Consumes Temporary Familiar Experience items
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Inventory:AutoConsumeFamiliarXP`
-
-```text
-oc !c -AutoConsumeTemporaryFamiliarExperience ${Me.Name}
-```
-
-## `-AutoConsumeTemporaryMountTrainingReduction`
-
-`-AutoConsumeTemporaryMountTrainingReduction <who>`
-
-Auto Consumes Temporary Mount Training Reduction items
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Inventory:AutoConsumeMountTraining`
-
-```text
-oc !c -AutoConsumeTemporaryMountTrainingReduction ${Me.Name}
-```
-
-## `-AutoConsumeTemporaryResearchReduction`
-
-`-AutoConsumeTemporaryResearchReduction <who>`
-
-Auto Consumes Temporary Research Reduction items
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Inventory:AutoConsumeResearch`
-
-```text
-oc !c -AutoConsumeTemporaryResearchReduction ${Me.Name}
-```
-
-## `-AutoCure`
-
-`-AutoCure <who> <toonname> <args>`
-
-Ask the curers to cure a toon. No kinds = arcane, elemental, noxious and trauma; name kinds (arcane/a, elemental/e, noxious/n, trauma/t, curse, confrontfear) to cure only those. Options: -AutoRemove &lt;seconds> (give up after this long, default 8), -tag &lt;name> (a name -AutoCureRemove can cancel it by). Any other word refuses the request.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `toonname` | string |  |  |
-| `args` | rest |  | Kinds, then options: -AutoRemove &lt;seconds>, -tag &lt;name> |
-
-Runs: `OgreBotAPI.Cures:Request`
-
-```text
-oc !c -AutoCure igw:${Me.Name} ${Group[1].Name} trauma
-```
-
-## `-AutoCureRemove`
-
-`-AutoCureRemove <who> <toonortag>`
-
-Cancel the curse, cure (-AutoCure) and group cure (-AutoGroupCure) requests for a toon or tag.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `toonortag` | string |  | The toon the requests were for, or the -tag they were given |
-
-Runs: `OgreBotAPI.Cures:CancelRequests`
-
-```text
-oc !c -AutoCureRemove igw:${Me.Name} ${Me.Name}
-```
-
-## `-AutoCurse`
-
-`-AutoCurse <who> <toonname> <args>`
-
-Ask the curers to cure a curse off a toon. Options: -AutoRemove &lt;seconds> (give up after this long, default 8), -tag &lt;name> (a name -AutoCureRemove can cancel it by). Any other word refuses the request.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `toonname` | string |  | The cursed toon |
-| `args` | rest |  | Options: -AutoRemove &lt;seconds>, -tag &lt;name> |
-
-Runs: `OgreBotAPI.Cures:RequestCurse`
-
-```text
-oc !c -AutoCurse igw:${Me.Name} ${Me.Name} -AutoRemove 20
-```
-
-## `-AutoGroupCure`
-
-`-AutoGroupCure <who> <args>`
-
-Cast the group cure once enough of the group carry a detriment. Kinds: arcane/a, elemental/e, noxious/n, trauma/t (none named = any of the four; each kind is counted on its own). Options: -count &lt;n> (at least n of you and the group, default 1), -AutoRemove &lt;seconds> (watch this long, default 8), -tag &lt;name> (a name -AutoCureRemove can cancel it by). Any other word refuses the request.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `args` | rest |  | Kinds, then options: -count &lt;n>, -AutoRemove &lt;seconds>, -tag &lt;name> |
-
-Runs: `OgreBotAPI.Cures:RequestGroupWatch`
-
-```text
-oc !c -AutoGroupCure igw:${Me.Name} arcane trauma -count 3
-```
-
-## `-autohunt`
-
-`-autohunt <who> <mode>`
-
-Set the Auto-Hunt driver mode: off (stop) or hunt (full grind - scan, camp, prebuff, pull, and walk the path picked on the Auto-Hunt tab between pulls).
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `mode` | string | `hunt` | off \| hunt (default hunt). |
-
-Runs: `OgreBotAPI.AutoHunt:SetMode`
-
-```text
-oc !c -autohunt ${Me.Name} hunt
-```
-
-## `-AutoItemCure`
-
-`-AutoItemCure <who> <type>`
-
-Ask the matched toons to cure themselves with a Cure &lt;type> potion from their bags. A potion only cures its drinker, so there is no victim argument - whoever the for-who matches is who drinks. Leave the type blank for whatever they are actually afflicted with.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `type` | string |  | arcane, elemental, noxious or trauma. Blank (or 'any') = whatever is needed, decided when the potion is actually drunk. |
-
-Runs: `OgreBotAPI.Cures:RequestItem`
-
-```text
-oc !c -AutoItemCure igw:${Me.Name} noxious
-```
-
-## `-AutoRun`
-
-`-AutoRun <who>`
-
-Presses the auto run key.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.Movement:AutoRun`
-
-```text
-oc !c -AutoRun igw:${Me.Name}
-```
-
-## `-AutoTarget_AddActor`
-
-`-AutoTarget_AddActor <who> <actorname> <hp> <aggroongrouponly> <checkcollision> <maxhp> <aggroonnonfighteronly> <aggroonnotme> <keeplast>`
-
-Also: `-AT_Add`
-
-Adds an entry to the matched toons' AutoTarget working list: the actor name with minimum and maximum HP and its aggro and collision checks, with aggroongrouponly defaulting to TRUE. A blank name adds nothing, and new entries go in above an entry marked keeplast.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `actorname` | string |  |  |
-| `hp` | int64 | `0` |  |
-| `aggroongrouponly` | string | `TRUE` |  |
-| `checkcollision` | string | `FALSE` |  |
-| `maxhp` | int64 | `0` |  |
-| `aggroonnonfighteronly` | string | `FALSE` |  |
-| `aggroonnotme` | string | `FALSE` |  |
-| `keeplast` | string | `FALSE` | TRUE: this entry stays last - every later add goes in above it (the IC's named; adds go before the named) |
-
-Runs: `OgreBotAPI.AutoTarget:AddActor`
-
-```text
-oc !c -AutoTarget_AddActor igw:${Me.Name} "a frost giant" 0 TRUE FALSE 0 FALSE FALSE FALSE
-```
-
-## `-AutoTarget_Clear`
-
-`-AutoTarget_Clear <who>`
-
-Empties the current AutoTarget list and forgets which saved list was loaded. Saved lists are not touched.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.AutoTarget:Clear`
-
-```text
-oc !c -AutoTarget_Clear igw:${Me.Name}
-```
-
-## `-AutoTarget_ClearActors`
-
-`-AutoTarget_ClearActors <who>`
-
-Also: `-AT_Clear`
-
-Empties the AutoTarget working list on the matched toons, so no list is loaded any more.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-
-Runs: `OgreBotAPI.AutoTarget:Clear`
-
-```text
-oc !c -AutoTarget_ClearActors igw:${Me.Name}
-```
-
-## `-AutoTarget_Disable`
-
-`-AutoTarget_Disable <who> <key>`
-
-Also: `-AT_Disable`
-
-Pauses automatic targeting under the key you give: assist, AutoTarget and the other automatic sources stop changing target, and the current target is held until that key is released with -AutoTarget_Enable. A blank key does nothing, each key releases on its own, and a zone change clears them all.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `key` | string |  |  |
-
-Runs: `OgreBotAPI.AutoTarget:Suppress`
-
-```text
-oc !c -AutoTarget_Disable igw:${Me.Name} MyScript
-```
-
-## `-AutoTarget_Enable`
-
-`-AutoTarget_Enable <who> <key>`
-
-Also: `-AT_Enable`
-
-Releases the automatic-targeting pause held under the key you give; targeting resumes once no key is left holding it. A blank key does nothing.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `key` | string |  |  |
-
-Runs: `OgreBotAPI.AutoTarget:Release`
-
-```text
-oc !c -AutoTarget_Enable igw:${Me.Name} MyScript
-```
-
-## `-AutoTarget_RemoveActor`
-
-`-AutoTarget_RemoveActor <who> <actorname>`
-
-Also: `-AT_Remove`
-
-Removes every AutoTarget entry matching the actor name - only that actor's entries, the rest of the list stays.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `actorname` | string |  |  |
-
-Runs: `OgreBotAPI.AutoTarget:RemoveActor`
-
-```text
-oc !c -AutoTarget_RemoveActor igw:${Me.Name} "a frenzied ghoul"
-```
-
-## `-AutoTarget_SetScanHeight`
-
-`-AutoTarget_SetScanHeight <who> <value>`
-
-Also: `-AT_Height`
-
-AutoTarget - Sets a new scan height.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | int64 | `5` | New scan height. Example: 5 |
-
-Runs: `OgreBotAPI.AutoTarget:SetScanHeight`
-
-```text
-oc !c -AutoTarget_SetScanHeight igw:${Me.Name} 5
-```
-
-## `-AutoTarget_SetScanRadius`
-
-`-AutoTarget_SetScanRadius <who> <value>`
-
-Also: `-AT_Scan`
-
-AutoTarget - Sets a new scan radius.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | int64 | `50` | New scan radius. Example: 50 |
-
-Runs: `OgreBotAPI.AutoTarget:SetScanRadius`
-
-```text
-oc !c -AutoTarget_SetScanRadius igw:${Me.Name} 50
-```
-
-## `-AutoTargetOCSToggle`
-
-`-AutoTargetOCSToggle <who> <value> <silent>`
-
-Also: `-ATOCST`
-
-Turns AutoTarget's out-of-combat scanning on (TRUE), off (FALSE) or flips it (TOGGLE, the default) on the matched toons. silent TRUE skips the change announcement.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `TOGGLE` |  |
-| `silent` | bool | `FALSE` |  |
-
-Runs: `OgreBotAPI.Options:Set`
-
-```text
-oc !c -AutoTargetOCSToggle igw:${Me.Name} TOGGLE FALSE
-```
-
-## `-AutoTargetToggle`
-
-`-AutoTargetToggle <who> <value> <silent>`
-
-Also: `-ATT`
-
-Turns AutoTarget on (TRUE), off (FALSE) or flips it (TOGGLE, the default) on the matched toons. silent TRUE skips the change announcement.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `value` | string | `TOGGLE` |  |
-| `silent` | bool | `FALSE` |  |
-
-Runs: `OgreBotAPI.Options:Set`
-
-```text
-oc !c -AutoTargetToggle igw:${Me.Name} TRUE FALSE
-```
-
-## `-BuyFromMerchant`
-
-`-BuyFromMerchant <who> <itemname> <value>`
-
-Buys the quantity (default 1) of the named item from the merchant window that is already open, and accepts the purchase prompt if one comes up. No item, no merchant window, or an item the merchant does not sell each get one line.
-
-| Parameter | Type | Default | Meaning |
-|---|---|---|---|
-| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
-| `itemname` | string |  |  |
-| `value` | string | `1` |  |
-
-Runs: `OgreBotAPI.Merchant:Buy`
-
-```text
-oc !c -BuyFromMerchant ${Me.Name} "Bundle of Arrows" 2
-```
+- [`ogre` commands](ogre.md) - 96 commands
+- [Console commands: ISXOgreX](console-isxogrex.md) - 9 commands
+- [Console commands: A-B](console-a-b.md) - 46 commands
+- [Console commands: C](console-c.md) - 73 commands
+- [Console commands: D-N](console-d-n.md) - 91 commands
+- [Console commands: O-R](console-o-r.md) - 66 commands
+- [Console commands: S-Z](console-s-z.md) - 83 commands

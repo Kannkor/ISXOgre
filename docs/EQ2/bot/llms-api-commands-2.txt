@@ -1,10 +1,10 @@
 # OgreBot for EverQuest II - API reference: Commands (part 2 of 3)
 
 Plain text for AI assistants, generated from the same tables as the API reference pages (https://kannkor.github.io/ISXOgre/EQ2/bot/developer/api/).
-This file is ONE PIECE: Commands (part 2 of 3) - ISXOgreEQ2 console commands (-AbilityEmbargo to -LoadBot).
+This file is ONE PIECE: Commands (part 2 of 3) - ISXOgreEQ2 console commands (-AbilityEmbargo to -letsgo).
 How to read an entry, and every file like this one: https://kannkor.github.io/ISXOgre/EQ2/bot/llms-api.txt
 
-== ISXOgreEQ2 console commands (-AbilityEmbargo to -LoadBot) ==
+== ISXOgreEQ2 console commands (-AbilityEmbargo to -letsgo) ==
 
 Sent as `oc !c <command> <who> ...` to the sessions on this PC, this one included; the for-who in <who> picks which act. `oc !ci` does the same without showing the line.
 
@@ -1214,6 +1214,15 @@ oc !c -Enable_Interrupts <who>
   runs: OgreBotAPI.Abilities:SetInterruptsEnabled
   example: oc !c -Enable_Interrupts igw:${Me.Name}
 
+oc !c -EncounterOption <who> <option> <value>
+  kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
+  what: Turns a part of an encounter on or off on each matching character, or sets its number or choice, and saves it there. The Encounter Options window (ogre encounteroptions) lists the names and sends this for you.
+  arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
+  arg option (string): The option's name, as ogre encounter options lists it.
+  arg value (string): on, off, default, or the number or choice the option takes. toggle flips each character's own value; the window and ogre encounter option send everyone the same one.
+  runs: OgreBotAPI.Vars:SetEncounterOption
+  example: oc !c -EncounterOption igw:${Me.Name} Voice_Secretions off
+
 oc !c -End_Bot <who>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
   also: -EndBot
@@ -1622,20 +1631,4 @@ oc !c -letsgo <who>
   arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
   runs: OgreBotAPI.CampSpot:Release
   example: oc !c -letsgo igw:${Me.Name}
-
-oc !c -LoadAutoTargetList <who> <list>
-  kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
-  also: -LoadAutoTargetListForWho, -LATL
-  what: Loads an AutoTarget List for a specific toon
-  arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
-  arg list (string): List to load
-  runs: OgreBotAPI.AutoTarget:LoadSaved
-  example: oc !c -LoadAutoTargetList igw:${Me.Name} MyRaidList
-
-oc !c -LoadBot <who>
-  kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
-  what: Loads OgreBot (starts it if it is not running).
-  arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
-  runs: OgreBotAPI.Bot:Load
-  example: oc !c -LoadBot igw:${Me.Name}
 
