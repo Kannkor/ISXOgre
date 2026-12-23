@@ -184,7 +184,7 @@ Sends a change to one encounter option, to the characters the MCP For Who names 
 | `who` | string | `the MCP For Who` | me, group, raid, a character's name or any for-who. |
 
 ```text
-ISXOgreEQ2.Encounter:Option[Voice_Secretions,toggle,group]
+ISXOgreEQ2.Encounter:Option[Voice_Secretions,Off,group]
 ```
 
 ### `Options`

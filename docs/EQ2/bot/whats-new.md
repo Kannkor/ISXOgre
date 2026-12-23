@@ -10,6 +10,12 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.23.007 {#r2026-12-23-007}
+
+*Wednesday, December 23, 2026 at 6:34 AM EST*
+
+- **Changed** · Instance Controller: **The Voice from Below - killing the secretions follows the stage.** In Primordial Strata [Untold Heroic], "Kill secretions" in `ogre encounteroptions` is now Auto, On or Off. Auto is the default: your group kills the accursed secretions from stage 6 up, and stays on The Voice on stages 1 to 5, where the fight is won without killing them and is about 10 minutes shorter. If you had it turned off, it is on Auto now.
+
 ## 2026.12.23.006 {#r2026-12-23-006}
 
 *Wednesday, December 23, 2026 at 3:57 AM EST*
