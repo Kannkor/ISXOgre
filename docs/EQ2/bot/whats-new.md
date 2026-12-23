@@ -10,6 +10,18 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.23.001 {#r2026-12-23-001}
+
+*Wednesday, December 23, 2026 at 12:14 AM EST*
+
+- **Changed** · Bot: **A fight's dispel waits until the mob is in reach.** When a fight file asked for a dispel and the mob was too far away, the character tried anyway, and an urgent one had already cancelled the ability being cast. Now the character goes on casting and dispels the moment the mob is in range and in sight, for up to 8 seconds, the way a cure request works. Fight file authors can set that time with the `dispel` action's new `limitMs`; an `everyPulse` rule waits only when it is set.
+- **Changed** · Navigation: **A navigation trip now says when it is waiting for OgreBot to be resumed.** A trip the bot starts stands still while OgreBot is paused, and goes on when you resume it. It used to wait without a word, so it looked stuck; the log now says it is waiting for the pause, and again when it goes on.
+- **Fixed** · Bot: **An enchanter with Spellblade Reflexes now gets its longer melee range.** The bot reads the Spellblade Reflexes melee range bonus once when your profile loads, but that read never worked, so enchanters were treated as having the normal melee range. It now reads the bonus, so auto-attack and staying in melee range use your real reach.
+- **Fixed** · Bot: **Disable Cast Stack now stops casts that were already lined up.** When casting was switched off mid-fight, four kinds of cast could still slip out just after: a Post-Cast, the attack waiting behind a stealth opener, Exploit Weakness, and the Conjuror's Crystal Blast on Crystalline Destruction. The bot now checks the switch again right before it sends them. Casts that a fight file, a script or you ask for still go out.
+- **Fixed** · Bot: **Scouts no longer lose 3 seconds when a no-stealth buff runs out.** Predator's Final Trick, Wreak Havoc, In Plain Sight and Concealment let a scout use stealth attacks without being hidden. The bot could send one just as that buff ended, the game refused it, and the bot waited 3 seconds before casting again. Now the buff needs at least 1 second left; after that the bot uses a stealth opener first, as it does without the buff.
+- **Fixed** · Navigation: **A zone's learned obstacles are no longer lost when a group zones in together.** The bot learns the solid objects in each zone so travel goes round them, and every character in the zone shares that list. When a group zoned in at once, one character could miss reading it for a moment, start empty, and later save its short list over the full one. Now a busy list is read again a moment later, and every save adds to what is saved instead of replacing it.
+- **Fixed** · Console: **"`ogre dets target` shows each effect's ID".** `ogre dets target` printed an empty name for every effect on your target, because the game gives no name there. It now prints each effect's ID instead.
+
 ## 2026.12.21.008 {#r2026-12-21-008}
 
 *Monday, December 21, 2026 at 6:33 PM EST*

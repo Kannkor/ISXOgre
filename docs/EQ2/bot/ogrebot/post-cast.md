@@ -32,6 +32,6 @@ Post-Cast casts one thing right AFTER another has finished. Each row says 'after
 - If your cast bar stays busy with something else for more than about 2 seconds after B, the post-cast is dropped, because it would no longer be 'after B'.
 - Names match any rank: 'Assault' also matches 'Assault XIII'. An ability must be ready; items are just tried.
 - A row that points at itself is ignored, and a post-cast never sets off another post-cast or a pre-cast.
-- 'Disable Post-Cast tab' on the Settings tab switches this whole tab off. While a script has 'Dynamic Ignore Encounter CAs' or 'Dynamic Ignore PBAE CAs' ticked, post-casts of that kind are skipped too.
+- 'Disable Post-Cast tab' on the Settings tab switches this whole tab off. While 'Disable Cast Stack(CS)' is ticked no post-cast goes out either. While a script has 'Dynamic Ignore Encounter CAs' or 'Dynamic Ignore PBAE CAs' ticked, post-casts of that kind are skipped too.
 - In 'Post-casts setup', drag a row to change the order, double-click a row to switch it off, and the x removes it.
 

@@ -12,7 +12,7 @@ The class tab is named after your class (Coercer, Dirge, Channeler, and so on) a
 
 | Option | What it does | Default |
 |---|---|---|
-| **Exploit Weakness** | When the game says "You can see a weakness in your enemy's defenses", the bot casts Exploit Weakness at the mob you are fighting - or the moment it is ready, if that is within 5 seconds. Not while the bot is paused or working a Heroic Opportunity.<br>*Exploit Weakness is always ready to cast; it only does anything after that line, so a Cast Stack row cannot time it.* | off |
+| **Exploit Weakness** | When the game says "You can see a weakness in your enemy's defenses", the bot casts Exploit Weakness at the mob you are fighting - or the moment it is ready, if that is within 5 seconds. Not while the bot is paused, working a Heroic Opportunity, or has 'Disable Cast Stack(CS)' ticked.<br>*Exploit Weakness is always ready to cast; it only does anything after that line, so a Cast Stack row cannot time it.* | off |
 
 
 
@@ -49,7 +49,7 @@ The class tab is named after your class (Coercer, Dirge, Channeler, and so on) a
 | Option | What it does | Default |
 |---|---|---|
 | **Cancel Dimensional Storage in combat when you have no pet** | While the bot is running, if you are in combat with no pet out and Dimensional Storage is on you, the bot cancels Dimensional Storage so your stored pet can come back. It never casts Dimensional Storage itself. | off |
-| **Crystal Blast when Crystalline Destruction procs** | When the game says "You feel energized by Crystalline Destruction", the bot casts Crystal Blast at the mob you are fighting - or the moment it is ready, if that is within 5 seconds. Not while the bot is paused or working a Heroic Opportunity.<br>*OldBot's wait for a Crystal Blast that was nearly ready never ran (it called a function as if it were an atom); here it does. OldBot also cast while paused, and had no Heroic Opportunity check; this waits for both.* | off |
+| **Crystal Blast when Crystalline Destruction procs** | When the game says "You feel energized by Crystalline Destruction", the bot casts Crystal Blast at the mob you are fighting - or the moment it is ready, if that is within 5 seconds. Not while the bot is paused, working a Heroic Opportunity, or has 'Disable Cast Stack(CS)' ticked.<br>*OldBot's wait for a Crystal Blast that was nearly ready never ran (it called a function as if it were an atom); here it does. OldBot also cast while paused, and had no Heroic Opportunity check; this waits for both.* | off |
 
 
 
@@ -106,7 +106,7 @@ The class tab is named after your class (Coercer, Dirge, Channeler, and so on) a
 
 | Option | What it does | Default |
 |---|---|---|
-| **Exploit Weakness** | When the game says "You can see a weakness in your enemy's defenses", the bot casts Exploit Weakness at the mob you are fighting - or the moment it is ready, if that is within 5 seconds. Not while the bot is paused or working a Heroic Opportunity.<br>*Exploit Weakness is always ready to cast; it only does anything after that line, so a Cast Stack row cannot time it.* | off |
+| **Exploit Weakness** | When the game says "You can see a weakness in your enemy's defenses", the bot casts Exploit Weakness at the mob you are fighting - or the moment it is ready, if that is within 5 seconds. Not while the bot is paused, working a Heroic Opportunity, or has 'Disable Cast Stack(CS)' ticked.<br>*Exploit Weakness is always ready to cast; it only does anything after that line, so a Cast Stack row cannot time it.* | off |
 
 
 

@@ -31,7 +31,7 @@ Invis Abilities lists the stealth abilities the bot may use to open a Cast Stack
 - If no ability on the Invis Cast List is ready, a Cast Stack entry that needs stealth is simply skipped until one is.
 - Order matters: the first ready ability in the Invis Cast List is used. Drag to reorder.
 - An ability here that itself needs stealth can never open anything. The bot skips it and prints a warning in the console once.
-- Some class abilities let certain stealth attacks fire without being hidden; in that case no opener is cast.
+- Some class abilities let certain stealth attacks fire without being hidden; in that case no opener is cast. In that buff's last second the bot goes back to using an opener.
 - If the left list is empty for a class that has stealth, run the ability export again.
 - Changes take effect straight away. Press Save at the top to keep them after a reload.
 
