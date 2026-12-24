@@ -343,7 +343,7 @@ OgreBotAPI.Inventory:ChangeBeltAdorn[${Me.Name},Stun,TRUE]
 
 `OgreBotAPI.Inventory:CheckGear[fw, threshold=100]`
 
-Checks the condition of the item in your primary slot and prints "&lt;name> gear N%" when it is at or below the threshold (and always at 30, 20, 10 and 0). It is queued, waits up to 5 seconds for the item's details to load, and fires the gear-condition event on every check.
+Checks the condition of your primary and chest items (an empty slot is left out), takes the lower one, and prints "&lt;name> gear N%" when it is at or below the threshold (and always at 30, 20, 10 and 0). It is queued, waits up to 5 seconds for the items' details to load, and fires the gear-condition event on every check.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|

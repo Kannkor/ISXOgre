@@ -1,8 +1,8 @@
-# Events
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../index.md).
 </div>
+
+# Events
 
 The events the bot fires. Attach an atom to one in your script to react to it.
 
@@ -124,7 +124,7 @@ Event[OgreEvent_DoHOEnabled]:AttachAtom[MyHandler]
 
 ### `OgreEvent_GearConditionReport`
 
-Fires on this session after every gear check, with two arguments: the character's name and the condition of the item in the primary slot as a whole percent. A gear check runs from OgreBotAPI.Inventory:CheckGear and automatically once each time the character dies while OgreBot is loaded; if the item details are not available within 5 seconds the check fails and nothing fires.
+Fires on this session after every gear check, with two arguments: the character's name and a whole percent: the condition of the primary or the chest item, whichever is lower. A gear check runs from OgreBotAPI.Inventory:CheckGear and automatically once each time the character dies while OgreBot is loaded; if the item details are not available within 5 seconds the check fails and nothing fires.
 
 ```text
 Event[OgreEvent_GearConditionReport]:AttachAtom[MyHandler]

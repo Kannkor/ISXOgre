@@ -435,6 +435,20 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.24.005 {#r2026-12-24-005}
+
+*Thursday, December 24, 2026 at 5:30 AM EST*
+
+- **New** · Instance Controller: **IC keeps the group's gear repaired.** **Repair gear** (on by default) repairs the whole group in the guild hall between zones, and anywhere else when someone's gear is at 50% or lower: at your mender bot, or in the guild hall when no bot is ready. If someone's gear breaks in a fight, IC lets the group die and repairs after the recovery, instead of fighting on. The gear check now reads your chest piece as well as your primary weapon, and reports the lower of the two.
+- **New** · Instance Controller: **Instance Controller - keep off aggressive mobs on the way to a zone.** The IC window has a new choice under **Zone in first**: **Avoid aggro on the way in**. **Zone file decides** (the default) keeps your group away from aggressive mobs only when the zone's file asks for it, **Always** does it for every zone, and **Never** takes the short way even when the file asks. If you write zone files, ask for it with `"zoneIn": { "avoidAggro": true }`.
+- **New** · Navigation: **Travel can keep off aggressive mobs.** `-TravelMesh` and `-TravelMeshGroup` (and `TravelMesh:Go` / `GoGroup`) take `avoidaggro:30:100` after the zone: every walk of the trip, for the whole group, keeps 30 m from aggressive mobs, a detour adding at most 100 m per walk. End it with `:strict` to stop rather than walk past one. A trip you start yourself now keeps off aggressive named and epic mobs by default; add `noavoidmobs` to walk past them.
+- **Fixed** · Bot: **-ScrollOf finds Mastercrafted Descent Painlink.** `-ScrollOf Painlink` said it found no scroll when your bags held Mastercrafted Descent Painlink. It now scribes and casts it, and with use best on it is picked over the older Painlinks. The scroll lists also have no 25-entry limit any more, so newer scrolls can be added.
+- **Fixed** · Bot: **Hail now brings the conversation bubble into view.** `-Hail` already turned your character and camera to the NPC, but a camera tilted far up or down stayed tilted, so the conversation bubble could be off the screen. It now levels the camera too when it needs to, in first or third person.
+- **Fixed** · Bot: **Windows no longer read as blank after ISXEQ2 is reloaded.** If ISXEQ2 was unloaded and loaded again while OgreBot was running, the game could crash, or OgreBot could stop reading the text in the game's windows, even after restarting the game. Travel then listed every destination as "NULL", trades from trusted characters were not accepted, and the depot did nothing. OgreBot now reads the windows correctly again, with nothing for you to change.
+- **Fixed** · Instance Controller: **Instance Controller never runs a zone's file in a different zone.** With **Zone in first** turned off, pressing Run anywhere else (your guild hall, for example) started the dungeon's steps right there and failed with "destination is not on the navmesh". IC now refuses to start, and the IC window says why: tick **Zone in first**, or take the group in yourself. When travel has no way to the zone, the zone counts as failed instead of running where you stand.
+- **Fixed** · Crafting: **A craft queue leaves out recipes the character does not have.** Loading a saved queue on another crafter now leaves out the recipes that character does not have and names them. Before, they went into the queue, cost a wait and three tries each, and after a recipe the character does know the bot could make that one again instead. The craft bot also drops its copy of the recipe book when you log in another character in the same session.
+- **Fixed** · Crafting: **Use Blueprint no longer crashes the game when a recipe does not open.** With "Use Blueprint" ticked, the game could crash if the first recipe crafted after logging in never opened on the crafting window, for example a recipe the character does not have. The craft bot now leaves the Blueprint box alone until the recipe is ready to craft, and otherwise reports that the craft could not start.
+
 ## 2026.12.23.008 {#r2026-12-23-008}
 
 *Wednesday, December 23, 2026 at 6:22 PM EST*
@@ -6280,14 +6294,16 @@ When the window is too short for every option, the option grid scrolls (the list
 | **After each zone** | With Ogre IM: the IM runs after every zone that ran, instead of at most once every 30 minutes. Everything else is as Ogre IM: what it runs, the guild hall's depot and sell, and the list waiting for it. Flying or dead after a zone: that zone is skipped, and the IM runs after the next one.<br>*Does nothing with Ogre IM off. Unticked during a list, the 30 minutes count from the last IM. Also a console switch: `ogre ic -imAfterEachZone` (`=off` turns it off).* | off |
 | **All characters in the group** | With Ogre IM: every character in the group runs the same Ogre IM as you, not only you, for a group that shares loot round robin. The list waits until all of them are done (at most 30 minutes, then it goes on and names who is still going); a character with no bot loaded to answer is not waited for.<br>*Does nothing with Ogre IM off. Also a console switch: `ogre ic -imAllGroup` (`=off` turns it off).* | off |
 | **Summon Mender bot to sell** | With Ogre IM, outside a guild hall: the IM also sells to a mender bot (`-sell`). A mender bot already within 10 m is used; otherwise, when a Mechanized Platinum Repository of Reconstruction is in your bags and ready, IC uses it to summon one. The bot is targeted so the sell picks it. The sell waits (up to a minute) for the automatic repair at the bot to end, because that repair closes the bot's window.<br>*No item, item not ready, or no bot 15 seconds after the summon: the IM runs without the sell, and the log says why. Does nothing in a guild hall (it has its own merchant) or with Ogre IM off. Also a console switch: `ogre ic -summonMenderToSell` (`=off` turns it off).* | off |
-| **Zone in first** | When a row starts and you are not standing in its zone, the travel system takes the whole group there (the queued variant picks the instance), and the file starts on arrival. The bots keep running on the way and fight what they meet; nobody follows anyone during the trip, each toon walks its own route (Pause the group for the trip pauses them instead). On arrival IC waits for the group (up to 2 minutes, then it names who is missing and goes on), resumes everyone and gives 8 seconds to rebuff before the file starts. If there is no route, IC warns and runs where you stand. Off = always runs where you stand.<br>*Zoning in always runs the file from the top; a named # or Resume point is dropped. Zone-in gives up after 20 minutes. Also a console switch: `ogre ic -zoneIn` (`=off` turns it off).* | ON |
+| **Zone in first** | When a row starts and you are not standing in its zone, the travel system takes the whole group there (the queued variant picks the instance), and the file starts on arrival. The bots keep running on the way and fight what they meet; nobody follows anyone during the trip, each toon walks its own route (Pause the group for the trip pauses them instead). On arrival IC waits for the group (up to 2 minutes, then it names who is missing and goes on), resumes everyone and gives 8 seconds to rebuff before the file starts. If there is no route, the zone counts as failed and IC says why. Off = IC never travels: you take the group in yourself, and Run refuses to start a zone you are not standing in, with the reason in this window.<br>*Zoning in always runs the file from the top; a named # or Resume point is dropped. Zone-in gives up after 20 minutes. Also a console switch: `ogre ic -zoneIn` (`=off` turns it off).* | ON |
 | **Pause the group for the trip** | With Zone in first: OgreBot is paused on the whole group while the travel system takes it to the zone, so buffs that drop at each zone line are not recast out in the world. A toon that gets attacked on the way is resumed to fight, then paused again once the fight is over. On arrival everyone is resumed. Off = the bots keep running and fight on the way.<br>*Only the trip into the zone; the call to the guild hall or home still pauses the group for its cast. Also a console switch: `ogre ic -pauseToTravelIn` (`=off` turns it off).* | OFF |
+| **Avoid aggro on the way in: Zone file decides / Always / Never** | With Zone in first: whether the group keeps away from aggressive mobs while it travels to the zone. 'Zone file decides' = only when the zone file asks for it. 'Always' = every member keeps 30 m from every aggressive mob, and each walk of the trip may be up to 100 m longer for it (a zone file's own numbers are used when it has them). 'Never' = the short way, even when the zone file asks to keep off them.<br>*On foot only: a flight is not changed. With no way round, the group goes past as few mobs as it can; a zone file can ask for strict instead, and then the trip stops there and IC says why. Also a console switch: `ogre ic -avoidAggroTravelIn=always` (or `never`, `zonefile`).* | Zone file decides (zonefile) |
 | **Summon merc if solo** | Once inside the zone, when nobody else is in your group (your mercenary not out either), IC summons your mercenary (`merc resume`). On a zone-in it happens as the group lands, so the mercenary gets the rebuff time too; when you start already standing in the zone, it happens as the run starts.<br>*A character with no mercenary hired just gets the game's own one-line answer. Also a console switch: `ogre ic -summonMercIfSolo` (`=off` turns it off).* | ON |
 | **Reset zones first** | Only during a zone-in. It first checks the lockout table (read again from the Zone Reuse window if the bot's copy is more than 15 minutes old; if it cannot be read within 30 seconds, the zone-in goes ahead without the check). Locked and not resettable: the zone is SKIPPED and the list moves on. Otherwise it runs 'oc !c -ResetZone igw:<you> <zone>' so every member resets, then travels. Off = lockouts are not checked; the group goes into the instance it is locked to.<br>*A locked zone that cannot be reset is skipped, not failed. This option never spends a Force reset charge. Also a console switch: `ogre ic -resetZones` (`=off` turns it off).* | ON |
 | **Skip dead/missing checks** | The list does NOT stop when someone has left the group or a member is dead - checked when Run starts and before each next row. The free inventory slots check (at least 10) still stops it.<br>*Without it, either one stops the list, turns Loop list off and runs the end-of-list actions. Also a console switch: `ogre ic -skipGroupChecks` (`=off` turns it off).* | off |
 | **Halt at end of zone** | When a zone's steps finish cleanly, IC pauses itself inside the zone, before the exit and zone-out steps. OgreBot keeps running. The Pause button becomes Resume; pressing it runs the zone-out and the list continues. If the group leaves the zone while held, the zone counts as done and IC stays paused until Resume.<br>*A zone file's own zone-out step can do the hold instead. That way also sends an OgreConsole message and speaks '<name> IC' aloud (text-to-speech). Not applied to a failed zone. Also a console switch: `ogre ic -haltAtEnd` (`=off` turns it off).* | off |
 | **Call to GH after each zone** | When a zone's steps are done (after any Halt at end of zone), the group is called to the guild hall INSTEAD of zoning out: the group's bots are paused, you run GetToGH and the rest of the group is sent the same, and the bots are resumed when everyone has landed. Nothing of the zone file's exit runs; the next zone starts from the guild hall. A call that fails, or takes more than 180 seconds, ends the zone all the same (a carry-on failure, like a failed exit).<br>*When it is on, Stay until a zone is ready is not used. Also a console switch: `ogre ic -callGHAfterEachZone` (`=off` turns it off).* | off |
 | **Stay until a zone is ready** | When a zone's steps are done, before the zone-out, the group waits INSIDE the zone until a zone still on the list can be run: not locked, or resettable. The zone you are in counts too: it is zoned out of, reset and run again. The lockout table is read once; when nothing is ready, it is read again when the first lockout among those zones ends. Untick it to let the group go.<br>*Not used when Call to GH after each zone is on, or when Stop after this zone is ticked (there is no next zone to wait for). Also a console switch: `ogre ic -stayInZoneUntilZoneReady` (`=off` turns it off).* | off |
+| **Repair gear** | IC keeps the group's gear repaired while the list runs. In the guild hall, before the first zone, between zones and after the end of list's call to the guild hall, everyone always repairs. Anywhere else, IC asks everyone for their gear's condition between zones and after each wipe recovery, and repairs when anyone is at 50% or lower. It summons your mender bot (Mechanized Platinum Repository of Reconstruction). With no mender bot ready, the group is called to the guild hall, repairs there, and the list goes on; after a wipe that also gives the zone up. If anyone's gear breaks (0%) in a fight, the whole group is paused so it dies, and the wipe recovery takes over.<br>*The mender bot has to be in the bags of the character running IC. In the guild hall, everyone has to land within 10 meters of a mender. If gear is still at 50% or lower after a repair in the guild hall, or the call there fails, IC pauses and says who; repair, then press Resume. The condition is that of the primary weapon or the chest piece, whichever is lower, read on every death and when IC asks. A group paused for broken gear gets its bots back after 3 minutes if it is still standing. Only for IC runs. Also a console switch: `ogre ic -repairGear=off` (`-repairGear` turns it on).* | on |
 | **Go on after a failed zone** | For a list nobody is watching, such as overnight. When a zone fails (a step fails, a fight file gives up, or Max time without a named kill runs out), the list does not stop. If everyone is alive and in the zone, the group evacuates (a class evac, or a Totem of Escape when no class evac is ready) and the zone starts again, leaving out what is already done. That happens once a zone. Otherwise, or when the evacuation does not work, or the zone fails again, the zone is given up: everyone is revived, the After a lost zone choice runs, and the list moves on. A zone that failed on the way in gets the same give-up. Each zone given up shows red in the queue and is said in the log and on the console. When the list ends, the zones it gave up are listed again.<br>*Off, a failed zone stops the list and leaves the group there so it can be looked at. After Max time without a named kill there is no second try. A fight past Max time for one fight has its own one start over, with or without this option. If 3 zones in a row are given up, the list stops and the end-of-list actions run. A zone that runs a script is never given up while its script still runs. Also a console switch: `ogre ic -goOnAfterFailure` (`=off` turns it off).* | off |
 | **After a lost zone: Call to guild hall / Call to home / nothing** | When a zone is given up, because all its wipe-recovery tries are used or because it failed with Go on after a failed zone ticked: everyone is revived first (up to 60 seconds), then this runs. 'Call to guild hall' = go to the guild hall (GetToGH), up to 180 seconds. 'Call to home' = cast Call to Home, up to 90 seconds. 'nothing' = revive only. The list then moves on to the next row.<br>*A zone file with its own after-wipe list replaces this completely. Also a console switch: `ogre ic -afterWipe=callgh` (or `callhome`, `none`).* | Call to guild hall (callgh) |
 | **Skip the boss** | A named that the zone file marks as the boss is not fought. It ends as 'skipped - Do NOT Kill Boss is on'.<br>*Only affects nameds the zone file marks as the boss. Also a console switch: `ogre ic -skipBoss` (`=off` turns it off).* | off |
@@ -12888,6 +12904,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/deve
 | `namedKillLimitMs` | | How long this zone may go without a named kill, in milliseconds: `0` for no limit. Leave it out for the IC window's **Max time without a named kill** (an hour unless you set it). See [Time limits](#time-limits). |
 | `onWipe` | | Your own wipe recovery steps (see [`recover`](steps.md#recover)). Leave it out for the built-in recovery. `[]` means no recovery: the first wipe gives the zone up. |
 | `afterWipe` | | Your own steps for when the zone is given up: after its last wipe recovery, or after a failure when the IC window's **Go on after a failed zone** is ticked. Leave it out for the built-in ones: revive, then whatever the IC window's **After a lost zone** says. |
+| `zoneIn` | | How the group travels here with **Zone in first**: `{ "avoidAggro": true }` keeps everyone 30 m away from every aggressive mob on the way, on foot, and each walk of the trip may be up to 100 m longer for it. Or give your own numbers: `{ "avoidAggro": { "distance": 30, "maxAdded": 100, "strict": false } }`. With `strict`, the trip stops where there is no way past, and the run fails and says so. The IC window's **Avoid aggro on the way in** wins over this: `Always` and `Never` ignore what the file asks. |
 | `initialize` | | The helper scripts this file starts with `startScript`: `{ "scripts": [ { "name": "shade_clear", "path": "scripts/shade_clear.iss" } ] }`. See [Helper scripts](#helper-scripts). |
 | `fileOptions` | | Up to 3 names for the IC window's **IC File Option 1-3** boxes: `["Skip the side named"]`. Your steps read the boxes as `{{ic.options.fileOption1}}` (`TRUE` or `FALSE`), and the **IC File Args** box as `{{ic.options.fileArgs}}`. |
 | `options` | | Your own values for this file. Steps read them as `{{ic.zone.options.<name>}}`. IC itself does nothing with them. |
@@ -13006,6 +13023,7 @@ A `wait` step holds the list. `limitMs` and `onTimeout` are always needed: there
 
 Here the group runs to each light the boss calls, while the lights are up and the boss is not on top of them:
 
+
 ```json
     {
       "stepId": "named1.lights",
@@ -13091,7 +13109,7 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
 | `{{ic.zone.file}}` | The file's path inside its root. |
 | `{{ic.zone.entrance}}` | The file's `entrance`. |
 | `{{ic.zone.options.<name>}}` | The file's own `options`. |
-| `{{ic.options.<name>}}` | The IC window's options, as `TRUE`/`FALSE` (or text): `haltAtEnd`, `loop`, `zoneIn`, `resetZones`, `afterWipe`, `skipBoss`, `skipShinies`, `pauseForNoTradeShinies`, `doNotLootNoTradeBossChest`, `im`, `imAfterEachZone`, `imAllGroup`, `summonMenderToSell`, `callGHAfterEachZone`, `stayInZoneUntilZoneReady`, `skipGroupChecks`, `avoidAggroOnRunBack`, `fileOption1` to `fileOption3`, `fileArgs`. |
+| `{{ic.options.<name>}}` | The IC window's options, as `TRUE`/`FALSE` (or text): `haltAtEnd`, `loop`, `zoneIn`, `resetZones`, `afterWipe`, `skipBoss`, `skipShinies`, `pauseForNoTradeShinies`, `doNotLootNoTradeBossChest`, `im`, `imAfterEachZone`, `imAllGroup`, `summonMenderToSell`, `callGHAfterEachZone`, `stayInZoneUntilZoneReady`, `skipGroupChecks`, `avoidAggroOnRunBack`, `avoidAggroTravelIn` (`zonefile`, `always` or `never`), `fileOption1` to `fileOption3`, `fileArgs`. |
 | `{{ic.run.verdicts.<stepId>}}` | How a step ended, in one word: `killed`, `looted`, `zonedOut` and so on. Every step in [How each step ended](#how-each-step-ended) records one. |
 | `{{ic.run.id}}`, `{{ic.run.attempts}}` | This run's id, and how many tries it has had (1, then one more after each wipe recovery). |
 | `{{ic.run.completed}}`, `{{ic.run.skipped}}` | The steps (by `stepId`) known to be done or skipped. |
@@ -22297,7 +22315,7 @@ OgreBotAPI.Inventory:ChangeBeltAdorn[${Me.Name},Stun,TRUE]
 
 `OgreBotAPI.Inventory:CheckGear[fw, threshold=100]`
 
-Checks the condition of the item in your primary slot and prints "&lt;name> gear N%" when it is at or below the threshold (and always at 30, 20, 10 and 0). It is queued, waits up to 5 seconds for the item's details to load, and fires the gear-condition event on every check.
+Checks the condition of your primary and chest items (an empty slot is left out), takes the lower one, and prints "&lt;name> gear N%" when it is at or below the threshold (and always at 30, 20, 10 and 0). It is queued, waits up to 5 seconds for the items' details to load, and fires the gear-condition event on every check.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -26142,7 +26160,7 @@ OgreBotAPI.Travel:Fast[${Me.Name},"Antonica",-mto,Random]
 
 ### `Mesh`
 
-`OgreBotAPI.Travel:Mesh[fw, zone, poi=""]`
+`OgreBotAPI.Travel:Mesh[fw, zone, poi="", avoid="", avoidmobs=""]`
 
 Plans a route from this zone to zone across the travel network (zone doors, bells, spires, druid rings, the travel map, guild hall amenities and travel items such as call-to-home), echoes its hops, then walks and travels it hop by hop. A trip asked for while zoning starts once the zone settles, a new route replaces the one in progress only when it can be planned, and the route ends when OgreBot ends; a bot you paused stays paused on arrival.
 
@@ -26151,9 +26169,11 @@ Plans a route from this zone to zone across the travel network (zone doors, bell
 | `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
 | `zone` | string |  | The destination zone: its display name in any case, or its travel-data id. An empty zone echoes "no destination zone given", and an unknown one echoes a "did you mean" list. |
 | `poi` | string | `""` | A named point inside the destination zone to walk to at the end. A point the zone does not declare gets a console line and the route still goes to the zone. |
+| `avoid` | string | `""` | Keep every walk of the route away from every aggressive mob: avoidaggro:&lt;distance>:&lt;the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs. |
+| `avoidmobs` | string | `""` | Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the zone may come in any order. |
 
 ```text
-OgreBotAPI.Travel:Mesh[${Me.Name},"Antonica"]
+OgreBotAPI.Travel:Mesh[${Me.Name},"Veksar: The Sunken Theater","",avoidaggro:30:100]
 ```
 
 *Was (OldBot):* `OgreBotAPI:TravelMesh`
@@ -26178,7 +26198,7 @@ OgreBotAPI.Travel:MeshFeatures[${Me.Name},sod_friends_and_family,TRUE]
 
 ### `MeshGroup`
 
-`OgreBotAPI.Travel:MeshGroup[fw, zone, poi=""]`
+`OgreBotAPI.Travel:MeshGroup[fw, zone, poi="", avoid="", avoidmobs=""]`
 
 Starts the same route as Mesh on this character, then sends it to the rest of the group as a console command, and each member plans its own route from where it stands, staggered so the group does not move as one. Addressed to more than one character each plans its own route and nothing is sent, and when this character cannot plan the route nothing is sent.
 
@@ -26187,6 +26207,8 @@ Starts the same route as Mesh on this character, then sends it to the rest of th
 | `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
 | `zone` | string |  | The destination zone: its display name in any case, or its travel-data id. An empty zone echoes "no destination zone given", and an unknown one echoes a "did you mean" list. |
 | `poi` | string | `""` | A named point inside the destination zone to walk to at the end, sent to every member. A point the zone does not declare gets a console line and the route still goes to the zone. |
+| `avoid` | string | `""` | Keep every walk of the route away from every aggressive mob: avoidaggro:&lt;distance>:&lt;the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs. Sent to every member. |
+| `avoidmobs` | string | `""` | Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the zone may come in any order. |
 
 ```text
 OgreBotAPI.Travel:MeshGroup[${Me.Name},"The Commonlands"]
@@ -32863,7 +32885,7 @@ ISXOgreEQ2.IC:Open
 
 `ISXOgreEQ2.IC:Options[switches...]`
 
-Sets IC options by switch: -&lt;option> turns a tick-box on and -&lt;option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -fightLimit=, -namedKillLimit=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
+Sets IC options by switch: -&lt;option> turns a tick-box on and -&lt;option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -avoidAggroTravelIn=, -fightLimit=, -namedKillLimit=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -37191,7 +37213,7 @@ echo ${ISXOgreEQ2.TravelMesh.TMZones}
 
 ### `Go`
 
-`ISXOgreEQ2.TravelMesh:Go[destination,poi]`
+`ISXOgreEQ2.TravelMesh:Go[destination,poi,avoid,avoidmobs]`
 
 Starts a route like OgreBotAPI.Travel:Mesh, from your current zone to the destination, walking and using doors, zone lines, bells, spires, druid rings, the fast-travel map, guild hall amenities and travel items in your bags as needed; it replaces a running route, whoever started it, only when the new one can be planned. Problems (no destination, unknown destination with suggestions, current zone not in the travel data, no route) are echoed to the console, a Go made while zoning waits for the zone to settle, and the route moves with OgreBot closed too - TravelMesh:Stop ends it.
 
@@ -37199,6 +37221,8 @@ Starts a route like OgreBotAPI.Travel:Mesh, from your current zone to the destin
 |---|---|---|---|
 | `destination` | string |  | the zone to travel to - its display name, an alias or its short name, any case |
 | `poi` | string | `none` | optional point of interest in the destination zone to finish at; one the zone data does not list is reported and the trip still goes to the zone |
+| `avoid` | string | `none` | Keep every walk of the route away from every aggressive mob: avoidaggro:&lt;distance>:&lt;the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs. |
+| `avoidmobs` | string | `none` | Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the destination may come in any order. |
 
 ```text
 ISXOgreEQ2.TravelMesh:Go[Antonica,"Druid Rings"]
@@ -37206,7 +37230,7 @@ ISXOgreEQ2.TravelMesh:Go[Antonica,"Druid Rings"]
 
 ### `GoGroup`
 
-`ISXOgreEQ2.TravelMesh:GoGroup[destination,poi]`
+`ISXOgreEQ2.TravelMesh:GoGroup[destination,poi,avoid,avoidmobs]`
 
 Like OgreBotAPI.Travel:MeshGroup: starts your own route as Go does, then sends -TravelMesh for the same destination to the rest of your group through OgreConsole, so each member plans its own route from where it stands, with starts staggered by TMStagger. If your own route cannot be planned the error is echoed and nothing is sent; the other members' copies run as OgreBot routes, so they are stopped with -TravelMeshStop.
 
@@ -37214,6 +37238,8 @@ Like OgreBotAPI.Travel:MeshGroup: starts your own route as Go does, then sends -
 |---|---|---|---|
 | `destination` | string |  | the zone to travel to - its display name, an alias or its short name, any case |
 | `poi` | string | `none` | optional point of interest in the destination zone to finish at; one the zone data does not list is reported and the trip still goes to the zone |
+| `avoid` | string | `none` | Keep every walk of the route away from every aggressive mob: avoidaggro:&lt;distance>:&lt;the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs. Sent to every member. |
+| `avoidmobs` | string | `none` | Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the destination may come in any order. |
 
 ```text
 ISXOgreEQ2.TravelMesh:GoGroup[Antonica]
@@ -46842,7 +46868,7 @@ oc !c -TravelDruid igw:${Me.Name} Antonica FALSE LAST_ENTRY
 
 ## `-TravelMesh`
 
-`-TravelMesh <who> <destination> <poi>`
+`-TravelMesh <who> <destination> <poi> <avoid> <avoidmobs>`
 
 Plans a route from the zone you are in to the destination zone and travels it, hop by hop. Quote a destination of more than one word: "Qeynos Harbor". The optional point of interest is a named spot inside the destination zone to finish at.
 
@@ -46851,6 +46877,8 @@ Plans a route from the zone you are in to the destination zone and travels it, h
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
 | `destination` | string |  | Zone to travel to. IE: Antonica |
 | `poi` | string |  | Optional point of interest in the destination zone. IE: "Druid Rings" |
+| `avoid` | string |  | Keep off aggressive mobs on every walk: avoidaggro:&lt;distance>:&lt;most a detour may add to each walk>, with :strict on the end to stop the route rather than walk past one. avoidaggro alone is avoidaggro:30:100. Blank = no. |
+| `avoidmobs` | string |  | Blank keeps off the aggressive named and epic mobs; noavoidmobs walks past them. |
 
 Runs: `OgreBotAPI.Travel:Mesh`
 
@@ -46878,7 +46906,7 @@ oc !c -TravelMeshFeatures ${Me.Name} roc_friends_and_family TRUE
 
 ## `-TravelMeshGroup`
 
-`-TravelMeshGroup <who> <destination> <poi>`
+`-TravelMeshGroup <who> <destination> <poi> <avoid> <avoidmobs>`
 
 Sends your whole group to the destination zone. Every member plans their own route from wherever they are, with staggered starts. Run it on ONE character - it tells the rest of the group itself.
 
@@ -46887,6 +46915,8 @@ Sends your whole group to the destination zone. Every member plans their own rou
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
 | `destination` | string |  | Zone to travel to. IE: Antonica |
 | `poi` | string |  | Optional point of interest in the destination zone. IE: "Druid Rings" |
+| `avoid` | string |  | Keep off aggressive mobs on every walk: avoidaggro:&lt;distance>:&lt;most a detour may add to each walk>, with :strict on the end to stop the route rather than walk past one. avoidaggro alone is avoidaggro:30:100. Blank = no. |
+| `avoidmobs` | string |  | Blank keeps off the aggressive named and epic mobs; noavoidmobs walks past them. |
 
 Runs: `OgreBotAPI.Travel:MeshGroup`
 
@@ -47423,7 +47453,7 @@ Event[OgreEvent_DoHOEnabled]:AttachAtom[MyHandler]
 
 ### `OgreEvent_GearConditionReport`
 
-Fires on this session after every gear check, with two arguments: the character's name and the condition of the item in the primary slot as a whole percent. A gear check runs from OgreBotAPI.Inventory:CheckGear and automatically once each time the character dies while OgreBot is loaded; if the item details are not available within 5 seconds the check fails and nothing fires.
+Fires on this session after every gear check, with two arguments: the character's name and a whole percent: the condition of the primary or the chest item, whichever is lower. A gear check runs from OgreBotAPI.Inventory:CheckGear and automatically once each time the character dies while OgreBot is loaded; if the item details are not available within 5 seconds the check fails and nothing fires.
 
 ```text
 Event[OgreEvent_GearConditionReport]:AttachAtom[MyHandler]

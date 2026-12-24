@@ -230,7 +230,7 @@ echo ${ISXOgreEQ2.TravelMesh.TMZones}
 
 ### `Go`
 
-`ISXOgreEQ2.TravelMesh:Go[destination,poi]`
+`ISXOgreEQ2.TravelMesh:Go[destination,poi,avoid,avoidmobs]`
 
 Starts a route like OgreBotAPI.Travel:Mesh, from your current zone to the destination, walking and using doors, zone lines, bells, spires, druid rings, the fast-travel map, guild hall amenities and travel items in your bags as needed; it replaces a running route, whoever started it, only when the new one can be planned. Problems (no destination, unknown destination with suggestions, current zone not in the travel data, no route) are echoed to the console, a Go made while zoning waits for the zone to settle, and the route moves with OgreBot closed too - TravelMesh:Stop ends it.
 
@@ -238,6 +238,8 @@ Starts a route like OgreBotAPI.Travel:Mesh, from your current zone to the destin
 |---|---|---|---|
 | `destination` | string |  | the zone to travel to - its display name, an alias or its short name, any case |
 | `poi` | string | `none` | optional point of interest in the destination zone to finish at; one the zone data does not list is reported and the trip still goes to the zone |
+| `avoid` | string | `none` | Keep every walk of the route away from every aggressive mob: avoidaggro:&lt;distance>:&lt;the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs. |
+| `avoidmobs` | string | `none` | Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the destination may come in any order. |
 
 ```text
 ISXOgreEQ2.TravelMesh:Go[Antonica,"Druid Rings"]
@@ -245,7 +247,7 @@ ISXOgreEQ2.TravelMesh:Go[Antonica,"Druid Rings"]
 
 ### `GoGroup`
 
-`ISXOgreEQ2.TravelMesh:GoGroup[destination,poi]`
+`ISXOgreEQ2.TravelMesh:GoGroup[destination,poi,avoid,avoidmobs]`
 
 Like OgreBotAPI.Travel:MeshGroup: starts your own route as Go does, then sends -TravelMesh for the same destination to the rest of your group through OgreConsole, so each member plans its own route from where it stands, with starts staggered by TMStagger. If your own route cannot be planned the error is echoed and nothing is sent; the other members' copies run as OgreBot routes, so they are stopped with -TravelMeshStop.
 
@@ -253,6 +255,8 @@ Like OgreBotAPI.Travel:MeshGroup: starts your own route as Go does, then sends -
 |---|---|---|---|
 | `destination` | string |  | the zone to travel to - its display name, an alias or its short name, any case |
 | `poi` | string | `none` | optional point of interest in the destination zone to finish at; one the zone data does not list is reported and the trip still goes to the zone |
+| `avoid` | string | `none` | Keep every walk of the route away from every aggressive mob: avoidaggro:&lt;distance>:&lt;the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs. Sent to every member. |
+| `avoidmobs` | string | `none` | Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the destination may come in any order. |
 
 ```text
 ISXOgreEQ2.TravelMesh:GoGroup[Antonica]

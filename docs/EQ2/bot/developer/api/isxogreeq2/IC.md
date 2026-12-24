@@ -306,7 +306,7 @@ ISXOgreEQ2.IC:Open
 
 `ISXOgreEQ2.IC:Options[switches...]`
 
-Sets IC options by switch: -&lt;option> turns a tick-box on and -&lt;option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -fightLimit=, -namedKillLimit=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
+Sets IC options by switch: -&lt;option> turns a tick-box on and -&lt;option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -avoidAggroTravelIn=, -fightLimit=, -namedKillLimit=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|

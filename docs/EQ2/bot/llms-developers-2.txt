@@ -310,6 +310,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/deve
 | `namedKillLimitMs` | | How long this zone may go without a named kill, in milliseconds: `0` for no limit. Leave it out for the IC window's **Max time without a named kill** (an hour unless you set it). See [Time limits](#time-limits). |
 | `onWipe` | | Your own wipe recovery steps (see [`recover`](steps.md#recover)). Leave it out for the built-in recovery. `[]` means no recovery: the first wipe gives the zone up. |
 | `afterWipe` | | Your own steps for when the zone is given up: after its last wipe recovery, or after a failure when the IC window's **Go on after a failed zone** is ticked. Leave it out for the built-in ones: revive, then whatever the IC window's **After a lost zone** says. |
+| `zoneIn` | | How the group travels here with **Zone in first**: `{ "avoidAggro": true }` keeps everyone 30 m away from every aggressive mob on the way, on foot, and each walk of the trip may be up to 100 m longer for it. Or give your own numbers: `{ "avoidAggro": { "distance": 30, "maxAdded": 100, "strict": false } }`. With `strict`, the trip stops where there is no way past, and the run fails and says so. The IC window's **Avoid aggro on the way in** wins over this: `Always` and `Never` ignore what the file asks. |
 | `initialize` | | The helper scripts this file starts with `startScript`: `{ "scripts": [ { "name": "shade_clear", "path": "scripts/shade_clear.iss" } ] }`. See [Helper scripts](#helper-scripts). |
 | `fileOptions` | | Up to 3 names for the IC window's **IC File Option 1-3** boxes: `["Skip the side named"]`. Your steps read the boxes as `{{ic.options.fileOption1}}` (`TRUE` or `FALSE`), and the **IC File Args** box as `{{ic.options.fileArgs}}`. |
 | `options` | | Your own values for this file. Steps read them as `{{ic.zone.options.<name>}}`. IC itself does nothing with them. |
@@ -428,6 +429,7 @@ A `wait` step holds the list. `limitMs` and `onTimeout` are always needed: there
 
 Here the group runs to each light the boss calls, while the lights are up and the boss is not on top of them:
 
+
 ```json
     {
       "stepId": "named1.lights",
@@ -513,7 +515,7 @@ Anything in `{{ }}` inside a step's text is filled in when the step runs. The `i
 | `{{ic.zone.file}}` | The file's path inside its root. |
 | `{{ic.zone.entrance}}` | The file's `entrance`. |
 | `{{ic.zone.options.<name>}}` | The file's own `options`. |
-| `{{ic.options.<name>}}` | The IC window's options, as `TRUE`/`FALSE` (or text): `haltAtEnd`, `loop`, `zoneIn`, `resetZones`, `afterWipe`, `skipBoss`, `skipShinies`, `pauseForNoTradeShinies`, `doNotLootNoTradeBossChest`, `im`, `imAfterEachZone`, `imAllGroup`, `summonMenderToSell`, `callGHAfterEachZone`, `stayInZoneUntilZoneReady`, `skipGroupChecks`, `avoidAggroOnRunBack`, `fileOption1` to `fileOption3`, `fileArgs`. |
+| `{{ic.options.<name>}}` | The IC window's options, as `TRUE`/`FALSE` (or text): `haltAtEnd`, `loop`, `zoneIn`, `resetZones`, `afterWipe`, `skipBoss`, `skipShinies`, `pauseForNoTradeShinies`, `doNotLootNoTradeBossChest`, `im`, `imAfterEachZone`, `imAllGroup`, `summonMenderToSell`, `callGHAfterEachZone`, `stayInZoneUntilZoneReady`, `skipGroupChecks`, `avoidAggroOnRunBack`, `avoidAggroTravelIn` (`zonefile`, `always` or `never`), `fileOption1` to `fileOption3`, `fileArgs`. |
 | `{{ic.run.verdicts.<stepId>}}` | How a step ended, in one word: `killed`, `looted`, `zonedOut` and so on. Every step in [How each step ended](#how-each-step-ended) records one. |
 | `{{ic.run.id}}`, `{{ic.run.attempts}}` | This run's id, and how many tries it has had (1, then one more after each wipe recovery). |
 | `{{ic.run.completed}}`, `{{ic.run.skipped}}` | The steps (by `stepId`) known to be done or skipped. |

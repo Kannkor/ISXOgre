@@ -1016,7 +1016,7 @@ oc !c -TravelDruid igw:${Me.Name} Antonica FALSE LAST_ENTRY
 
 ## `-TravelMesh`
 
-`-TravelMesh <who> <destination> <poi>`
+`-TravelMesh <who> <destination> <poi> <avoid> <avoidmobs>`
 
 Plans a route from the zone you are in to the destination zone and travels it, hop by hop. Quote a destination of more than one word: "Qeynos Harbor". The optional point of interest is a named spot inside the destination zone to finish at.
 
@@ -1025,6 +1025,8 @@ Plans a route from the zone you are in to the destination zone and travels it, h
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
 | `destination` | string |  | Zone to travel to. IE: Antonica |
 | `poi` | string |  | Optional point of interest in the destination zone. IE: "Druid Rings" |
+| `avoid` | string |  | Keep off aggressive mobs on every walk: avoidaggro:&lt;distance>:&lt;most a detour may add to each walk>, with :strict on the end to stop the route rather than walk past one. avoidaggro alone is avoidaggro:30:100. Blank = no. |
+| `avoidmobs` | string |  | Blank keeps off the aggressive named and epic mobs; noavoidmobs walks past them. |
 
 Runs: `OgreBotAPI.Travel:Mesh`
 
@@ -1052,7 +1054,7 @@ oc !c -TravelMeshFeatures ${Me.Name} roc_friends_and_family TRUE
 
 ## `-TravelMeshGroup`
 
-`-TravelMeshGroup <who> <destination> <poi>`
+`-TravelMeshGroup <who> <destination> <poi> <avoid> <avoidmobs>`
 
 Sends your whole group to the destination zone. Every member plans their own route from wherever they are, with staggered starts. Run it on ONE character - it tells the rest of the group itself.
 
@@ -1061,6 +1063,8 @@ Sends your whole group to the destination zone. Every member plans their own rou
 | `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
 | `destination` | string |  | Zone to travel to. IE: Antonica |
 | `poi` | string |  | Optional point of interest in the destination zone. IE: "Druid Rings" |
+| `avoid` | string |  | Keep off aggressive mobs on every walk: avoidaggro:&lt;distance>:&lt;most a detour may add to each walk>, with :strict on the end to stop the route rather than walk past one. avoidaggro alone is avoidaggro:30:100. Blank = no. |
+| `avoidmobs` | string |  | Blank keeps off the aggressive named and epic mobs; noavoidmobs walks past them. |
 
 Runs: `OgreBotAPI.Travel:MeshGroup`
 

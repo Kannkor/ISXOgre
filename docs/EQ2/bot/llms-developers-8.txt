@@ -1180,7 +1180,7 @@ OgreBotAPI.Travel:Fast[${Me.Name},"Antonica",-mto,Random]
 
 ### `Mesh`
 
-`OgreBotAPI.Travel:Mesh[fw, zone, poi=""]`
+`OgreBotAPI.Travel:Mesh[fw, zone, poi="", avoid="", avoidmobs=""]`
 
 Plans a route from this zone to zone across the travel network (zone doors, bells, spires, druid rings, the travel map, guild hall amenities and travel items such as call-to-home), echoes its hops, then walks and travels it hop by hop. A trip asked for while zoning starts once the zone settles, a new route replaces the one in progress only when it can be planned, and the route ends when OgreBot ends; a bot you paused stays paused on arrival.
 
@@ -1189,9 +1189,11 @@ Plans a route from this zone to zone across the travel network (zone doors, bell
 | `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
 | `zone` | string |  | The destination zone: its display name in any case, or its travel-data id. An empty zone echoes "no destination zone given", and an unknown one echoes a "did you mean" list. |
 | `poi` | string | `""` | A named point inside the destination zone to walk to at the end. A point the zone does not declare gets a console line and the route still goes to the zone. |
+| `avoid` | string | `""` | Keep every walk of the route away from every aggressive mob: avoidaggro:&lt;distance>:&lt;the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs. |
+| `avoidmobs` | string | `""` | Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the zone may come in any order. |
 
 ```text
-OgreBotAPI.Travel:Mesh[${Me.Name},"Antonica"]
+OgreBotAPI.Travel:Mesh[${Me.Name},"Veksar: The Sunken Theater","",avoidaggro:30:100]
 ```
 
 *Was (OldBot):* `OgreBotAPI:TravelMesh`
@@ -1216,7 +1218,7 @@ OgreBotAPI.Travel:MeshFeatures[${Me.Name},sod_friends_and_family,TRUE]
 
 ### `MeshGroup`
 
-`OgreBotAPI.Travel:MeshGroup[fw, zone, poi=""]`
+`OgreBotAPI.Travel:MeshGroup[fw, zone, poi="", avoid="", avoidmobs=""]`
 
 Starts the same route as Mesh on this character, then sends it to the rest of the group as a console command, and each member plans its own route from where it stands, staggered so the group does not move as one. Addressed to more than one character each plans its own route and nothing is sent, and when this character cannot plan the route nothing is sent.
 
@@ -1225,6 +1227,8 @@ Starts the same route as Mesh on this character, then sends it to the rest of th
 | `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
 | `zone` | string |  | The destination zone: its display name in any case, or its travel-data id. An empty zone echoes "no destination zone given", and an unknown one echoes a "did you mean" list. |
 | `poi` | string | `""` | A named point inside the destination zone to walk to at the end, sent to every member. A point the zone does not declare gets a console line and the route still goes to the zone. |
+| `avoid` | string | `""` | Keep every walk of the route away from every aggressive mob: avoidaggro:&lt;distance>:&lt;the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs. Sent to every member. |
+| `avoidmobs` | string | `""` | Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the zone may come in any order. |
 
 ```text
 OgreBotAPI.Travel:MeshGroup[${Me.Name},"The Commonlands"]

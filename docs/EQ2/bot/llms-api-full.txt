@@ -3778,7 +3778,7 @@ OgreBotAPI.Inventory:ChangeBeltAdorn[fw, adornType, unequip=TRUE]
 
 OgreBotAPI.Inventory:CheckGear[fw, threshold=100]
   kind: method of OgreBotAPI.Inventory
-  what: Checks the condition of the item in your primary slot and prints "<name> gear N%" when it is at or below the threshold (and always at 30, 20, 10 and 0). It is queued, waits up to 5 seconds for the item's details to load, and fires the gear-condition event on every check.
+  what: Checks the condition of your primary and chest items (an empty slot is left out), takes the lower one, and prints "<name> gear N%" when it is at or below the threshold (and always at 30, 20, 10 and 0). It is queued, waits up to 5 seconds for the items' details to load, and fires the gear-condition event on every check.
   arg fw (for-who): for-who: this runs only when this character is one it names
   arg threshold (number, default: 100): the percent at or below which to print; TRUE means 100
   example: OgreBotAPI.Inventory:CheckGear[igw:${Me.Name},90]
@@ -5577,13 +5577,15 @@ OgreBotAPI.Travel:Fast[fw, toWhere, flag...]
   example: OgreBotAPI.Travel:Fast[${Me.Name},"Antonica",-mto,Random]
   oldbot: OgreBotAPI:FastTravel, call Obj_OgreUtilities.FastTravel, Obj_OgreUtilities.Obj_Travel
 
-OgreBotAPI.Travel:Mesh[fw, zone, poi=""]
+OgreBotAPI.Travel:Mesh[fw, zone, poi="", avoid="", avoidmobs=""]
   kind: method of OgreBotAPI.Travel
   what: Plans a route from this zone to zone across the travel network (zone doors, bells, spires, druid rings, the travel map, guild hall amenities and travel items such as call-to-home), echoes its hops, then walks and travels it hop by hop. A trip asked for while zoning starts once the zone settles, a new route replaces the one in progress only when it can be planned, and the route ends when OgreBot ends; a bot you paused stays paused on arrival.
   arg fw (for-who): for-who: this runs only when this character is one it names
   arg zone (string): The destination zone: its display name in any case, or its travel-data id. An empty zone echoes "no destination zone given", and an unknown one echoes a "did you mean" list.
   arg poi (string, default: ""): A named point inside the destination zone to walk to at the end. A point the zone does not declare gets a console line and the route still goes to the zone.
-  example: OgreBotAPI.Travel:Mesh[${Me.Name},"Antonica"]
+  arg avoid (string, default: ""): Keep every walk of the route away from every aggressive mob: avoidaggro:<distance>:<the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs.
+  arg avoidmobs (string, default: ""): Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the zone may come in any order.
+  example: OgreBotAPI.Travel:Mesh[${Me.Name},"Veksar: The Sunken Theater","",avoidaggro:30:100]
   oldbot: OgreBotAPI:TravelMesh
 
 OgreBotAPI.Travel:MeshFeatures[fw, flag="", on=""]
@@ -5595,12 +5597,14 @@ OgreBotAPI.Travel:MeshFeatures[fw, flag="", on=""]
   example: OgreBotAPI.Travel:MeshFeatures[${Me.Name},sod_friends_and_family,TRUE]
   oldbot: OgreBotAPI:TravelMeshFeatures
 
-OgreBotAPI.Travel:MeshGroup[fw, zone, poi=""]
+OgreBotAPI.Travel:MeshGroup[fw, zone, poi="", avoid="", avoidmobs=""]
   kind: method of OgreBotAPI.Travel
   what: Starts the same route as Mesh on this character, then sends it to the rest of the group as a console command, and each member plans its own route from where it stands, staggered so the group does not move as one. Addressed to more than one character each plans its own route and nothing is sent, and when this character cannot plan the route nothing is sent.
   arg fw (for-who): for-who: this runs only when this character is one it names
   arg zone (string): The destination zone: its display name in any case, or its travel-data id. An empty zone echoes "no destination zone given", and an unknown one echoes a "did you mean" list.
   arg poi (string, default: ""): A named point inside the destination zone to walk to at the end, sent to every member. A point the zone does not declare gets a console line and the route still goes to the zone.
+  arg avoid (string, default: ""): Keep every walk of the route away from every aggressive mob: avoidaggro:<distance>:<the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs. Sent to every member.
+  arg avoidmobs (string, default: ""): Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the zone may come in any order.
   example: OgreBotAPI.Travel:MeshGroup[${Me.Name},"The Commonlands"]
   oldbot: Obj_OgreIH.Obj_OgreTravelMesh, OgreBotAPI:TravelMeshGroup
 
@@ -9507,7 +9511,7 @@ ISXOgreEQ2.IC:Open
 
 ISXOgreEQ2.IC:Options[switches...]
   kind: method of ISXOgreEQ2.IC
-  what: Sets IC options by switch: -<option> turns a tick-box on and -<option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -fightLimit=, -namedKillLimit=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
+  what: Sets IC options by switch: -<option> turns a tick-box on and -<option>=off turns it off (on, off, true, false, 1, 0, yes or no, any case), while -afterWipe=, -avoidAggroTravelIn=, -fightLimit=, -namedKillLimit=, -fileArgs= and -stopAfterZone take values. No argument prints every option and its state; changes are saved and reported in one line, and switches that could not be set are listed.
   arg switches... (string): one or more option switches, each starting with -
   example: ISXOgreEQ2.IC:Options[-loop,-skipShinies=off,-fightLimit=5400]
 
@@ -11518,18 +11522,22 @@ ${ISXOgreEQ2.TravelMesh.TMZones}
   returns: int: the number of zones in the travel data
   example: echo ${ISXOgreEQ2.TravelMesh.TMZones}
 
-ISXOgreEQ2.TravelMesh:Go[destination,poi]
+ISXOgreEQ2.TravelMesh:Go[destination,poi,avoid,avoidmobs]
   kind: method of ISXOgreEQ2.TravelMesh
   what: Starts a route like OgreBotAPI.Travel:Mesh, from your current zone to the destination, walking and using doors, zone lines, bells, spires, druid rings, the fast-travel map, guild hall amenities and travel items in your bags as needed; it replaces a running route, whoever started it, only when the new one can be planned. Problems (no destination, unknown destination with suggestions, current zone not in the travel data, no route) are echoed to the console, a Go made while zoning waits for the zone to settle, and the route moves with OgreBot closed too - TravelMesh:Stop ends it.
   arg destination (string): the zone to travel to - its display name, an alias or its short name, any case
   arg poi (string, default: none): optional point of interest in the destination zone to finish at; one the zone data does not list is reported and the trip still goes to the zone
+  arg avoid (string, default: none): Keep every walk of the route away from every aggressive mob: avoidaggro:<distance>:<the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs.
+  arg avoidmobs (string, default: none): Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the destination may come in any order.
   example: ISXOgreEQ2.TravelMesh:Go[Antonica,"Druid Rings"]
 
-ISXOgreEQ2.TravelMesh:GoGroup[destination,poi]
+ISXOgreEQ2.TravelMesh:GoGroup[destination,poi,avoid,avoidmobs]
   kind: method of ISXOgreEQ2.TravelMesh
   what: Like OgreBotAPI.Travel:MeshGroup: starts your own route as Go does, then sends -TravelMesh for the same destination to the rest of your group through OgreConsole, so each member plans its own route from where it stands, with starts staggered by TMStagger. If your own route cannot be planned the error is echoed and nothing is sent; the other members' copies run as OgreBot routes, so they are stopped with -TravelMeshStop.
   arg destination (string): the zone to travel to - its display name, an alias or its short name, any case
   arg poi (string, default: none): optional point of interest in the destination zone to finish at; one the zone data does not list is reported and the trip still goes to the zone
+  arg avoid (string, default: none): Keep every walk of the route away from every aggressive mob: avoidaggro:<distance>:<the most a detour may add to each walk>, with :strict on the end to stop the route, saying which mob, when no way gets past it. avoidaggro alone is avoidaggro:30:100. Blank = no. Walks only: a flight is not bent round mobs. Sent to every member.
+  arg avoidmobs (string, default: none): Blank keeps every walk away from the aggressive named and epic mobs (the rule and distance ogre nav uses, never strict); noavoidmobs walks past them. The words after the destination may come in any order.
   example: ISXOgreEQ2.TravelMesh:GoGroup[Antonica]
 
 ISXOgreEQ2.TravelMesh:Preview[destination]
@@ -15499,12 +15507,14 @@ oc !c -TravelDruid <who> <value> <exactmatch> <multiplezoneoption>
   runs: OgreBotAPI.Travel:Druid
   example: oc !c -TravelDruid igw:${Me.Name} Antonica FALSE LAST_ENTRY
 
-oc !c -TravelMesh <who> <destination> <poi>
+oc !c -TravelMesh <who> <destination> <poi> <avoid> <avoidmobs>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
   what: Plans a route from the zone you are in to the destination zone and travels it, hop by hop. Quote a destination of more than one word: "Qeynos Harbor". The optional point of interest is a named spot inside the destination zone to finish at.
   arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
   arg destination (string): Zone to travel to. IE: Antonica
   arg poi (string): Optional point of interest in the destination zone. IE: "Druid Rings"
+  arg avoid (string): Keep off aggressive mobs on every walk: avoidaggro:<distance>:<most a detour may add to each walk>, with :strict on the end to stop the route rather than walk past one. avoidaggro alone is avoidaggro:30:100. Blank = no.
+  arg avoidmobs (string): Blank keeps off the aggressive named and epic mobs; noavoidmobs walks past them.
   runs: OgreBotAPI.Travel:Mesh
   example: oc !c -TravelMesh igw:${Me.Name} Antonica "Druid Rings"
 
@@ -15517,12 +15527,14 @@ oc !c -TravelMeshFeatures <who> <flag> <value>
   runs: OgreBotAPI.Travel:MeshFeatures
   example: oc !c -TravelMeshFeatures ${Me.Name} roc_friends_and_family TRUE
 
-oc !c -TravelMeshGroup <who> <destination> <poi>
+oc !c -TravelMeshGroup <who> <destination> <poi> <avoid> <avoidmobs>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
   what: Sends your whole group to the destination zone. Every member plans their own route from wherever they are, with staggered starts. Run it on ONE character - it tells the rest of the group itself.
   arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
   arg destination (string): Zone to travel to. IE: Antonica
   arg poi (string): Optional point of interest in the destination zone. IE: "Druid Rings"
+  arg avoid (string): Keep off aggressive mobs on every walk: avoidaggro:<distance>:<most a detour may add to each walk>, with :strict on the end to stop the route rather than walk past one. avoidaggro alone is avoidaggro:30:100. Blank = no.
+  arg avoidmobs (string): Blank keeps off the aggressive named and epic mobs; noavoidmobs walks past them.
   runs: OgreBotAPI.Travel:MeshGroup
   example: oc !c -TravelMeshGroup ${Me.Name} Antonica
 
@@ -15791,7 +15803,7 @@ OgreEvent_DoHOEnabled
 
 OgreEvent_GearConditionReport
   kind: event
-  what: Fires on this session after every gear check, with two arguments: the character's name and the condition of the item in the primary slot as a whole percent. A gear check runs from OgreBotAPI.Inventory:CheckGear and automatically once each time the character dies while OgreBot is loaded; if the item details are not available within 5 seconds the check fails and nothing fires.
+  what: Fires on this session after every gear check, with two arguments: the character's name and a whole percent: the condition of the primary or the chest item, whichever is lower. A gear check runs from OgreBotAPI.Inventory:CheckGear and automatically once each time the character dies while OgreBot is loaded; if the item details are not available within 5 seconds the check fails and nothing fires.
   example: Event[OgreEvent_GearConditionReport]:AttachAtom[MyHandler]
 
 OgreEvent_GroupQueryDone
