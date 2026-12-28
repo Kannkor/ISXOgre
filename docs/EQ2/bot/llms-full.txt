@@ -435,6 +435,37 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.28.001 {#r2026-12-28-001}
+
+*Monday, December 28, 2026 at 12:21 AM EST*
+
+- **New** · Bot: **Choose how far a single nav trip must be before it flies.** `ogre nav -loc "x,y,z" -flyfrom 30` flies that trip when it is further than 30 away, and walks it when it cannot fly. It changes nothing for other trips; `ogre nav -set flyfar` is still the setting that is kept.
+- **New** · Windows: **Shiny Trader - trade fertilizer for collectibles.** `ogre shinytrader` opens a small window for the shiny trader of the zone you are in; `ogre shinytrader 25` opens it and starts 25 trades, walking to the trader first if you are not there yet. It can also start your whole MCP For Who. You can add your own traders (`Scripts/Ogre/EQ2/ShinyTrader/default/ShinyTraders.json` says how); ours have not been tried on a real trade yet, so please send us what the window says if one does not work.
+- **New** · Windows: **The radar shows each shiny's colour, and has a shiny button.** A shiny on the radar is now drawn in its own colour with a white halo, and its name ends with the colour word, for example green (or a number, like tint 12345, for a colour we do not have yet - please report it). Radar Types has a new **shiny** button, apart from resource: click [none], then shiny, to see only shinies. The switches under **Shinies** in the radar's gear (then Save) pick which colours are drawn.
+- **New** · Windows: **Watcher shows what is up right now, and minimizes to one line.** The Watcher has an **Up now** line under its title: each watched name or shiny colour that is in your zone right now, with how far away the nearest is, and it drops off within a second once the thing is gone. Minimize the window to keep only that line. Last seen still shows the last shiny found, even after it is harvested.
+- **New** · Instance Controller: **IC hands no-trade shinies to whoever still needs them.** The game opens a no-trade shiny only for the character who clicks it, so the character running IC used to get every one. IC now takes it only if that character still needs it for its collection, and otherwise sends a group member who does to the same shiny (they need to be running Ogre too). The new **Hand out no-trade shinies** box, on the Run tab of the IC window under Content, is on by default.
+- **Changed** · Instance Controller: **Brellspring, Puppeteer's Playground and Dunamis Fens - instance controller fixes.** The Brellspring clears camp spots before the mine cart is called. In Puppeteer's Playground the pulls look farther out, Broodbane's scouts and mages use Flames of Yore, and curse cures are held back during the Broodbane fight. Medusozoa brings the group back to camp when the fight drags it more than 15 m away.
+- **Changed** · Instance Controller: **Notes in the shipped zone and fight files are named `_public_`** The notes in the shipped zone and fight files are now named `_public_...` (`_comment` became `_public_comment`). Only a note named that way ships, so start a note meant for other players with `_public_`. Nothing a zone or fight does has changed.
+- **Changed** · Instance Controller: **Primordial Strata [Untold Heroic] - shade clear and fight fixes.** The scout now keeps going when a shade catches him near the group, casts his stealth again when it runs out, and brings the last shade to the group to kill it there instead of going past Dagnab. Molkyrn waits while a Keramite Strider is alive, Valfrage's priests skip quill orbs high up the wall, and melee scouts stay behind The Voice from Below unless a secretion is left unshielded. The Untold stage is read from the Descent to Val'Zyroth buff, and the fights turn Auto Target on.
+- **Changed** · Other: **Any note key on a fight-file step.** A step in a fight file can now carry any note whose key starts with `_` (`_public_comment`, `_status`, ...), not only `_comment` and `_why`; the game never reads them and no longer reports them as unknown fields. A note that quotes a trigger's `{{event...}}` token no longer counts as the trigger's work either.
+- **Fixed** · Bot: **Flights to covered places find a landing far more often.** A flight to a covered spot now keeps looking for open ground when the nearest spot turns out to be closed in, instead of giving up. A long descent no longer times out while still going down, and the search for ground to land on no longer hangs in the air for up to a minute. A landing a few steps from the goal now walks straight there when the ground allows it.
+- **Fixed** · Bot: **Flying to something just off the walkable ground now gets there.** When navigation flew somewhere and walked the last bit, a spot a step or two off the walkable ground failed with "the route ended short of the goal". It now walks that last bit straight, as walking trips already did. Navigation also no longer picks a take-off spot on a ledge above you that it cannot walk to.
+- **Fixed** · Bot: **Nav walks a trip when you are not on a flying mount.** A long trip whose route was part covered, part open could fail with "cannot fly: not on a flying mount". Without a flying mount that trip is now walked. If the mount goes away partway through, the rest is walked too.
+- **Fixed** · Bot: **Navigation gets out of hollows and lakes, and walks when it cannot fly.** A character in a pit, or in a hollow under a rock, now rises a little, moves sideways into the open and flies on, where navigation used to leave it stuck. In a deep lake it now swims to a shore it can take off from. A trip that meant to fly and finds nowhere to land now walks there when there is a way on foot, instead of failing.
+- **Fixed** · Bot: **Navigation swims up and out of deep water at a ledge.** A character well under the surface swam along the lake bed and got stuck beneath the ledge it meant to climb out on. It now swims up beside the ledge first and then goes out over it. If a spot it picked to take off from turns out to be out of reach, it picks another one instead of trying the same one until the trip fails.
+- **Fixed** · Bot: **Navigation waits while you camp out.** Camping out in the middle of a navigation trip made navigation think it had hit something, and the trip failed with a message about a flight field gap. The trip now waits while you camp, and carries on if the camp does not go through.
+- **Fixed** · Bot: **Swimming down to something beside an underwater ledge.** A trip to a spot under water no longer sits on a ledge above it for 30 seconds. When the way down is held up, navigation swims to clear water beside it, goes down there, and swims in. When there is no clear way, the trip fails at once and says so.
+- **Fixed** · Bot: **The bot stops trying abilities that do not reach in zones with shorter ranges.** In some zones your abilities reach less far than usual. The bot went by the range in your ability export, so a character standing just too far away tried the same ability every few seconds, and the game refused it each time. Now, when the game says "too far away" but the bot thought the ability reached, the bot asks the game for that ability's range and uses it until you zone or reload OgreBot.
+- **Fixed** · Windows: **Find and Track Shiny run only while the Watcher window is up.** Turning on Track Shiny or Find in one session turned it on in every session on the PC the next time they loaded, because the on/off choice was saved in a file they all share. Now neither is saved: both start off when a session loads and run only while the Watcher window is up, so `ogre trackshiny` and `ogre find` open the window. The watch list and the colour are still kept.
+- **Fixed** · Windows: **Track Shiny and the radar know the new blue shinies.** The blue shinies in the newest zones have a different colour number from the older ones, so the radar showed them as tint 48405 and Track Shiny on Blue missed them. Both now treat them as blue, along with the older ones.
+- **Fixed** · Windows: **Track Shiny finds the new green shinies.** Track Shiny on Green missed the green shinies in the newest zones, because the game gives them a different colour number from the older green shinies. Green now matches both, and a colour can hold more than one number, so a new shade can be added the same way. `ogre trackshiny -colours` lists every number each colour matches.
+- **Fixed** · Instance Controller: **"Apokryphir Vaults: the shiny after the third named is collected".** In The Duchy of the Dead: Apokryphir Vaults, the named you meet on the walk after Naythox Thex can leave a shiny behind, and IC walked on without it. IC now collects shinies there too, right after the chest.
+- **Fixed** · Instance Controller: **IC no longer starts a zone with a group member targeted.** If the character running IC normally assists someone else, the two could end up targeting each other, and nobody attacked until you cleared the target. When a zone starts, IC now puts the character running it in charge of their own target and clears the one they had. Your saved Startup Options list is updated by itself.
+- **Fixed** · Instance Controller: **IC notices a fight that was lost with someone still alive.** If a named killed part of your group and reset while someone was still alive, IC stood there until the time without a kill ran out (an hour by default). It now runs the wipe recovery after 30 seconds and tries again. Anyone who misses the call to the guild hall is also told again every 30 seconds.
+- **Fixed** · Instance Controller: **IC waits for a fight to end before calling to the guild hall.** If mobs caught your group just as Call to GH after each zone went out, the call failed, everyone stayed in the finished zone, and a looping list could stop for the night. IC now lets the group fight, then makes the call (it waits up to 5 minutes). The calls after a wipe, for repairs and at the end of the list do the same.
+- **Fixed** · Instance Controller: **IC's list goes on after a lost zone again.** With Repair gear on, a zone that was given up or lost to a wipe stopped the whole list instead of moving on to the next zone.
+- **Fixed** · Console: **Auth raid works in a group too.** Auth raid (-RaidAuth) and Unauth raid (-RaidUnauth) only worked in a raid; in a plain group they said the character was not in a raid and did nothing. Out of a raid they now do the same for your group, as long as at least one other player is in it. In a raid nothing changes.
+
 ## 2026.12.24.005 {#r2026-12-24-005}
 
 *Thursday, December 24, 2026 at 5:30 AM EST*
@@ -6301,14 +6332,15 @@ When the window is too short for every option, the option grid scrolls (the list
 | **Reset zones first** | Only during a zone-in. It first checks the lockout table (read again from the Zone Reuse window if the bot's copy is more than 15 minutes old; if it cannot be read within 30 seconds, the zone-in goes ahead without the check). Locked and not resettable: the zone is SKIPPED and the list moves on. Otherwise it runs 'oc !c -ResetZone igw:<you> <zone>' so every member resets, then travels. Off = lockouts are not checked; the group goes into the instance it is locked to.<br>*A locked zone that cannot be reset is skipped, not failed. This option never spends a Force reset charge. Also a console switch: `ogre ic -resetZones` (`=off` turns it off).* | ON |
 | **Skip dead/missing checks** | The list does NOT stop when someone has left the group or a member is dead - checked when Run starts and before each next row. The free inventory slots check (at least 10) still stops it.<br>*Without it, either one stops the list, turns Loop list off and runs the end-of-list actions. Also a console switch: `ogre ic -skipGroupChecks` (`=off` turns it off).* | off |
 | **Halt at end of zone** | When a zone's steps finish cleanly, IC pauses itself inside the zone, before the exit and zone-out steps. OgreBot keeps running. The Pause button becomes Resume; pressing it runs the zone-out and the list continues. If the group leaves the zone while held, the zone counts as done and IC stays paused until Resume.<br>*A zone file's own zone-out step can do the hold instead. That way also sends an OgreConsole message and speaks '<name> IC' aloud (text-to-speech). Not applied to a failed zone. Also a console switch: `ogre ic -haltAtEnd` (`=off` turns it off).* | off |
-| **Call to GH after each zone** | When a zone's steps are done (after any Halt at end of zone), the group is called to the guild hall INSTEAD of zoning out: the group's bots are paused, you run GetToGH and the rest of the group is sent the same, and the bots are resumed when everyone has landed. Nothing of the zone file's exit runs; the next zone starts from the guild hall. A call that fails, or takes more than 180 seconds, ends the zone all the same (a carry-on failure, like a failed exit).<br>*When it is on, Stay until a zone is ready is not used. Also a console switch: `ogre ic -callGHAfterEachZone` (`=off` turns it off).* | off |
+| **Call to GH after each zone** | When a zone's steps are done (after any Halt at end of zone), the group is called to the guild hall INSTEAD of zoning out: the group's bots are paused, you run GetToGH and the rest of the group is sent the same, and the bots are resumed when everyone has landed. If the group is in a fight, the call waits for it to end first (5 minutes at most). Nothing of the zone file's exit runs; the next zone starts from the guild hall. A call that fails, or takes more than 180 seconds, ends the zone all the same (a carry-on failure, like a failed exit).<br>*When it is on, Stay until a zone is ready is not used. Also a console switch: `ogre ic -callGHAfterEachZone` (`=off` turns it off).* | off |
 | **Stay until a zone is ready** | When a zone's steps are done, before the zone-out, the group waits INSIDE the zone until a zone still on the list can be run: not locked, or resettable. The zone you are in counts too: it is zoned out of, reset and run again. The lockout table is read once; when nothing is ready, it is read again when the first lockout among those zones ends. Untick it to let the group go.<br>*Not used when Call to GH after each zone is on, or when Stop after this zone is ticked (there is no next zone to wait for). Also a console switch: `ogre ic -stayInZoneUntilZoneReady` (`=off` turns it off).* | off |
 | **Repair gear** | IC keeps the group's gear repaired while the list runs. In the guild hall, before the first zone, between zones and after the end of list's call to the guild hall, everyone always repairs. Anywhere else, IC asks everyone for their gear's condition between zones and after each wipe recovery, and repairs when anyone is at 50% or lower. It summons your mender bot (Mechanized Platinum Repository of Reconstruction). With no mender bot ready, the group is called to the guild hall, repairs there, and the list goes on; after a wipe that also gives the zone up. If anyone's gear breaks (0%) in a fight, the whole group is paused so it dies, and the wipe recovery takes over.<br>*The mender bot has to be in the bags of the character running IC. In the guild hall, everyone has to land within 10 meters of a mender. If gear is still at 50% or lower after a repair in the guild hall, or the call there fails, IC pauses and says who; repair, then press Resume. The condition is that of the primary weapon or the chest piece, whichever is lower, read on every death and when IC asks. A group paused for broken gear gets its bots back after 3 minutes if it is still standing. Only for IC runs. Also a console switch: `ogre ic -repairGear=off` (`-repairGear` turns it on).* | on |
 | **Go on after a failed zone** | For a list nobody is watching, such as overnight. When a zone fails (a step fails, a fight file gives up, or Max time without a named kill runs out), the list does not stop. If everyone is alive and in the zone, the group evacuates (a class evac, or a Totem of Escape when no class evac is ready) and the zone starts again, leaving out what is already done. That happens once a zone. Otherwise, or when the evacuation does not work, or the zone fails again, the zone is given up: everyone is revived, the After a lost zone choice runs, and the list moves on. A zone that failed on the way in gets the same give-up. Each zone given up shows red in the queue and is said in the log and on the console. When the list ends, the zones it gave up are listed again.<br>*Off, a failed zone stops the list and leaves the group there so it can be looked at. After Max time without a named kill there is no second try. A fight past Max time for one fight has its own one start over, with or without this option. If 3 zones in a row are given up, the list stops and the end-of-list actions run. A zone that runs a script is never given up while its script still runs. Also a console switch: `ogre ic -goOnAfterFailure` (`=off` turns it off).* | off |
-| **After a lost zone: Call to guild hall / Call to home / nothing** | When a zone is given up, because all its wipe-recovery tries are used or because it failed with Go on after a failed zone ticked: everyone is revived first (up to 60 seconds), then this runs. 'Call to guild hall' = go to the guild hall (GetToGH), up to 180 seconds. 'Call to home' = cast Call to Home, up to 90 seconds. 'nothing' = revive only. The list then moves on to the next row.<br>*A zone file with its own after-wipe list replaces this completely. Also a console switch: `ogre ic -afterWipe=callgh` (or `callhome`, `none`).* | Call to guild hall (callgh) |
+| **After a lost zone: Call to guild hall / Call to home / nothing** | When a zone is given up, because all its wipe-recovery tries are used or because it failed with Go on after a failed zone ticked: everyone is revived first (up to 60 seconds), then this runs. 'Call to guild hall' = go to the guild hall (GetToGH), up to 180 seconds. Anyone still in the old zone is told again every 30 seconds. 'Call to home' = cast Call to Home, up to 90 seconds. 'nothing' = revive only. The list then moves on to the next row.<br>*A zone file with its own after-wipe list replaces this completely. Also a console switch: `ogre ic -afterWipe=callgh` (or `callhome`, `none`).* | Call to guild hall (callgh) |
 | **Skip the boss** | A named that the zone file marks as the boss is not fought. It ends as 'skipped - Do NOT Kill Boss is on'.<br>*Only affects nameds the zone file marks as the boss. Also a console switch: `ogre ic -skipBoss` (`=off` turns it off).* | off |
 | **Skip shinies** | No shiny is looted at all: every shinies step of the zone file ends at once as 'skipped - the Skip shinies option is on', and the group's OgreBot **Do NOT loot shinies** box (Loot tab) is ticked for the run, so the shinies the trash drops are left too.<br>*Wins over whatever the zone file says about no-trade shinies, and over the setup list's row that unticks Do NOT loot shinies: the box is ticked after the list, at every zone start, and at once when you tick Skip shinies during a run. The profile reload at the run's end puts each character's own box back. Also a console switch: `ogre ic -skipShinies` (`=off` turns it off).* | off |
-| **Pause for no-trade shinies** | For the whole IC run, whenever the auto-loot harvests a shiny whose loot window holds a no-trade item, that item is NOT looted: the rest of the window is taken, the no-trade item is left in it with the window open for you, and IC pauses itself (the group keeps playing), with a console message and a '<name> shiny' text-to-speech. Take the item, then press Resume. Only shinies: corpses and chests loot as your settings say.<br>*A zone file that sets its own no-trade rule on the step overrides this option. Also a console switch: `ogre ic -pauseForNoTradeShinies` (`=off` turns it off).* | off |
+| **Hand out no-trade shinies** | A no-trade shiny (the saddle and bone pieces, for example) goes to a character who still needs it for their collection. The game opens these only for whoever clicks them, so your character opens it first and takes it if it is missing from its own collection. If not, IC asks the group who still needs it and sends them to the shiny one at a time: each one opens it, takes it or leaves it for the next, and goes back to where it stood. The zone's steps wait meanwhile. When nobody needs it, your character takes it.<br>*The other characters have to be running Ogre with OgreBot open and not paused, and be in the zone. A character counts as having a piece when the game says it is collected already, or when one is in its bags or bank. A fight that breaks in is waited out and the same character is sent again. If somebody needs it and nobody can get to it, the shiny is left standing and the Console says why - or, with Pause for no-trade shinies ticked, IC pauses for you. At the start of a run the game's own Auto Loot Mode (Group Options) is set to None on every character whose OgreBot loots everything from its Free For All windows, because on Greed or Accept the game takes the piece before anyone can decide. Not used when you are alone, or in a zone run by a script. Also a console switch: `ogre ic -handOutNoTradeShinies=off` (`-handOutNoTradeShinies` turns it on).* | on |
+| **Pause for no-trade shinies** | For the whole IC run, whenever the auto-loot harvests a shiny whose loot window holds a no-trade item, that item is NOT looted: the rest of the window is taken, the no-trade item is left in it with the window open for you, and IC pauses itself (the group keeps playing), with a console message and a '<name> shiny' text-to-speech. Take the item, then press Resume. Only shinies: corpses and chests loot as your settings say.<br>*With Hand out no-trade shinies ticked too, a piece somebody in the group still needs is handed out first, and IC pauses only for one it could not hand out. A zone file that sets its own no-trade rule on the step overrides this option. Also a console switch: `ogre ic -pauseForNoTradeShinies` (`=off` turns it off).* | off |
 | **Do not loot no-trade boss chest** | When the step for a named the zone file marks as the boss begins (before the kill), your Leader Only loot is set to take tradable items and Smart Loot only (not loot everything, no distribution, not in combat); your loot options are put back after the loot step. A Leader Only loot window that still holds a no-trade item is left open for you, with a console message and a '<name> boss chest' text-to-speech, and IC waits until it is gone.<br>*Free For All windows are not touched - each character's own loot options take them. Non-boss chests loot no-trade items as usual unless the zone file says otherwise. The zone file's own no-trade rule overrides this. Also a console switch: `ogre ic -doNotLootNoTradeBossChest` (`=off` turns it off).* | off |
 
 
@@ -6317,7 +6349,7 @@ When the window is too short for every option, the option grid scrolls (the list
 
 | Control | What it does | Default |
 |---|---|---|
-| **Call to guild hall** | When the list ends, pauses the group's bots and runs the go-to-guild-hall command (GetToGH) for you. It also sends 'oc !ci -GetToGH igwbn:<you>' so the rest of the group does the same. Waits up to 180 seconds, then moves on.<br>*Ticking it unticks Call to home (only one can be on). Runs only when the list completes or a safety check stops it: NOT after a failed zone, NOT after End, NOT when a row could not start. Also a console switch: `ogre ic -callGH` (`=off` turns it off).* | off |
+| **Call to guild hall** | When the list ends, pauses the group's bots and runs the go-to-guild-hall command (GetToGH) for you. It also sends 'oc !ci -GetToGH igwbn:<you>' so the rest of the group does the same. A fight is waited out first (5 minutes at most). Waits up to 180 seconds for the call, then moves on.<br>*Ticking it unticks Call to home (only one can be on). Runs only when the list completes or a safety check stops it: NOT after a failed zone, NOT after End, NOT when a row could not start. Also a console switch: `ogre ic -callGH` (`=off` turns it off).* | off |
 | **Call to home** | When the list ends, pauses the group's bots and casts Call to Home for you and the group through a console command. Done when a zone change is seen, or after 90 seconds.<br>*Either/or with Call to guild hall. Same end-of-list triggers. Also a console switch: `ogre ic -callHome` (`=off` turns it off).* | off |
 | **Camp out** | After any call to the guild hall or home, camps the whole group: the rest of the group is sent a camp-to-desktop first, then this character camps to the login screen. Each client closes once its character has left the world. If this character's camp is still busy after 120 seconds, or the character is still in the world afterwards, the camp counts as failed.<br>*Same end-of-list triggers as Call to guild hall. The others' camp is their own, with its own retry. Also a console switch: `ogre ic -campAtEnd` (`=off` turns it off).* | off |
 | **Exit even if the camp fails** | Only with Camp out on. If this character's camp failed, runs 'exit' and closes the client with the character still in the world, with a loud warning in the log. The rest of the group is also sent an exit with a 90-second countdown along with its camp, so a client whose camp failed is closed too (one whose camp worked is gone by then).<br>*Does nothing without Camp out. Also a console switch: `ogre ic -exitIfCampFails` (`=off` turns it off).* | off |
@@ -7056,11 +7088,12 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **zoom / dim / height** - how far you see, how solid the background is, and hiding other floors. Zoom and height are saved as soon as you let go of the slider.
 > - **types** - pick which kinds of things are drawn (saved at once).
 > - **verify** - check the radar's list against the game; the answer is in the console.
-> - **Gear** - colours, rotation, labels, full screen, click-through, name lists, and **Save**.
+> - **Gear** - colours, rotation, labels, which shiny colours to show, full screen, click-through, name lists, and **Save**.
 > - **auto-hide** (clean mode) - no title bar, controls fade; point at the top-left corner to get them back.
 >
 > **Good to know**
 >
+> - A shiny is labelled with its colour, like **? green**, and drawn in that colour with a halo. All colours show to start; pick which in the gear's **Shinies**. **shiny** in Types shows or hides them all.
 > - Zoom, height and the types save themselves. Dim and the gear settings only stick if you press **Save**.
 > - Stuck behind click-through? `ogre radar settings` or `ogre radar click off`.
 > - A line under the title tells you when no data has come in for a while, and who a clicked dot targeted.
@@ -7134,6 +7167,17 @@ Open with either gear. The drawer covers the radar; Close (at the bottom) or the
 
 
 
+## Settings - Shinies
+
+A shiny (a `?` or `!` you can harvest) is drawn in its own colour with a white halo, and its name says the colour: **? green**, **? white**, **? purple**. It is the same colour list as the Watcher's Track Shiny, so a colour added for one works in both.
+
+
+| Control | What it does | Default |
+|---|---|---|
+| **show: white / green / purple / red / blue shimmer / blue / unknown** | One switch per shiny colour. Lit means that colour is drawn; click one to hide it. The **shiny** button in Radar Types shows or hides them all.<br>***unknown** is a shiny whose colour the radar has no name for yet. Its name shows the game's number for it (for example **? tint 12345**), so it can be reported and added. The switches are kept when you press Save.* | all lit |
+
+
+
 ## Settings - Colours
 
 One row per kind of thing (by type) and one per con colour. Click a swatch to open the colour picker above the list.
@@ -7204,6 +7248,7 @@ With auto-hide on, the radar becomes a clean overlay: the title bar is gone (so 
 - Dot colours (colour by type, the default - the same colours the old ISXEQ2 radar used): npc olive yellow, named gold and bigger with a glow, nokill (guards, merchants) white, special pink, players light green, pets purple, your pet blue, mercenaries bright blue, corpses grey, craft (crafting stations) brown, resources (harvest nodes) dark green, chests violet, doors brick red, anything else bright yellow. Every colour can be changed in the settings. Colours you picked yourself are kept; ones still on the old defaults change to these once. A name next to a dark dot (special, pets, mercenaries, chests, resources) is drawn in a lighter shade of its colour so it can be read on a dark floor; the dot keeps the colour.
 - Dot shapes: players and mercenaries are rounded squares; everything else is round. Named mobs are 3 pixels bigger with an orange glow.
 - Faded dots: corpses and anything at 0% health.
+- Shinies: drawn in their own colour (white, green, purple...) with a white halo, named with the colour, like **? green**. A shiny on the radar is up right now; once it is harvested it disappears.
 - Your target: its dot turns white with a white halo and its name goes white and bold.
 - Rings: a third, two thirds and all of the zoom distance, measured to the nearer edge of the window. A tall window sees further up and down than sideways.
 - Top right of the toolbar: the zone you are in.
@@ -7261,11 +7306,12 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 >
 > - **The top row**: **[all]**, **quest** (quest only), **qst npc** (quest NPCs) and **no name**. **The grid** under it: one button per type.
 > - **Click a type** (npc, named, pc, pet, corpse, chest, door...) to show or hide it.
+> - **shiny** shows or hides every shiny; **resource** is only the harvest nodes. To see only shinies, click **[none]**, then **shiny**. Which colours show is in the radar's gear, under **Shinies**.
 > - **other** covers anything not in the list.
 > - **quest** (quest only) narrows **npc**, **named** and **nokill** to the ones that update one of your quests - a mob to kill or an object to click. Every other type (pc, special, chest...) follows its own button.
 > - **qst npc** always shows NPCs with a feather (or a quest update / complete icon) - the ones the quest helper hails - even with **nokill** off or **quest** on.
 > - **no name** shows or hides actors with no name - mostly junk, sometimes not.
-> - **name** (bottom right) turns name cutting on and off: lit cuts every name on the radar to the number beside it (5 to start). Change the number in the box; it is kept while cutting is off.
+> - **name** (at the bottom) turns name cutting on and off: lit cuts every name on the radar to the number beside it (5 to start). Change the number in the box; it is kept while cutting is off.
 > - **[all]** shows everything; when everything is on it reads **[none]** and hides everything.
 >
 > **Good to know**
@@ -7297,7 +7343,8 @@ The coloured dot on each button is the colour that kind is drawn in on the radar
 | **merc** | Mercenaries. | shown |
 | **corpse** | Corpses. | shown |
 | **craft** | Crafting stations (forges, sewing tables and the like). | shown |
-| **resource** | Harvest nodes. | shown |
+| **resource** | Harvest nodes. Shinies have their own button. | shown |
+| **shiny** | Every shiny (a `?` or `!` you can harvest). To see only shinies, click [none], then shiny. Which colours show is picked in the radar's gear, under Shinies. | shown |
 | **chest** | Treasure chests. | shown |
 | **door** | Doors. | shown |
 | **other** | Anything that is none of the kinds above. | shown |
@@ -8283,6 +8330,66 @@ It takes about a minute for a fully geared mount. While it runs, a bar shows how
 - It waits while you are in combat, and stops if the fight lasts over two minutes.
 - Closing the window stops a move that is running.
 - With `auto`, if it cannot tell which mount is the old one, this window opens so you can pick it. If the mount it picks has no gear on, nothing is moved and it says so.
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/windows/shinytrader.md
+
+# Shiny Trader
+
+> **:bulb: In game - the ? button on this window says**
+>
+> Trades your fertilizer for collectibles with the shiny trader of the zone you are in. If you are not next to the trader, you walk there first.
+>
+> **What you can do here**
+>
+> - **Trades** - how many. Leave it empty for every full set you hold.
+> - **Start** - walks to the trader if needed, then trades.
+> - **Stop** - stops the trading, and the walk.
+> - **Send to MCP For Who** - with this ticked, Start and Stop go to every character your MCP For Who names, each with its own fertilizer.
+>
+> **Good to know**
+>
+> - One trade takes one of each fertilizer in the list. The one you have least of decides how many trades you can make.
+> - You need a free bag slot for the collectibles.
+> - Some traders only show up after you have done certain quests. If the trader is not there, the window says what you need.
+> - It waits while you are in combat.
+> - Closing the window stops it.
+> - `ogre shinytrader 25` opens this window and starts 25 trades. `ogre shinytrader all` starts every set.
+> - `ogre shinytrader list` shows every trader. You can add your own: the shipped file, `Scripts/Ogre/EQ2/ShinyTrader/default/ShinyTraders.json`, says how.
+
+**Open it:** Type `ogre shinytrader` (or `ogre fert`). `ogre shinytrader 25` opens it and starts 25 trades, `ogre shinytrader all` starts every full set you hold. `oc !c -ShinyTrader igw:${Me.Name} all` starts your whole group, each with its own window.
+
+## What it is for
+
+Each expansion has an NPC who takes that expansion's fertilizer and gives you a random collectible for it. This window finds the one in your zone, walks you there, and hands over as many sets as you want.
+
+## Trading
+
+At the top is the trader for this zone and how far away that is. Under it is how many of each fertilizer you hold: one trade takes one of each. If this zone has no trader, it lists the zones that do. While it runs, a bar shows how many trades are done.
+
+
+| Control | What it does | Default |
+|---|---|---|
+| **Trades** | How many trades to make. | empty, which is every full set you hold |
+| **Start** | Walks to the trader if you are not there yet, then trades.<br>*It stops by itself when the count is reached, or when you run out of a fertilizer or free bag slots.* |  |
+| **Stop** | Stops the trading, and the walk to the trader. |  |
+| **Send to MCP For Who** | Start and Stop go to every character your MCP For Who names, each with its own fertilizer.<br>*The name after "now" is who that is at the moment.* | off |
+
+
+
+## What the window shows
+
+- Enough for N trades: the fertilizer you have least of decides it.
+
+## Good to know
+
+- Some traders only show up once a character has done certain quests. If the trader is not there, the window says what you need.
+- A trade counts only when the fertilizer has left your bags. If the trader offers something it does not know, nothing is clicked and it says what was offered.
+- It waits while you are in combat.
+- Closing the window stops it.
+- Your own traders go in `Scripts/OgreSave/EQ2/ShinyTrader/custom`, in a file with any name ending in .json. Copy a row from `Scripts/Ogre/EQ2/ShinyTrader/default/ShinyTraders.json`, then run `ogre shinytrader reload`. Your row replaces ours when the name is the same.
 
 
 ---
@@ -9559,9 +9666,11 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **Scan now** checks the zone once for every name on the list and writes what it finds in Hits (no waypoint).
 > - **Colour**: click the shiny colour to track. Purple is chosen to start with.
 > - **Clear log** empties the Hits list.
+> - **Up now** (under the title) shows what you track that is in the zone right now, with its distance; it drops off once it is gone. **Minimize** the window to keep just that one line.
 >
 > **Good to know**
 >
+> - Find and Track Shiny only run while this window is up, and start **off** every time a session loads. `ogre trackshiny` / `ogre find` open the window. The list and colour are kept.
 > - Names must match exactly: "Wanderer" will not find "The Wanderer". Find is silent in a guild hall.
 > - Closing the window stops both tools, the same as `ogre end watcher`. To stop only one, click its pill, or type `ogre end find` / `ogre end trackshiny`.
 > - Open this window with `ogre watcher`.
@@ -9570,7 +9679,7 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 
 ## What it is for
 
-The Watcher has two small tools in one window. **Find** watches for named creatures or NPCs: when one on your list appears in your zone, you get a message, an alarm sound, an in-game waypoint on it, and every other session is told. **Track Shiny** looks for a shiny (a harvestable collectible) of one colour anywhere in your zone and does the same when a new one shows up, with a ding on every session instead of the alarm. Neither needs the window to be open, but closing it with the X ends both.
+The Watcher has two small tools in one window. **Find** watches for named creatures or NPCs: when one on your list appears in your zone, you get a message, an alarm sound, an in-game waypoint on it, and every other session is told. **Track Shiny** looks for a shiny (a harvestable collectible) of one colour anywhere in your zone and does the same when a new one shows up, with a ding on every session instead of the alarm. They only run while the window is up: closing it turns both off, and turning one on from the console (`ogre trackshiny Green`, `ogre find <name>`) opens it.
 
 ## Header
 
@@ -9587,7 +9696,7 @@ Names must match the whole name exactly (capital letters do not matter). "Wander
 
 | Control | What it does | Default |
 |---|---|---|
-| **idle / armed (pill next to Find)** | Turns Find on or off. When you turn it on it also checks the zone once for anything already on your list. While on, a listed name that appears gets a message, a waypoint, a note to your other sessions and an alarm sound; one that leaves gets a DISAPPEARED line and the same alarm. The alarm plays on the session that saw it.<br>*With an empty list it stays idle and the console says "nothing to watch - add a name first". The on/off choice is remembered after a restart.* | idle |
+| **idle / armed (pill next to Find)** | Turns Find on or off. When you turn it on it also checks the zone once for anything already on your list. While on, a listed name that appears gets a message, a waypoint, a note to your other sessions and an alarm sound; one that leaves gets a DISAPPEARED line and the same alarm. The alarm plays on the session that saw it.<br>*With an empty list it stays idle and the console says "nothing to watch - add a name first". It starts off every time a session loads, even if it was on before.* | idle |
 | **Actor name (exact)... (placeholder)** | Type a creature or NPC name to watch. Pressing Enter does the same as Add. | empty |
 | **Add** | Adds the typed name to the watch list. It does not turn Find on.<br>*A name already on the list is not added twice.* |  |
 | **+ -rorr preset** | Adds the four Renewal of Ro researchers (the NPCs that upgrade your epic abilities): The Wanderer, Filowen Curetouch, Angrus Silentfang and Balkot Stonefury.<br>*Only names not already on the list are added. It does not turn Find on.* |  |
@@ -9608,17 +9717,19 @@ Names must match the whole name exactly (capital letters do not matter). "Wander
 
 | Control | What it does | Default |
 |---|---|---|
-| **idle / armed (pill next to Track Shiny)** | Turns Track Shiny on or off. While on, it looks through the whole zone every half second for a shiny of the chosen colour, nearest first. When it finds a new one it adds a line to Hits, puts a waypoint on it and tells your other sessions, and every session dings. The same shiny is only reported once. The on/off choice is remembered after a restart. | idle |
+| **idle / armed (pill next to Track Shiny)** | Turns Track Shiny on or off. While on, it looks through the whole zone every half second for a shiny of the chosen colour, nearest first. When it finds a new one it adds a line to Hits, puts a waypoint on it and tells your other sessions, and every session dings. The same shiny is only reported once. It starts off every time a session loads, even if it was on before. | idle |
 | **Colour (White / Green / Purple / Red / BlueShimmer / Blue buttons)** | Which shiny colour to look for. Click a colour; the lit one is in use.<br>*Changing the colour clears Last seen. It does not turn tracking on.* | Purple |
 
 
 
 ## What the window shows
 
+- Up now (under the title): what the armed tools see in your zone right now, one pill each - a watched name or a shiny colour, with how far away the nearest is (for example Green shiny 34 m, or 2 Green shinies, nearest 34 m). It is checked again all the time, so a shiny someone harvests or a mob that leaves drops off within a second. It says nothing you track is up when nothing is, and nothing is armed when both tools are off.
+- Minimized (the title bar's minimize button): the window shrinks to one short line listing what is up, for example Green shiny 34 m · The Wanderer 120 m, or Nothing up.
 - Hits: the latest 50 alerts, newest at the bottom. FOUND = seen by a scan. APPEARED = a listed name just showed up. Both are green. DISAPPEARED = it left (grey). "Purple shiny!" = a shiny of that colour was found (yellow). The number after Hits is how many lines there are.
 - The pills: green 'armed' means that tool is on; grey 'idle' means it is off.
 - polls every 500 ms: how often Track Shiny looks around. It can be changed with `ogre trackshiny -interval <ms>` (250 to 30000).
-- Last seen: the name and location of the last shiny found.
+- Last seen: the name and location of the last shiny found. It stays after that shiny is harvested - Up now is what is there right now.
 - The footer is a fixed reminder of how names and shinies are matched.
 
 ## Good to know
@@ -9626,7 +9737,7 @@ Names must match the whole name exactly (capital letters do not matter). "Wander
 - Find names must match exactly. "Wanderer" does not find "The Wanderer".
 - Find alerts are silenced while you are in a guild hall. Scan now still works there.
 - Closing the window with the X stops Find and Track Shiny, the same as `ogre end watcher`. To stop only one, click its pill, or type `ogre end find` / `ogre end trackshiny`. Opening the window while it is already open does nothing.
-- The watch list, colour and on/off choices are saved and come back after a restart. The Hits list is not saved.
+- The watch list and colour are saved and come back after a restart, and are shared by every session on the PC. Find and Track Shiny are not: both start off every time a session loads, and they only run while the window is up. The Hits list is not saved.
 - Typing `ogre find <name>` in the console REPLACES the whole watch list with that name and turns Find on. Use the Add box to add a name instead.
 
 ## First open
@@ -12914,7 +13025,8 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/deve
 
 **A key IC does not read does nothing, and Reload says so.** It is a warning, so the file still loads. The line
 names the key and the nearest key IC does read (see [Checking your file](checking.md#checking-your-file)). A key starting with
-`_`, like `_comment`, is a note: it is never said, so use it for notes.
+`_` is a note: IC never reads it and Reload says nothing about it. Only a note whose key starts `_public_`, like
+`_public_comment`, ships with Ogre; any other note stays in your own copy.
 
 ## How a run goes
 
@@ -12935,6 +13047,9 @@ names the key and the nearest key IC does read (see [Checking your file](checkin
   Entrance, each character revives at the last revive point the window lists, says which, and the recovery goes on
   from there. After `wipeAttempts` recoveries, IC gives the zone up: the `afterWipe` steps run, `exit`
   does not, and the list moves on to the next zone.
+- **A lost fight counts as a wipe.** The named is on nobody, nobody in the group is in combat, and it did not die. After
+  30 seconds of that with somebody dead and the named standing there again, IC runs the wipe recovery. It waits 2 minutes
+  when the named is gone, or when everyone is alive.
 - **A near-wipe counts as a wipe.** In a group of 5 or 6 with 2 or fewer alive, or of 3 or 4 with one alive, and
   every one of them in combat, IC pauses the survivors' OgreBot so they die and the wipe recovery runs. They get
   OgreBot back when the recovery starts, when the fight around them ends, after 60 seconds, or when the run ends.
@@ -14317,6 +14432,7 @@ Every member, method, command and event a script or a user can reach, one row ea
 - [ISXOgreEQ2.ReplenishNames](isxogreeq2/ReplenishNames.md)
 - [ISXOgreEQ2.SafeFall](isxogreeq2/SafeFall.md)
 - [ISXOgreEQ2.Scheduler](isxogreeq2/Scheduler.md)
+- [ISXOgreEQ2.ShinyTrader](isxogreeq2/ShinyTrader.md)
 - [ISXOgreEQ2.Spawn](isxogreeq2/Spawn.md)
 - [ISXOgreEQ2.TagTimers](isxogreeq2/TagTimers.md)
 - [ISXOgreEQ2.Targeting](isxogreeq2/Targeting.md)
@@ -19451,12 +19567,12 @@ OgreBotAPI.Comms:InjectChat[${Me.Name},"burn now"]
 
 `OgreBotAPI.Comms:IrcAuthIfInRaid[nick, toon]`
 
-If toon is in this character's raid, tells this PC's IRC bridge to accept commands from the IRC nick nick, marked as learned through the raid so IrcRaidUnauth can take it back. There is no for-who - every in-world session checks and prints a line saying whether toon is in its raid; nothing happens if the IRC bridge is not loaded in the uplink.
+If toon is in this character's raid - or in its group, when it is not in a raid - tells this PC's IRC bridge to accept commands from the IRC nick nick, marked as learned through the raid so IrcRaidUnauth can take it back. There is no for-who - every in-world session checks and prints a line saying whether toon is in its raid or group; nothing happens if the IRC bridge is not loaded in the uplink.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `nick` | string |  | the IRC nick to accept, as written |
-| `toon` | string |  | the character whose raid membership decides it |
+| `toon` | string |  | the character whose raid (or group, when not in a raid) membership decides it |
 
 ```text
 OgreBotAPI.Comms:IrcAuthIfInRaid[${Me.Name}_IRC,${Group[1].Name}]
@@ -19496,7 +19612,7 @@ OgreBotAPI.Comms:IrcDisconnect[${Me.Name}]
 
 `OgreBotAPI.Comms:IrcRaidAuth[fw]`
 
-Asks, over IRC, every IRC bridge whose PC has a character in this raid to accept commands from each other's nicks; characters outside the raid take no part. Needs a character in a raid and IRC connected - otherwise it prints why and asks nothing.
+Asks, over IRC, every IRC bridge whose PC has a character in this raid (or this group, when not in a raid) to accept commands from each other's nicks; characters outside it take no part. Needs a raid, or a group with at least one other player, and IRC connected - otherwise it prints why and asks nothing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -19510,7 +19626,7 @@ OgreBotAPI.Comms:IrcRaidAuth[${Me.Name}]
 
 `OgreBotAPI.Comms:IrcRaidCheck[fw, ask, toon]`
 
-Answers this PC's IRC bridge: if toon is in this character's raid, it reports this character's name back for question number ask. It says nothing when toon is not in the raid, when ask is not all digits, or out of the world; the bridge calls this itself.
+Answers this PC's IRC bridge: if toon is in this character's raid (or its group, when it is not in a raid), it reports this character's name back for question number ask. It says nothing when toon is not in the raid or group, when ask is not all digits, or out of the world; the bridge calls this itself.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -19526,7 +19642,7 @@ OgreBotAPI.Comms:IrcRaidCheck[all,12,${Group[1].Name}]
 
 `OgreBotAPI.Comms:IrcRaidUnauth[fw]`
 
-Asks, over IRC, every IRC bridge in this raid to drop the nicks it accepted through the raid; nicks accepted any other way stay. Needs a character in a raid and IRC connected - otherwise it prints why and asks nothing.
+Asks, over IRC, every IRC bridge in this raid - or this group, when not in a raid - to drop the nicks it accepted through the raid; nicks accepted any other way stay. Needs a raid, or a group with at least one other player, and IRC connected - otherwise it prints why and asks nothing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -22590,6 +22706,21 @@ OgreBotAPI.Inventory:RedeemKrono[${Me.Name}]
 ```
 
 *Was (OldBot):* `OgreBotAPI:RedeemKrono`
+
+### `ShinyTrader`
+
+`OgreBotAPI.Inventory:ShinyTrader[fw, times]`
+
+Opens the Shiny Trader window on each matching character, and with a count starts trading its fertilizer for collectibles with the shiny trader of the zone it is in, walking to the trader first when the character is not beside them.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `times` | string |  | how many trades; `all` is every full set in the bags, `stop` stops a run. Left out, it only opens the window |
+
+```text
+OgreBotAPI.Inventory:ShinyTrader[igw:${Me.Name},all]
+```
 
 ### `SpewSlotNames`
 
@@ -28793,6 +28924,20 @@ All of it: [ISXOgreEQ2.Scheduler](Scheduler.md)
 
 ```text
 echo ${ISXOgreEQ2.Scheduler}
+```
+
+### `ShinyTrader`
+
+`${ISXOgreEQ2.ShinyTrader}`
+
+The ShinyTrader sub-object behind ogre shinytrader: :Open shows its window, and :Start walks to the shiny trader of the zone you are in and trades fertilizer for collectibles, one of each fertilizer the trader takes at a time. The other methods are :Stop, :End, :List, :Reload, :Status and :Help, and it has no members.
+
+All of it: [ISXOgreEQ2.ShinyTrader](ShinyTrader.md)
+
+**Returns:** object: the ShinyTrader sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.ShinyTrader.
+
+```text
+echo ${ISXOgreEQ2.ShinyTrader}
 ```
 
 ### `Spawn`
@@ -36367,6 +36512,99 @@ ISXOgreEQ2.Scheduler:Spew
 
 ---
 
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/ShinyTrader.md
+
+# ISXOgreEQ2.ShinyTrader
+
+## Methods
+
+### `End`
+
+`ISXOgreEQ2.ShinyTrader:End`
+
+Stops a run, and the walk to the trader, and closes the window (`ogre end shinytrader`, and the window's X).
+
+```text
+ISXOgreEQ2.ShinyTrader:End
+```
+
+### `Help`
+
+`ISXOgreEQ2.ShinyTrader:Help`
+
+Prints the `ogre shinytrader` usage lines and where to put traders of your own.
+
+```text
+ISXOgreEQ2.ShinyTrader:Help
+```
+
+### `List`
+
+`ISXOgreEQ2.ShinyTrader:List`
+
+Prints every trader that is loaded: the name, zone and expansion, how many of each fertilizer they take you have, and what a character must have done before the trader shows. The one for the zone you are in is marked.
+
+```text
+ISXOgreEQ2.ShinyTrader:List
+```
+
+### `Open`
+
+`ISXOgreEQ2.ShinyTrader:Open`
+
+Opens the Shiny Trader window (`ogre shinytrader`): this zone's trader and how far away, the fertilizer you hold, Start and Stop, and the progress of a run. It starts nothing.
+
+```text
+ISXOgreEQ2.ShinyTrader:Open
+```
+
+### `Reload`
+
+`ISXOgreEQ2.ShinyTrader:Reload`
+
+Reads the trader files again, the shipped ones (Scripts/Ogre/EQ2/ShinyTrader/default) and your own (Scripts/OgreSave/EQ2/ShinyTrader/custom), and prints how many are loaded. A row of yours replaces the shipped one of the same name; a run under way keeps the row it started with.
+
+```text
+ISXOgreEQ2.ShinyTrader:Reload
+```
+
+### `Start`
+
+`ISXOgreEQ2.ShinyTrader:Start[times]`
+
+Starts trading with the shiny trader of the zone you are in (`ogre shinytrader 25`) and opens the window, walking to the trader first when you are not beside them. It stops when the count is reached, a full set or a free bag slot runs out, the trader is not there or does not offer the reply the row names, and says which; a trade counts only when the fertilizer has left your bags.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `times` | string |  | how many trades; `all` is every full set in your bags. Left out, it only opens the window |
+
+```text
+ISXOgreEQ2.ShinyTrader:Start[25]
+```
+
+### `Status`
+
+`ISXOgreEQ2.ShinyTrader:Status`
+
+Prints who you are trading with, how many trades are done and whether you are still walking to the trader; when nothing is running, how the last run ended.
+
+```text
+ISXOgreEQ2.ShinyTrader:Status
+```
+
+### `Stop`
+
+`ISXOgreEQ2.ShinyTrader:Stop`
+
+Stops trading, and the walk to the trader when one is under way, and prints how many trades were made. When nothing is running it says so.
+
+```text
+ISXOgreEQ2.ShinyTrader:Stop
+```
+
+
+---
+
 Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/developer/api/isxogreeq2/Spawn.md
 
 # ISXOgreEQ2.Spawn
@@ -39130,13 +39368,13 @@ What a user types: the `ogre` commands (the in-game Commands panel lists them al
 
 A console command is sent as `oc !c <command> <who> ...` - typed in the console, put on an MCP button or run from a script. It goes to the sessions on this PC, this one included, and the [for-who](../ogrebotapi/ForWho.md) in `<who>` picks which of them act: `igw:${Me.Name}` is your whole group, `igwbn:${Me.Name}` your group without you. Left out, or `auto`, it uses the For Who window. `oc !ci` does the same as `oc !c`.
 
-- [`ogre` commands](ogre.md) - 96 commands
+- [`ogre` commands](ogre.md) - 97 commands
 - [Console commands: ISXOgreX](console-isxogrex.md) - 9 commands
 - [Console commands: A-B](console-a-b.md) - 46 commands
 - [Console commands: C](console-c.md) - 73 commands
 - [Console commands: D-N](console-d-n.md) - 91 commands
 - [Console commands: O-R](console-o-r.md) - 66 commands
-- [Console commands: S-Z](console-s-z.md) - 83 commands
+- [Console commands: S-Z](console-s-z.md) - 84 commands
 
 
 ---
@@ -40601,6 +40839,14 @@ The uplink's session watch: on/off until the uplink restarts (the saved switch i
 ogre sessions on
 ```
 
+## `shinytrader`
+
+`ogre shinytrader [<times>|all|list|reload|status]`
+
+Also: `ogre shinytrade`, `ogre fertilizer`, `ogre fert`
+
+Walk to this zone's shiny trader and trade fertilizer for collectibles
+
 ## `smalldepottobigdepot`
 
 `ogre smalldepottobigdepot [-type]`
@@ -41411,12 +41657,12 @@ oc !c -AssistForWho igw:${Me.Name} ${Me.Name}
 
 Also: `-AIIR`
 
-Authorize an IRC nick if the given toon is in my raid. Runs on every session by design; the first argument is the nick, not a for-who.
+Authorize an IRC nick if the given toon is in my raid, or in my group when I am not in a raid. Runs on every session by design; the first argument is the nick, not a for-who.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `nick` | string | `SupposeToPassAParameterHere` | The IRC nick to authorize. Not a for-who: this row runs on every session on purpose, each checking its own raid. |
-| `value` | string |  | The toon that must be in my raid for the nick to be authorized (default: me). |
+| `nick` | string | `SupposeToPassAParameterHere` | The IRC nick to authorize. Not a for-who: this row runs on every session on purpose, each checking its own raid (or group). |
+| `value` | string |  | The toon that must be in my raid (or my group, when I am not in a raid) for the nick to be authorized (default: me). |
 
 Runs: `OgreBotAPI.Comms:IrcAuthIfInRaid`
 
@@ -45463,7 +45709,7 @@ oc !c -Question ${Me.Name}
 
 `-RaidAuth <who>`
 
-Authorizes everyone in your raid to each other on their IRC bridges, and nobody outside it. Your bridge asks once; each PC in the raid answers once with -AIIR. Anyone in the raid may ask.
+Authorizes everyone in your raid to each other on their IRC bridges, and nobody outside it. Not in a raid, it does the same for your group (you and at least one other player). Your bridge asks once; each PC in the raid or group answers once with -AIIR. Anyone in it may ask.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -45496,7 +45742,7 @@ oc !c -RaidInvite ${Me.Name} ${Target.Name} TRUE
 
 `-RaidUnauth <who>`
 
-Every IRC bridge in your raid removes the nicks it authorized through Auth raid (or -AIIR) and says who. Nicks authorized by hand and the bridge's own nick stay.
+Every IRC bridge in your raid (or your group, when you are not in a raid) removes the nicks it authorized through Auth raid (or -AIIR) and says who. Nicks authorized by hand and the bridge's own nick stay.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -46335,6 +46581,23 @@ Runs: `OgreBotAPI.Zone:ShareQuestsForZone`
 
 ```text
 oc !c -ShareQuestsForZone igw:${Me.Name} ${Me.Name}
+```
+
+## `-ShinyTrader`
+
+`-ShinyTrader <who> <times>`
+
+Trades fertilizer for collectibles with the shiny trader of the zone each character is in, walking to the trader first when not next to them. One of each fertilizer the trader takes is a trade. With no number it only opens the window.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `times` | string |  | How many trades: it starts and opens the window. all = every full set each character holds. stop = stop. Leave it empty to only open the window. |
+
+Runs: `OgreBotAPI.Inventory:ShinyTrader`
+
+```text
+oc !c -ShinyTrader igw:${Me.Name} all
 ```
 
 ## `-ShowAvailableSetups`

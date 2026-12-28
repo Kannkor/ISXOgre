@@ -31,7 +31,8 @@
 
 **A key IC does not read does nothing, and Reload says so.** It is a warning, so the file still loads. The line
 names the key and the nearest key IC does read (see [Checking your file](checking.md#checking-your-file)). A key starting with
-`_`, like `_comment`, is a note: it is never said, so use it for notes.
+`_` is a note: IC never reads it and Reload says nothing about it. Only a note whose key starts `_public_`, like
+`_public_comment`, ships with Ogre; any other note stays in your own copy.
 
 ## How a run goes
 
@@ -52,6 +53,9 @@ names the key and the nearest key IC does read (see [Checking your file](checkin
   Entrance, each character revives at the last revive point the window lists, says which, and the recovery goes on
   from there. After `wipeAttempts` recoveries, IC gives the zone up: the `afterWipe` steps run, `exit`
   does not, and the list moves on to the next zone.
+- **A lost fight counts as a wipe.** The named is on nobody, nobody in the group is in combat, and it did not die. After
+  30 seconds of that with somebody dead and the named standing there again, IC runs the wipe recovery. It waits 2 minutes
+  when the named is gone, or when everyone is alive.
 - **A near-wipe counts as a wipe.** In a group of 5 or 6 with 2 or fewer alive, or of 3 or 4 with one alive, and
   every one of them in combat, IC pauses the survivors' OgreBot so they die and the wipe recovery runs. They get
   OgreBot back when the recovery starts, when the fight around them ends, after 60 seconds, or when the run ends.

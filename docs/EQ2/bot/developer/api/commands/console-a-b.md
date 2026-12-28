@@ -444,12 +444,12 @@ oc !c -AssistForWho igw:${Me.Name} ${Me.Name}
 
 Also: `-AIIR`
 
-Authorize an IRC nick if the given toon is in my raid. Runs on every session by design; the first argument is the nick, not a for-who.
+Authorize an IRC nick if the given toon is in my raid, or in my group when I am not in a raid. Runs on every session by design; the first argument is the nick, not a for-who.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `nick` | string | `SupposeToPassAParameterHere` | The IRC nick to authorize. Not a for-who: this row runs on every session on purpose, each checking its own raid. |
-| `value` | string |  | The toon that must be in my raid for the nick to be authorized (default: me). |
+| `nick` | string | `SupposeToPassAParameterHere` | The IRC nick to authorize. Not a for-who: this row runs on every session on purpose, each checking its own raid (or group). |
+| `value` | string |  | The toon that must be in my raid (or my group, when I am not in a raid) for the nick to be authorized (default: me). |
 
 Runs: `OgreBotAPI.Comms:IrcAuthIfInRaid`
 

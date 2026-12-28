@@ -748,7 +748,7 @@ oc !c -Question ${Me.Name}
 
 `-RaidAuth <who>`
 
-Authorizes everyone in your raid to each other on their IRC bridges, and nobody outside it. Your bridge asks once; each PC in the raid answers once with -AIIR. Anyone in the raid may ask.
+Authorizes everyone in your raid to each other on their IRC bridges, and nobody outside it. Not in a raid, it does the same for your group (you and at least one other player). Your bridge asks once; each PC in the raid or group answers once with -AIIR. Anyone in it may ask.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -781,7 +781,7 @@ oc !c -RaidInvite ${Me.Name} ${Target.Name} TRUE
 
 `-RaidUnauth <who>`
 
-Every IRC bridge in your raid removes the nicks it authorized through Auth raid (or -AIIR) and says who. Nicks authorized by hand and the bridge's own nick stay.
+Every IRC bridge in your raid (or your group, when you are not in a raid) removes the nicks it authorized through Auth raid (or -AIIR) and says who. Nicks authorized by hand and the bridge's own nick stay.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|

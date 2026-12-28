@@ -21,11 +21,12 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **zoom / dim / height** - how far you see, how solid the background is, and hiding other floors. Zoom and height are saved as soon as you let go of the slider.
 > - **types** - pick which kinds of things are drawn (saved at once).
 > - **verify** - check the radar's list against the game; the answer is in the console.
-> - **Gear** - colours, rotation, labels, full screen, click-through, name lists, and **Save**.
+> - **Gear** - colours, rotation, labels, which shiny colours to show, full screen, click-through, name lists, and **Save**.
 > - **auto-hide** (clean mode) - no title bar, controls fade; point at the top-left corner to get them back.
 >
 > **Good to know**
 >
+> - A shiny is labelled with its colour, like **? green**, and drawn in that colour with a halo. All colours show to start; pick which in the gear's **Shinies**. **shiny** in Types shows or hides them all.
 > - Zoom, height and the types save themselves. Dim and the gear settings only stick if you press **Save**.
 > - Stuck behind click-through? `ogre radar settings` or `ogre radar click off`.
 > - A line under the title tells you when no data has come in for a while, and who a clicked dot targeted.
@@ -99,6 +100,17 @@ Open with either gear. The drawer covers the radar; Close (at the bottom) or the
 
 
 
+## Settings - Shinies
+
+A shiny (a `?` or `!` you can harvest) is drawn in its own colour with a white halo, and its name says the colour: **? green**, **? white**, **? purple**. It is the same colour list as the Watcher's Track Shiny, so a colour added for one works in both.
+
+
+| Control | What it does | Default |
+|---|---|---|
+| **show: white / green / purple / red / blue shimmer / blue / unknown** | One switch per shiny colour. Lit means that colour is drawn; click one to hide it. The **shiny** button in Radar Types shows or hides them all.<br>***unknown** is a shiny whose colour the radar has no name for yet. Its name shows the game's number for it (for example **? tint 12345**), so it can be reported and added. The switches are kept when you press Save.* | all lit |
+
+
+
 ## Settings - Colours
 
 One row per kind of thing (by type) and one per con colour. Click a swatch to open the colour picker above the list.
@@ -169,6 +181,7 @@ With auto-hide on, the radar becomes a clean overlay: the title bar is gone (so 
 - Dot colours (colour by type, the default - the same colours the old ISXEQ2 radar used): npc olive yellow, named gold and bigger with a glow, nokill (guards, merchants) white, special pink, players light green, pets purple, your pet blue, mercenaries bright blue, corpses grey, craft (crafting stations) brown, resources (harvest nodes) dark green, chests violet, doors brick red, anything else bright yellow. Every colour can be changed in the settings. Colours you picked yourself are kept; ones still on the old defaults change to these once. A name next to a dark dot (special, pets, mercenaries, chests, resources) is drawn in a lighter shade of its colour so it can be read on a dark floor; the dot keeps the colour.
 - Dot shapes: players and mercenaries are rounded squares; everything else is round. Named mobs are 3 pixels bigger with an orange glow.
 - Faded dots: corpses and anything at 0% health.
+- Shinies: drawn in their own colour (white, green, purple...) with a white halo, named with the colour, like **? green**. A shiny on the radar is up right now; once it is harvested it disappears.
 - Your target: its dot turns white with a white halo and its name goes white and bold.
 - Rings: a third, two thirds and all of the zoom distance, measured to the nearer edge of the window. A tall window sees further up and down than sideways.
 - Top right of the toolbar: the zone you are in.
@@ -226,11 +239,12 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 >
 > - **The top row**: **[all]**, **quest** (quest only), **qst npc** (quest NPCs) and **no name**. **The grid** under it: one button per type.
 > - **Click a type** (npc, named, pc, pet, corpse, chest, door...) to show or hide it.
+> - **shiny** shows or hides every shiny; **resource** is only the harvest nodes. To see only shinies, click **[none]**, then **shiny**. Which colours show is in the radar's gear, under **Shinies**.
 > - **other** covers anything not in the list.
 > - **quest** (quest only) narrows **npc**, **named** and **nokill** to the ones that update one of your quests - a mob to kill or an object to click. Every other type (pc, special, chest...) follows its own button.
 > - **qst npc** always shows NPCs with a feather (or a quest update / complete icon) - the ones the quest helper hails - even with **nokill** off or **quest** on.
 > - **no name** shows or hides actors with no name - mostly junk, sometimes not.
-> - **name** (bottom right) turns name cutting on and off: lit cuts every name on the radar to the number beside it (5 to start). Change the number in the box; it is kept while cutting is off.
+> - **name** (at the bottom) turns name cutting on and off: lit cuts every name on the radar to the number beside it (5 to start). Change the number in the box; it is kept while cutting is off.
 > - **[all]** shows everything; when everything is on it reads **[none]** and hides everything.
 >
 > **Good to know**
@@ -262,7 +276,8 @@ The coloured dot on each button is the colour that kind is drawn in on the radar
 | **merc** | Mercenaries. | shown |
 | **corpse** | Corpses. | shown |
 | **craft** | Crafting stations (forges, sewing tables and the like). | shown |
-| **resource** | Harvest nodes. | shown |
+| **resource** | Harvest nodes. Shinies have their own button. | shown |
+| **shiny** | Every shiny (a `?` or `!` you can harvest). To see only shinies, click [none], then shiny. Which colours show is picked in the radar's gear, under Shinies. | shown |
 | **chest** | Treasure chests. | shown |
 | **door** | Doors. | shown |
 | **other** | Anything that is none of the kinds above. | shown |
@@ -1248,3 +1263,63 @@ It takes about a minute for a fully geared mount. While it runs, a bar shows how
 - It waits while you are in combat, and stops if the fight lasts over two minutes.
 - Closing the window stops a move that is running.
 - With `auto`, if it cannot tell which mount is the old one, this window opens so you can pick it. If the mount it picks has no gear on, nothing is moved and it says so.
+
+
+---
+
+Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/windows/shinytrader.md
+
+# Shiny Trader
+
+> **:bulb: In game - the ? button on this window says**
+>
+> Trades your fertilizer for collectibles with the shiny trader of the zone you are in. If you are not next to the trader, you walk there first.
+>
+> **What you can do here**
+>
+> - **Trades** - how many. Leave it empty for every full set you hold.
+> - **Start** - walks to the trader if needed, then trades.
+> - **Stop** - stops the trading, and the walk.
+> - **Send to MCP For Who** - with this ticked, Start and Stop go to every character your MCP For Who names, each with its own fertilizer.
+>
+> **Good to know**
+>
+> - One trade takes one of each fertilizer in the list. The one you have least of decides how many trades you can make.
+> - You need a free bag slot for the collectibles.
+> - Some traders only show up after you have done certain quests. If the trader is not there, the window says what you need.
+> - It waits while you are in combat.
+> - Closing the window stops it.
+> - `ogre shinytrader 25` opens this window and starts 25 trades. `ogre shinytrader all` starts every set.
+> - `ogre shinytrader list` shows every trader. You can add your own: the shipped file, `Scripts/Ogre/EQ2/ShinyTrader/default/ShinyTraders.json`, says how.
+
+**Open it:** Type `ogre shinytrader` (or `ogre fert`). `ogre shinytrader 25` opens it and starts 25 trades, `ogre shinytrader all` starts every full set you hold. `oc !c -ShinyTrader igw:${Me.Name} all` starts your whole group, each with its own window.
+
+## What it is for
+
+Each expansion has an NPC who takes that expansion's fertilizer and gives you a random collectible for it. This window finds the one in your zone, walks you there, and hands over as many sets as you want.
+
+## Trading
+
+At the top is the trader for this zone and how far away that is. Under it is how many of each fertilizer you hold: one trade takes one of each. If this zone has no trader, it lists the zones that do. While it runs, a bar shows how many trades are done.
+
+
+| Control | What it does | Default |
+|---|---|---|
+| **Trades** | How many trades to make. | empty, which is every full set you hold |
+| **Start** | Walks to the trader if you are not there yet, then trades.<br>*It stops by itself when the count is reached, or when you run out of a fertilizer or free bag slots.* |  |
+| **Stop** | Stops the trading, and the walk to the trader. |  |
+| **Send to MCP For Who** | Start and Stop go to every character your MCP For Who names, each with its own fertilizer.<br>*The name after "now" is who that is at the moment.* | off |
+
+
+
+## What the window shows
+
+- Enough for N trades: the fertilizer you have least of decides it.
+
+## Good to know
+
+- Some traders only show up once a character has done certain quests. If the trader is not there, the window says what you need.
+- A trade counts only when the fertilizer has left your bags. If the trader offers something it does not know, nothing is clicked and it says what was offered.
+- It waits while you are in combat.
+- Closing the window stops it.
+- Your own traders go in `Scripts/OgreSave/EQ2/ShinyTrader/custom`, in a file with any name ending in .json. Copy a row from `Scripts/Ogre/EQ2/ShinyTrader/default/ShinyTraders.json`, then run `ogre shinytrader reload`. Your row replaces ours when the name is the same.

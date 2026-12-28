@@ -135,6 +135,7 @@ Every member, method, command and event a script or a user can reach, one row ea
 - [ISXOgreEQ2.ReplenishNames](isxogreeq2/ReplenishNames.md)
 - [ISXOgreEQ2.SafeFall](isxogreeq2/SafeFall.md)
 - [ISXOgreEQ2.Scheduler](isxogreeq2/Scheduler.md)
+- [ISXOgreEQ2.ShinyTrader](isxogreeq2/ShinyTrader.md)
 - [ISXOgreEQ2.Spawn](isxogreeq2/Spawn.md)
 - [ISXOgreEQ2.TagTimers](isxogreeq2/TagTimers.md)
 - [ISXOgreEQ2.Targeting](isxogreeq2/Targeting.md)

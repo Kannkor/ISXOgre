@@ -2449,9 +2449,9 @@ OgreBotAPI.Comms:InjectChat[fw, chat=Nothing]
 
 OgreBotAPI.Comms:IrcAuthIfInRaid[nick, toon]
   kind: method of OgreBotAPI.Comms
-  what: If toon is in this character's raid, tells this PC's IRC bridge to accept commands from the IRC nick nick, marked as learned through the raid so IrcRaidUnauth can take it back. There is no for-who - every in-world session checks and prints a line saying whether toon is in its raid; nothing happens if the IRC bridge is not loaded in the uplink.
+  what: If toon is in this character's raid - or in its group, when it is not in a raid - tells this PC's IRC bridge to accept commands from the IRC nick nick, marked as learned through the raid so IrcRaidUnauth can take it back. There is no for-who - every in-world session checks and prints a line saying whether toon is in its raid or group; nothing happens if the IRC bridge is not loaded in the uplink.
   arg nick (string): the IRC nick to accept, as written
-  arg toon (string): the character whose raid membership decides it
+  arg toon (string): the character whose raid (or group, when not in a raid) membership decides it
   example: OgreBotAPI.Comms:IrcAuthIfInRaid[${Me.Name}_IRC,${Group[1].Name}]
   oldbot: OgreBotAPI:OgreIRC_AuthIfInRaid
 
@@ -2469,13 +2469,13 @@ OgreBotAPI.Comms:IrcDisconnect[fw]
 
 OgreBotAPI.Comms:IrcRaidAuth[fw]
   kind: method of OgreBotAPI.Comms
-  what: Asks, over IRC, every IRC bridge whose PC has a character in this raid to accept commands from each other's nicks; characters outside the raid take no part. Needs a character in a raid and IRC connected - otherwise it prints why and asks nothing.
+  what: Asks, over IRC, every IRC bridge whose PC has a character in this raid (or this group, when not in a raid) to accept commands from each other's nicks; characters outside it take no part. Needs a raid, or a group with at least one other player, and IRC connected - otherwise it prints why and asks nothing.
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Comms:IrcRaidAuth[${Me.Name}]
 
 OgreBotAPI.Comms:IrcRaidCheck[fw, ask, toon]
   kind: method of OgreBotAPI.Comms
-  what: Answers this PC's IRC bridge: if toon is in this character's raid, it reports this character's name back for question number ask. It says nothing when toon is not in the raid, when ask is not all digits, or out of the world; the bridge calls this itself.
+  what: Answers this PC's IRC bridge: if toon is in this character's raid (or its group, when it is not in a raid), it reports this character's name back for question number ask. It says nothing when toon is not in the raid or group, when ask is not all digits, or out of the world; the bridge calls this itself.
   arg fw (for-who): for-who: this runs only when this character is one it names
   arg ask (int): the bridge's question number (digits only)
   arg toon (string): the character that asked; must be a plain name
@@ -2483,7 +2483,7 @@ OgreBotAPI.Comms:IrcRaidCheck[fw, ask, toon]
 
 OgreBotAPI.Comms:IrcRaidUnauth[fw]
   kind: method of OgreBotAPI.Comms
-  what: Asks, over IRC, every IRC bridge in this raid to drop the nicks it accepted through the raid; nicks accepted any other way stay. Needs a character in a raid and IRC connected - otherwise it prints why and asks nothing.
+  what: Asks, over IRC, every IRC bridge in this raid - or this group, when not in a raid - to drop the nicks it accepted through the raid; nicks accepted any other way stay. Needs a raid, or a group with at least one other player, and IRC connected - otherwise it prints why and asks nothing.
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Comms:IrcRaidUnauth[${Me.Name}]
 
@@ -3906,6 +3906,13 @@ OgreBotAPI.Inventory:RedeemKrono[fw]
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Inventory:RedeemKrono[${Me.Name}]
   oldbot: OgreBotAPI:RedeemKrono
+
+OgreBotAPI.Inventory:ShinyTrader[fw, times]
+  kind: method of OgreBotAPI.Inventory
+  what: Opens the Shiny Trader window on each matching character, and with a count starts trading its fertilizer for collectibles with the shiny trader of the zone it is in, walking to the trader first when the character is not beside them.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg times (string): how many trades; `all` is every full set in the bags, `stop` stops a run. Left out, it only opens the window
+  example: OgreBotAPI.Inventory:ShinyTrader[igw:${Me.Name},all]
 
 OgreBotAPI.Inventory:SpewSlotNames[fw]
   kind: method of OgreBotAPI.Inventory
@@ -7601,6 +7608,13 @@ ${ISXOgreEQ2.Scheduler}
   returns object: ISXOgreEQ2.Scheduler (its members and methods are listed under it)
   example: echo ${ISXOgreEQ2.Scheduler}
 
+${ISXOgreEQ2.ShinyTrader}
+  kind: member of ISXOgreEQ2
+  what: The ShinyTrader sub-object behind ogre shinytrader: :Open shows its window, and :Start walks to the shiny trader of the zone you are in and trades fertilizer for collectibles, one of each fertilizer the trader takes at a time. The other methods are :Stop, :End, :List, :Reload, :Status and :Help, and it has no members.
+  returns: object: the ShinyTrader sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.ShinyTrader.
+  returns object: ISXOgreEQ2.ShinyTrader (its members and methods are listed under it)
+  example: echo ${ISXOgreEQ2.ShinyTrader}
+
 ${ISXOgreEQ2.Spawn}
   kind: member of ISXOgreEQ2
   what: Read-only status for actor spawn and despawn tracking: .LiveCount, .IsLive[<id>], .HasChest / .ChestId for an Exquisite Chest, and event counters, plus :SetOnSpawnDelay[ms] / :ResetOnSpawnDelay for this session. Echoing the object prints a one-line summary (live count, chest id, spawns, despawns).
@@ -11124,6 +11138,50 @@ ISXOgreEQ2.Scheduler:Spew
   example: ISXOgreEQ2.Scheduler:Spew
 
 
+== ISXOgreEQ2.ShinyTrader ==
+
+ISXOgreEQ2.ShinyTrader:End
+  kind: method of ISXOgreEQ2.ShinyTrader
+  what: Stops a run, and the walk to the trader, and closes the window (`ogre end shinytrader`, and the window's X).
+  example: ISXOgreEQ2.ShinyTrader:End
+
+ISXOgreEQ2.ShinyTrader:Help
+  kind: method of ISXOgreEQ2.ShinyTrader
+  what: Prints the `ogre shinytrader` usage lines and where to put traders of your own.
+  example: ISXOgreEQ2.ShinyTrader:Help
+
+ISXOgreEQ2.ShinyTrader:List
+  kind: method of ISXOgreEQ2.ShinyTrader
+  what: Prints every trader that is loaded: the name, zone and expansion, how many of each fertilizer they take you have, and what a character must have done before the trader shows. The one for the zone you are in is marked.
+  example: ISXOgreEQ2.ShinyTrader:List
+
+ISXOgreEQ2.ShinyTrader:Open
+  kind: method of ISXOgreEQ2.ShinyTrader
+  what: Opens the Shiny Trader window (`ogre shinytrader`): this zone's trader and how far away, the fertilizer you hold, Start and Stop, and the progress of a run. It starts nothing.
+  example: ISXOgreEQ2.ShinyTrader:Open
+
+ISXOgreEQ2.ShinyTrader:Reload
+  kind: method of ISXOgreEQ2.ShinyTrader
+  what: Reads the trader files again, the shipped ones (Scripts/Ogre/EQ2/ShinyTrader/default) and your own (Scripts/OgreSave/EQ2/ShinyTrader/custom), and prints how many are loaded. A row of yours replaces the shipped one of the same name; a run under way keeps the row it started with.
+  example: ISXOgreEQ2.ShinyTrader:Reload
+
+ISXOgreEQ2.ShinyTrader:Start[times]
+  kind: method of ISXOgreEQ2.ShinyTrader
+  what: Starts trading with the shiny trader of the zone you are in (`ogre shinytrader 25`) and opens the window, walking to the trader first when you are not beside them. It stops when the count is reached, a full set or a free bag slot runs out, the trader is not there or does not offer the reply the row names, and says which; a trade counts only when the fertilizer has left your bags.
+  arg times (string): how many trades; `all` is every full set in your bags. Left out, it only opens the window
+  example: ISXOgreEQ2.ShinyTrader:Start[25]
+
+ISXOgreEQ2.ShinyTrader:Status
+  kind: method of ISXOgreEQ2.ShinyTrader
+  what: Prints who you are trading with, how many trades are done and whether you are still walking to the trader; when nothing is running, how the last run ended.
+  example: ISXOgreEQ2.ShinyTrader:Status
+
+ISXOgreEQ2.ShinyTrader:Stop
+  kind: method of ISXOgreEQ2.ShinyTrader
+  what: Stops trading, and the walk to the trader when one is under way, and prints how many trades were made. When nothing is running it says so.
+  example: ISXOgreEQ2.ShinyTrader:Stop
+
+
 == ISXOgreEQ2.Spawn ==
 
 ${ISXOgreEQ2.Spawn.ChestId}
@@ -12521,6 +12579,11 @@ ogre sessions [on|off]
   arg off (word): Turn it off until the uplink restarts.
   example: ogre sessions on
 
+ogre shinytrader [<times>|all|list|reload|status]
+  kind: ogre command (typed in the game's chat box or a script)
+  also: ogre shinytrade, ogre fertilizer, ogre fert
+  what: Walk to this zone's shiny trader and trade fertilizer for collectibles
+
 ogre smalldepottobigdepot [-type]
   kind: ogre command (typed in the game's chat box or a script)
   also: ogre sd2bd
@@ -12938,9 +13001,9 @@ oc !c -AssistForWho <who> <assistwho>
 oc !c -AuthIfInRaid <nick> <value>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
   also: -AIIR
-  what: Authorize an IRC nick if the given toon is in my raid. Runs on every session by design; the first argument is the nick, not a for-who.
-  arg nick (string, default: SupposeToPassAParameterHere): The IRC nick to authorize. Not a for-who: this row runs on every session on purpose, each checking its own raid.
-  arg value (string): The toon that must be in my raid for the nick to be authorized (default: me).
+  what: Authorize an IRC nick if the given toon is in my raid, or in my group when I am not in a raid. Runs on every session by design; the first argument is the nick, not a for-who.
+  arg nick (string, default: SupposeToPassAParameterHere): The IRC nick to authorize. Not a for-who: this row runs on every session on purpose, each checking its own raid (or group).
+  arg value (string): The toon that must be in my raid (or my group, when I am not in a raid) for the nick to be authorized (default: me).
   runs: OgreBotAPI.Comms:IrcAuthIfInRaid
   example: oc !c -AuthIfInRaid ${Group[1].Name} ${Me.Name}
 
@@ -14847,7 +14910,7 @@ oc !c -Question <who>
 
 oc !c -RaidAuth <who>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
-  what: Authorizes everyone in your raid to each other on their IRC bridges, and nobody outside it. Your bridge asks once; each PC in the raid answers once with -AIIR. Anyone in the raid may ask.
+  what: Authorizes everyone in your raid to each other on their IRC bridges, and nobody outside it. Not in a raid, it does the same for your group (you and at least one other player). Your bridge asks once; each PC in the raid or group answers once with -AIIR. Anyone in it may ask.
   arg who (forwho, default: auto): Who to target - leave blank to use the For Who window. Several characters on one PC still ask only once.
   runs: OgreBotAPI.Comms:IrcRaidAuth
   example: oc !c -RaidAuth ${Me.Name}
@@ -14862,7 +14925,7 @@ oc !c -RaidInvite <who> <invitewho>
 
 oc !c -RaidUnauth <who>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
-  what: Every IRC bridge in your raid removes the nicks it authorized through Auth raid (or -AIIR) and says who. Nicks authorized by hand and the bridge's own nick stay.
+  what: Every IRC bridge in your raid (or your group, when you are not in a raid) removes the nicks it authorized through Auth raid (or -AIIR) and says who. Nicks authorized by hand and the bridge's own nick stay.
   arg who (forwho, default: auto): Who to target - leave blank to use the For Who window. Several characters on one PC still ask only once.
   runs: OgreBotAPI.Comms:IrcRaidUnauth
   example: oc !c -RaidUnauth ${Me.Name}
@@ -15257,6 +15320,14 @@ oc !c -ShareQuestsForZone <who> <value>
   arg value (string)
   runs: OgreBotAPI.Zone:ShareQuestsForZone
   example: oc !c -ShareQuestsForZone igw:${Me.Name} ${Me.Name}
+
+oc !c -ShinyTrader <who> <times>
+  kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
+  what: Trades fertilizer for collectibles with the shiny trader of the zone each character is in, walking to the trader first when not next to them. One of each fertilizer the trader takes is a trade. With no number it only opens the window.
+  arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
+  arg times (string): How many trades: it starts and opens the window. all = every full set each character holds. stop = stop. Leave it empty to only open the window.
+  runs: OgreBotAPI.Inventory:ShinyTrader
+  example: oc !c -ShinyTrader igw:${Me.Name} all
 
 oc !c -ShowAvailableSetups <who>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)

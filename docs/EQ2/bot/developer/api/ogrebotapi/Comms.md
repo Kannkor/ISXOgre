@@ -338,12 +338,12 @@ OgreBotAPI.Comms:InjectChat[${Me.Name},"burn now"]
 
 `OgreBotAPI.Comms:IrcAuthIfInRaid[nick, toon]`
 
-If toon is in this character's raid, tells this PC's IRC bridge to accept commands from the IRC nick nick, marked as learned through the raid so IrcRaidUnauth can take it back. There is no for-who - every in-world session checks and prints a line saying whether toon is in its raid; nothing happens if the IRC bridge is not loaded in the uplink.
+If toon is in this character's raid - or in its group, when it is not in a raid - tells this PC's IRC bridge to accept commands from the IRC nick nick, marked as learned through the raid so IrcRaidUnauth can take it back. There is no for-who - every in-world session checks and prints a line saying whether toon is in its raid or group; nothing happens if the IRC bridge is not loaded in the uplink.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `nick` | string |  | the IRC nick to accept, as written |
-| `toon` | string |  | the character whose raid membership decides it |
+| `toon` | string |  | the character whose raid (or group, when not in a raid) membership decides it |
 
 ```text
 OgreBotAPI.Comms:IrcAuthIfInRaid[${Me.Name}_IRC,${Group[1].Name}]
@@ -383,7 +383,7 @@ OgreBotAPI.Comms:IrcDisconnect[${Me.Name}]
 
 `OgreBotAPI.Comms:IrcRaidAuth[fw]`
 
-Asks, over IRC, every IRC bridge whose PC has a character in this raid to accept commands from each other's nicks; characters outside the raid take no part. Needs a character in a raid and IRC connected - otherwise it prints why and asks nothing.
+Asks, over IRC, every IRC bridge whose PC has a character in this raid (or this group, when not in a raid) to accept commands from each other's nicks; characters outside it take no part. Needs a raid, or a group with at least one other player, and IRC connected - otherwise it prints why and asks nothing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -397,7 +397,7 @@ OgreBotAPI.Comms:IrcRaidAuth[${Me.Name}]
 
 `OgreBotAPI.Comms:IrcRaidCheck[fw, ask, toon]`
 
-Answers this PC's IRC bridge: if toon is in this character's raid, it reports this character's name back for question number ask. It says nothing when toon is not in the raid, when ask is not all digits, or out of the world; the bridge calls this itself.
+Answers this PC's IRC bridge: if toon is in this character's raid (or its group, when it is not in a raid), it reports this character's name back for question number ask. It says nothing when toon is not in the raid or group, when ask is not all digits, or out of the world; the bridge calls this itself.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -413,7 +413,7 @@ OgreBotAPI.Comms:IrcRaidCheck[all,12,${Group[1].Name}]
 
 `OgreBotAPI.Comms:IrcRaidUnauth[fw]`
 
-Asks, over IRC, every IRC bridge in this raid to drop the nicks it accepted through the raid; nicks accepted any other way stay. Needs a character in a raid and IRC connected - otherwise it prints why and asks nothing.
+Asks, over IRC, every IRC bridge in this raid - or this group, when not in a raid - to drop the nicks it accepted through the raid; nicks accepted any other way stay. Needs a raid, or a group with at least one other player, and IRC connected - otherwise it prints why and asks nothing.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|

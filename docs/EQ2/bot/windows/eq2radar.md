@@ -13,11 +13,12 @@
 > - **zoom / dim / height** - how far you see, how solid the background is, and hiding other floors. Zoom and height are saved as soon as you let go of the slider.
 > - **types** - pick which kinds of things are drawn (saved at once).
 > - **verify** - check the radar's list against the game; the answer is in the console.
-> - **Gear** - colours, rotation, labels, full screen, click-through, name lists, and **Save**.
+> - **Gear** - colours, rotation, labels, which shiny colours to show, full screen, click-through, name lists, and **Save**.
 > - **auto-hide** (clean mode) - no title bar, controls fade; point at the top-left corner to get them back.
 >
 > **Good to know**
 >
+> - A shiny is labelled with its colour, like **? green**, and drawn in that colour with a halo. All colours show to start; pick which in the gear's **Shinies**. **shiny** in Types shows or hides them all.
 > - Zoom, height and the types save themselves. Dim and the gear settings only stick if you press **Save**.
 > - Stuck behind click-through? `ogre radar settings` or `ogre radar click off`.
 > - A line under the title tells you when no data has come in for a while, and who a clicked dot targeted.
@@ -101,6 +102,17 @@ Open with either gear. The drawer covers the radar; Close (at the bottom) or the
 
 
 
+## Settings - Shinies
+
+A shiny (a `?` or `!` you can harvest) is drawn in its own colour with a white halo, and its name says the colour: **? green**, **? white**, **? purple**. It is the same colour list as the Watcher's Track Shiny, so a colour added for one works in both.
+
+
+| Control | What it does | Default |
+|---|---|---|
+| **show: white / green / purple / red / blue shimmer / blue / unknown** | One switch per shiny colour. Lit means that colour is drawn; click one to hide it. The **shiny** button in Radar Types shows or hides them all.<br>***unknown** is a shiny whose colour the radar has no name for yet. Its name shows the game's number for it (for example **? tint 12345**), so it can be reported and added. The switches are kept when you press Save.* | all lit |
+
+
+
 ## Settings - Colours
 
 One row per kind of thing (by type) and one per con colour. Click a swatch to open the colour picker above the list.
@@ -179,6 +191,7 @@ With auto-hide on, the radar becomes a clean overlay: the title bar is gone (so 
 - Dot colours (colour by type, the default - the same colours the old ISXEQ2 radar used): npc olive yellow, named gold and bigger with a glow, nokill (guards, merchants) white, special pink, players light green, pets purple, your pet blue, mercenaries bright blue, corpses grey, craft (crafting stations) brown, resources (harvest nodes) dark green, chests violet, doors brick red, anything else bright yellow. Every colour can be changed in the settings. Colours you picked yourself are kept; ones still on the old defaults change to these once. A name next to a dark dot (special, pets, mercenaries, chests, resources) is drawn in a lighter shade of its colour so it can be read on a dark floor; the dot keeps the colour.
 - Dot shapes: players and mercenaries are rounded squares; everything else is round. Named mobs are 3 pixels bigger with an orange glow.
 - Faded dots: corpses and anything at 0% health.
+- Shinies: drawn in their own colour (white, green, purple...) with a white halo, named with the colour, like **? green**. A shiny on the radar is up right now; once it is harvested it disappears.
 - Your target: its dot turns white with a white halo and its name goes white and bold.
 - Rings: a third, two thirds and all of the zoom distance, measured to the nearer edge of the window. A tall window sees further up and down than sideways.
 - Top right of the toolbar: the zone you are in.

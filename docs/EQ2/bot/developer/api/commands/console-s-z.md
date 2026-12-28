@@ -1,8 +1,8 @@
-# Console commands: S-Z
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../../index.md).
 </div>
+
+# Console commands: S-Z
 
 ## `-Scribe_Empyral`
 
@@ -483,6 +483,23 @@ Runs: `OgreBotAPI.Zone:ShareQuestsForZone`
 
 ```text
 oc !c -ShareQuestsForZone igw:${Me.Name} ${Me.Name}
+```
+
+## `-ShinyTrader`
+
+`-ShinyTrader <who> <times>`
+
+Trades fertilizer for collectibles with the shiny trader of the zone each character is in, walking to the trader first when not next to them. One of each fertilizer the trader takes is a trade. With no number it only opens the window.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+| `times` | string |  | How many trades: it starts and opens the window. all = every full set each character holds. stop = stop. Leave it empty to only open the window. |
+
+Runs: `OgreBotAPI.Inventory:ShinyTrader`
+
+```text
+oc !c -ShinyTrader igw:${Me.Name} all
 ```
 
 ## `-ShowAvailableSetups`

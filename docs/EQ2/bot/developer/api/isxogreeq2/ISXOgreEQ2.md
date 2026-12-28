@@ -954,6 +954,20 @@ All of it: [ISXOgreEQ2.Scheduler](Scheduler.md)
 echo ${ISXOgreEQ2.Scheduler}
 ```
 
+### `ShinyTrader`
+
+`${ISXOgreEQ2.ShinyTrader}`
+
+The ShinyTrader sub-object behind ogre shinytrader: :Open shows its window, and :Start walks to the shiny trader of the zone you are in and trades fertilizer for collectibles, one of each fertilizer the trader takes at a time. The other methods are :Stop, :End, :List, :Reload, :Status and :Help, and it has no members.
+
+All of it: [ISXOgreEQ2.ShinyTrader](ShinyTrader.md)
+
+**Returns:** object: the ShinyTrader sub-object; it always exists, has no members, and as text it reads ISXOgreEQ2.ShinyTrader.
+
+```text
+echo ${ISXOgreEQ2.ShinyTrader}
+```
+
 ### `Spawn`
 
 `${ISXOgreEQ2.Spawn}`

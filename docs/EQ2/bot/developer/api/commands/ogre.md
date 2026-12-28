@@ -1460,6 +1460,14 @@ The uplink's session watch: on/off until the uplink restarts (the saved switch i
 ogre sessions on
 ```
 
+## `shinytrader`
+
+`ogre shinytrader [<times>|all|list|reload|status]`
+
+Also: `ogre shinytrade`, `ogre fertilizer`, `ogre fert`
+
+Walk to this zone's shiny trader and trade fertilizer for collectibles
+
 ## `smalldepottobigdepot`
 
 `ogre smalldepottobigdepot [-type]`
