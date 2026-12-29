@@ -435,6 +435,25 @@ A release is named by the day it was published and its number that day: **2026.1
 
 Dates and times are US Eastern time (EST in winter, EDT in summer).
 
+## 2026.12.29.001 {#r2026-12-29-001}
+
+*Tuesday, December 29, 2026 at 3:28 AM EST*
+
+- **New** · Bot: **Five more shiny colours, and the loot log says which colour each shiny was.** The radar and the Watcher's Track Shiny now know five more kinds of shiny: Orange, Air, Disease, Earth and Water. Orange is the orange-red one found in Descent to Val'Zyroth, which the radar used to show as "tint 32272". When the bot picks up a shiny, the loot log now also says its colour.
+- **New** · Windows: **Inventory Manager - a Keep list.** The Inventory Manager has a new **Keep list** tab: TSE, Unadorn, **Sell all** and **Destroy all** never touch the items on it. Double-click an item to add it, or use `ogre im keep add <item>`. TSE now also leaves alone the gear saved for your other classes.
+- **New** · Windows: **Inventory Manager - take adornments off junk gear.** The Inventory Manager has a new **Unadorn** tab: it takes the adornments off the gear in the bags you tick, so you can transmute or sell it. `ogre im unadorn` runs it, `ogre im unadorn preview` shows what it would strip, and `ogre im -unadorn -tse -end` strips and then transmutes. Attuned gear, gear saved for your other classes and items with more than one adornment are left alone unless you change that.
+- **New** · Windows: **Restock pulls from fuel depots and more personal depots.** Inventory Manager Restock now also opens fuel depots (the guild hall's Fuel Depot and Fuel Depot (Large), and the Personal Fuel Depot, Personal Fuel Stash and Personal Fuel Stash Small in a house), so a fuel such as Formless Sandpaper on a restock profile is topped up like anything else. It also opens the personal potion, food and adornment depots and stashes it used to miss. If you made your own restock container list, add these to it yourself.
+- **New** · Windows: **Travel Helper can pick which instance of a zone to go to.** The Travel Helper has a new **Instance** box for zones with several instances: 1 is the first in the game's list, 2 the second, and blank takes the last one as before. If the zone has fewer instances than your number, the character stays put and the console lists the ones there are.
+- **New** · Console: **New -SpecialQueued clicks the nearest special between casts.** `-Special` clicks the nearest special straight away, even in the middle of a cast. The new `-SpecialQueued` (and `OgreBotAPI:SpecialQueued`) waits for a free cast bar, clicks, then waits out the cast the click starts, like `-ApplyVerbQueued` does for verbs. A new MCP has a Special Queued button under Special.
+- **Changed** · Bot: **Cancel Invis After Combat no longer uses Transmute.** Cancel Invis After Combat, and the `cancelInvis` step in fight files, now cancel the stealth or invisibility ability you are maintaining (Shroud, Sneak, Smuggle and the like) instead of casting Transmute and pressing Esc. Nothing is cast and nothing is left on your cursor, and it works on a character without transmuting. Invisibility from a potion or another player's spell is left alone.
+- **Changed** · Windows: **The minimized Instance Controller is a small box.** Minimizing the Instance Controller now shrinks it to a small box instead of a bar as wide as the full window. **Pause** and **Expand** are on the left and never move, and two short lines under them say what it is doing and which zone it is in.
+- **Fixed** · Bot: **The bot turns to face mobs that never fight back.** With the option to face the mob in combat on, the bot only turned toward a mob that was fighting. Some adds never fight back, such as the accursed secretions of The Voice from Below, so characters kept their backs to them and their auto attacks missed out. Now the bot also turns to face your target once it has lost health.
+- **Fixed** · Windows: **Auto-Login's Desktop shortcut finds InnerSpace more often.** Desktop shortcut in the Auto-Login window could fail with "couldn't locate the running InnerSpace launcher process", for example when the game was started through EverQuest II's LaunchPad. It now also finds the running InnerSpace by the program itself, whatever it is named. If it still fails, the session's log says what it looked at.
+- **Fixed** · Windows: **OgreBot - tabs follow a profile switch.** Switching profiles or pressing Reload with the OgreBot window open now updates every tab. The Aliases tab and the list tabs (Tags, Consume Items, and so on) kept showing the profile before, so an edit there could change the wrong row.
+- **Fixed** · Windows: **Zones with another name in the reset window can be reset.** The Instance Controller never reset a zone whose name is different in the game's zone reset window, such as "Befallen: Cavern of the Afflicted" ("Befallen Cavern" there) and "The Deep Forge" ("Deep Forge"). Those two work now. For any others, the Instance Controller has a new **Advanced** tab that lists the names in the reset window, so you can match one to its zone with a click on each.
+- **Fixed** · Instance Controller: **The helper scripts for Primordial Strata [Untold Heroic] load again.** In 2026.12.28.001 the helper scripts for Keramos Caverns: Primordial Strata [Untold Heroic] did not load, and the console said "Failed to parse script". So the scout did not clear the shades, the healer did not revive the Cracked Clayvians, and cast stack entries that a fight turned off stayed off. They load again.
+- **Fixed** · Crafting: **Quest crafting works on the Terrible Wonders quests.** Start on a quest now crafts the 11 steps of the Descent to Val'Zyroth "Terrible Wonders" tradeskill quests it used to leave for you, from the Baited Pilbippi Trap to the Spectral Shovel. Their steps do not say the recipe's name, so the craft bot now knows which recipe each one wants. It also understands steps that say "I should craft" or "I should build".
+
 ## 2026.12.28.001 {#r2026-12-28-001}
 
 *Monday, December 28, 2026 at 12:21 AM EST*
@@ -2789,7 +2808,7 @@ Settings covers the bot's everyday conveniences outside combat. 'Pop up windows'
 |---|---|---|
 | **NPC Cast Monitoring** | The bot watches nearby mobs for the spells they start casting. Zone data and encounter files use this to react, for example with an interrupt. Off means no scanning and no reactions.<br>*When a zone or encounter asks for a watch, the bot ticks this for you. It never unticks it, so your own untick sticks.* | off |
 | **Disable Merc Support** | The bot stops sending your mercenary to attack the mob you are fighting (and stops pulling it back off other mobs). | off |
-| **Cancel Invis After Combat** | When you are invisible, out of combat and have no mob left to attack, the bot cancels your invisibility. | off |
+| **Cancel Invis After Combat** | When you are invisible, out of combat and have no mob left to attack, the bot cancels the stealth or invisibility ability you are maintaining. It casts nothing. Invisibility from a potion or another player's spell is left alone. | off |
 | **Enable Raid Setups** | In raid zones, the bot runs the encounter setups written for that zone's fights (setup, triggers and mechanics). When off, no setup starts, by itself or by hand. Unticking mid-fight stops everything the fight was doing straight away, and ticking it again carries on watching the same fight without running its setup again. If a setup did run, its clean-up still happens when the mob dies, whichever way this box is.<br>*If a setup already ran for a mob, its clean-up still runs when that mob dies, even after you untick this.* | off |
 | **Enable Heroic Setups** | The same as 'Enable Raid Setups', but for every zone that is not a raid zone (heroic, solo and so on). Turn it off at any point in a fight to take over, and back on to carry on. | off |
 | **Disable Auto Setups** | Stops encounter setups starting on their own, in both raid and heroic zones. A setup you start yourself, or one the Instance Controller asks for, still runs, and a fight already set up carries on. The zone's Enable Raid Setups or Enable Heroic Setups box must still be on for any setup to run. | off |
@@ -5519,6 +5538,7 @@ A new install's MCP opens with two static columns, three page columns and six ro
 | **Repair** | Repairs your gear at a repairer or a repair bot. |
 | **Zone Reset** | Opens the [Zone Resetter](zonereset.md) on this character. |
 | **Special** | Clicks the nearest special. |
+| **Special Queued** | Clicks the nearest special between casts: it waits for a free cast bar, then waits out the cast the click starts. |
 | **Rescue** | The fighters in your group cast Rescue on their target. |
 | **Intercept Me** | The other fighters in your group cast Intercept on you. |
 
@@ -6231,10 +6251,12 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **Every option is also a command**: `ogre ic -skipshinies` turns one on, `ogre ic -skipshinies=off` turns it off, and one command can carry several. `ogre ic options` lists them all.
 > - **Zone file**: IC File Option 1-3 and IC File Args are for the zone you run. The zone file names the options and reads them.
 > - **Startup Options** are commands sent at the start of every zone, then undone when the run ends.
+> - **Advanced** has the zone reset names. A few zones have a different name in the game's zone reset window, and a reset only works by that name. If a zone never resets, go into it once, press **Read the window**, click the zone on the left and its name on the right, then **Save**.
 >
 > **Good to know**
 >
 > - Zone files are read once: after you add, delete or change one (your custom folder too), press **Reload** at the top, or type `ogre ic reload`. Reopening OgreBot does not read them again. A zone already running keeps the steps it started with.
+> - **Minimize** (the title-bar button) shrinks the window to a small box: **Pause** and **Expand**, and under them what it is doing and which zone. The run goes on.
 > - Closing this window stops a running list, the same as End.
 > - If a zone fails, the group stays in that zone and the list stops, so it can be looked at.
 > - **Go on after a failed zone** (End of each zone, off by default) is for a list nobody is watching, such as overnight. When a zone fails and everyone is alive and in it, the group evacuates and tries the zone once more. Otherwise, or if that fails too, everyone is revived, the **After a lost zone** choice runs, and the list moves on. If 3 zones in a row are given up, the list stops.
@@ -6253,7 +6275,7 @@ The Instance Controller (IC) runs a list of instanced zones for you, one after a
 
 | Control | What it does | Default |
 |---|---|---|
-| **▼ / ▲ (minimize)** | Minimizes the window to its title bar and a one-line strip showing the run status, Pause and Expand. Clicking again restores it. Double-clicking the title bar does the same. Display only - changes what you see, not what the bot does.<br>*The window keeps its width; it always opens at its normal size.* | normal size |
+| **▼ / ▲ (minimize)** | Shrinks the window to a small box: the title bar, **Pause** and **Expand** on the left, and under them two short lines - what it is doing (with the list row and the step) and the zone. The buttons never move, whatever the lines say. Clicking again restores it. Double-clicking the title bar does the same. Display only - changes what you see, not what the bot does.<br>*Hold the mouse over the two lines for the full zone name. The window opens at its normal size, unless you used Save Position while it was minimized. Restoring it gives back the size it had.* | normal size |
 | **Close (X)** | Closing the window STOPS everything the Instance Controller is doing, exactly like End (the reason shown is 'ended'), and turns IC's pause off: a running list, a list waiting for its next zone, and the end-of-list actions. `ogre end ic` does exactly the same.<br>*Closing is not just hiding the window: it stops the whole Instance Controller at once. That includes end-of-list actions already running (a call to the guild hall, a camp), which are cancelled the same way End cancels them.* |  |
 | **Run / Startup Options / Settings** | Switches the page you see. Display only. | Run |
 
@@ -7174,7 +7196,7 @@ A shiny (a `?` or `!` you can harvest) is drawn in its own colour with a white h
 
 | Control | What it does | Default |
 |---|---|---|
-| **show: white / green / purple / red / blue shimmer / blue / unknown** | One switch per shiny colour. Lit means that colour is drawn; click one to hide it. The **shiny** button in Radar Types shows or hides them all.<br>***unknown** is a shiny whose colour the radar has no name for yet. Its name shows the game's number for it (for example **? tint 12345**), so it can be reported and added. The switches are kept when you press Save.* | all lit |
+| **show: white / green / purple / red / blue shimmer / blue / orange / air / disease / earth / water / unknown** | One switch per shiny colour. Lit means that colour is drawn; click one to hide it. The **shiny** button in Radar Types shows or hides them all.<br>***unknown** is a shiny whose colour the radar has no name for yet. Its name shows the game's number for it (for example **? tint 12345**), so it can be reported and added. The switches are kept when you press Save.* | all lit |
 
 
 
@@ -7473,12 +7495,14 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > - **Open Travel Map** - lists the travel map you already have open, and leaves it open.
 > - **Double-click a destination**, or select it and press **Travel** - everyone in the Master Control Panel's For Who window travels there. Each opens their own map and clicks that exact destination.
 > - **Filter** - type part of a name to shorten the list. **Enter** picks the destination when only one is left.
+> - **Instance** - when a zone has several instances, type which one to go to: 1 is the first in the game's list, 2 the second. Leave it blank for the last one.
 > - **Keep list open after travelling** - leave this window up after you pick.
 >
 > **Good to know**
 >
 > - If the For Who window was never set, everyone travels.
 > - Spire, ring and bell travel needs that object within reach of every character you send - but not of the character who picks.
+> - If the zone has fewer instances than the number you typed, that character stays put and its console lists the ones there are. A zone with only one instance ignores the number.
 > - With Open Travel Map, everyone you send must have their own map open too.
 
 **Open it:** Type `ogre travel`. Add a method to open it straight on that list: `ogre travel fast`, `ogre travel spire`, `ogre travel druid`, `ogre travel bell` or `ogre travel map`. A Master Control Panel button migrated from the old bot's Travel Helper opens it too. `ogre end travel` (or the window's X) stops a list that is being read, closes the map it opened, and closes the window.
@@ -7503,12 +7527,13 @@ Each button makes this character open that kind of travel map and list it. The m
 
 The list shows every destination the map offers, in the map's order. Type in the filter box to narrow it.
 
-| Control | What it does |
-|---|---|
-| **Filter destinations** | Shows only the destinations whose name contains what you type. Enter picks the destination when only one is left (or the selected one). |
-| **Destination list** | Click a destination to select it. Double-click it to travel there. Away from a spire, ring or bell, it lists every destination Ogre knows for that network (from its travel data) and says so: each character you send picks it on its own map. |
-| **Travel** | Sends everyone in the For Who window to the selected destination.<br>*Each character opens its own map and clicks exactly that destination - the whole name, not part of it.* |
-| **Keep list open after travelling** | Leaves this window open after you send the group. Off, it closes once you pick. |
+| Control | What it does | Default |
+|---|---|---|
+| **Filter destinations** | Shows only the destinations whose name contains what you type. Enter picks the destination when only one is left (or the selected one). |  |
+| **Destination list** | Click a destination to select it. Double-click it to travel there. Away from a spire, ring or bell, it lists every destination Ogre knows for that network (from its travel data) and says so: each character you send picks it on its own map. |  |
+| **Instance** | Which instance to go to when a zone has several. 1 is the first in the list the game shows, 2 the second. Blank takes the last one.<br>*A zone with only one instance ignores the number. If the number is higher than the list is long, that character stays where it is and its console lists the instances there are. The box is not saved: it is blank each time the window opens.* | blank |
+| **Travel** | Sends everyone in the For Who window to the selected destination.<br>*Each character opens its own map and clicks exactly that destination - the whole name, not part of it.* |  |
+| **Keep list open after travelling** | Leaves this window open after you send the group. Off, it closes once you pick. |  |
 
 ## What the window shows
 
@@ -7521,7 +7546,7 @@ The list shows every destination the map offers, in the map's order. Type in the
 
 - The For Who window decides who travels. If it was never set, everyone travels.
 - Wizard Spire, Druid Rings and Bell need the spire, ring or bell within reach of every character you send. Anyone too far away stays where they are.
-- Picking a destination with several drop-off points or instances uses the same choice as the travel commands: the last one offered.
+- A zone with several instances takes the last one offered unless you type a number in Instance. A zone whose map offers several drop-off points takes the last of those; Instance does not change that.
 
 ### Before anything is listed
 
@@ -9243,15 +9268,19 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > **What you can do here**
 >
 > - **Run tab** - Look shows in the console what a mode would do; Run starts it. While something runs, Run becomes Queue.
-> - **Sell list / Destroy list** - double-click a left row to add it; click a right row, then right-click it to remove it.
-> - **Sell all...** (Sell list tab) lists everything the open merchant will buy, except items on a restock profile. **Destroy all in bag 1...** (Destroy list tab) lists every stack in bag 1. Untick what to keep; nothing is sold or destroyed until you press the red button. Also `ogre im sell all` and `ogre im destroy all` (`-bag <n>` for another bag).
+> - **Sell list / Destroy list / Keep list** - double-click a left row to add it; click a right row, then right-click it to remove it.
+> - **Keep list** - items that TSE, Unadorn, Sell all and Destroy all never touch. Your own Sell and Destroy lists still work on them. Also `ogre im keep add <item>`, `ogre im keep remove <item>` and `ogre im keep list`.
+> - **Sell all...** (Sell list tab) lists everything the open merchant will buy, except items on a restock profile or your Keep list. **Destroy all in bag 1...** (Destroy list tab) lists every stack in bag 1, except items on your Keep list. Untick what to keep; nothing is sold or destroyed until you press the red button. Also `ogre im sell all` and `ogre im destroy all` (`-bag <n>` for another bag).
+> - **Unadorn** - takes the adornments off gear so you can transmute or sell it. **Preview** shows what it would strip. It leaves attuned gear, gear saved for your other classes, and items with more than one adornment alone, unless you change that.
 > - **TSE, Depot, Restock** - saved options for those modes. Depot saves only when you press Save.
 > - **Trade** - queue items for nearby players, then Run the queue.
 > - **Stop** stops the work; **Close** only closes the window. The X (or `ogre end im`) does both.
 >
 > **Good to know**
 >
-> - The bag boxes on the Destroy list and TSE tabs decide which bags those runs touch.
+> - To strip and then transmute: `ogre im -unadorn -tse -end`. The steps run in the order you type them.
+> - TSE and Unadorn also leave alone the gear saved for your other classes.
+> - The bag boxes on the Destroy list, Unadorn and TSE tabs decide which bags those runs touch.
 > - Gear from Descent to Val'Zyroth on has new tiers (Novel, Artisan, Neat, ...). They have their own boxes on the TSE tab, all off until you tick them.
 > - Restock on the Run tab always uses the profile named Default.
 > - Quiver refills with the ammo already in your quiver first, then the name on the Quiver tab.
@@ -9268,7 +9297,7 @@ The tabs only change what you see. The dot and word on the right say whether IM 
 
 | Control | What it does | Default |
 |---|---|---|
-| **Run / Sell list / Destroy list / TSE / Depot / Restock / Trade / Quiver** | Switches the page. Opening Sell list or Destroy list also rebuilds that tab's left-hand list (the merchant's items, or your bags). Otherwise display only.<br>*Switching to Sell list does not walk to or open a merchant - it only reads a merchant window that is already open.* | Run |
+| **Run / Sell list / Destroy list / Keep list / Unadorn / TSE / Depot / Restock / Trade / Quiver** | Switches the page. Opening Sell list, Destroy list or Keep list also rebuilds that tab's left-hand list (the merchant's items, or your bags). Otherwise display only.<br>*Switching to Sell list does not walk to or open a merchant - it only reads a merchant window that is already open.* | Run |
 | **Log** | Shows or hides the row of activity-log settings under the header. Display only. | hidden |
 | **Always** | The activity log strip is always on screen. Saved. | on (this is the starting choice) |
 | **Only while running** | The log strip appears only while a mode is working, and hides again when it is idle. Saved.<br>*Showing and hiding the strip makes the whole window taller and shorter by the strip's height.* | off |
@@ -9288,6 +9317,8 @@ One row per mode. Look prints what the mode would do in the console and changes 
 | **Run (sell)** | Sells every item on your sell list to a merchant, then closes the merchant window. If no merchant window is open, it opens one that is within reach first.<br>*Stand next to a merchant. Bags marked NO SALE in the game are never offered.* |
 | **Look (destroy)** | Lists in the console what the destroy run would destroy. Destroys nothing. |
 | **Run (destroy)** | Destroys every item on your destroy list found in the bags ticked on the Destroy list tab. Destroyed items do not come back.<br>*Use Look first. It only touches the bags ticked on the Destroy list tab (bags 1 and 2 to start with).* |
+| **Look (unadorn)** | Lists in the console what a run would strip, and how many items it would leave alone and why. Nothing is changed. |
+| **Run (unadorn)** | Takes the adornments off gear in the bags ticked on the Unadorn tab, using the options saved there. The adornments land in your bags. |
 | **Run (tse)** | Transmutes, salvages and/or extracts items using the options saved on the TSE tab.<br>*There is no Look for TSE.* |
 | **Look (restock)** | Lists in the console what the Default restock profile still needs and which depots are in reach. Pulls nothing.<br>*Always the profile named Default. To look at another profile use Preview on the Restock tab.* |
 | **Run (restock)** | Pulls items from your depots until you hold the target amount of each row in the Default profile. It never buys anything; a shortfall is reported.<br>*Always the Default profile. Use 'Run this profile' on the Restock tab for another one.* |
@@ -9313,7 +9344,7 @@ Left: what the open merchant would buy from you (green = already on your sell li
 | **type to filter… (right)** | Hides right-hand rows whose name does not contain the text. Display only. | empty |
 | **Click a right row, then right-click it** | Removes that item from the list and saves it.<br>*Right-clicking a row that is not selected only selects it, so a stray right-click never removes anything.* |  |
 | **Re-open merchant** | Reads the merchant again and refills the left list. If no merchant window is open it opens one within reach first (your last one, your target, or the nearest). Either way it then closes the merchant window.<br>*It closes the merchant window even if you opened it yourself. If no merchant is within reach it says so in the console and the list is left as it was.* |  |
-| **Sell all...** | Lists every item the open merchant will buy, one row per item, except items on any restock profile (the list says how many were left out). Nothing is sold yet: the list covers the window, every row ticked. Untick what to keep, then press the red Sell button to sell the ticked items, or Cancel. Only the items on the list are sold - something you loot after it opens is not.<br>*A merchant window must be open first. Greyed out while IM is running. Also `ogre im sell all`, which opens the same list - there is no way to sell everything without the list. Closing the IM window drops the list.* |  |
+| **Sell all...** | Lists every item the open merchant will buy, one row per item, except items on any restock profile or on your keep list (the list says how many were left out). Nothing is sold yet: the list covers the window, every row ticked. Untick what to keep, then press the red Sell button to sell the ticked items, or Cancel. Only the items on the list are sold - something you loot after it opens is not.<br>*A merchant window must be open first. Greyed out while IM is running. Also `ogre im sell all`, which opens the same list - there is no way to sell everything without the list. Closing the IM window drops the list.* |  |
 
 
 
@@ -9328,13 +9359,38 @@ Same two lists as the Sell tab: left is what is in your bags, right is your save
 | **Harvest** | Also use items in your Harvest bag, for the list and the run. Saved. | off |
 | **Shared TS** | Also use items in your Shared Tradeskill bag, for the list and the run. Saved. | off |
 | **Refresh** | Re-reads your bags and rebuilds the left list. |  |
-| **Destroy all in bag 1...** | Lists every stack in bag 1 (not the bags themselves). Nothing is destroyed yet: the list covers the window, every row ticked. Untick what to keep, then press the red Destroy button to destroy the ticked stacks, or Cancel. Each stack is checked by its id and name before it goes; one that moved or changed since the list was made is left alone.<br>*Greyed out while IM is running. Also `ogre im destroy all`, or `ogre im destroy all -bag 3` for another bag - there is no way to destroy everything without the list. Closing the IM window drops the list.* |  |
+| **Destroy all in bag 1...** | Lists every stack in bag 1 (not the bags themselves), except items on your keep list. Nothing is destroyed yet: the list covers the window, every row ticked. Untick what to keep, then press the red Destroy button to destroy the ticked stacks, or Cancel. Each stack is checked by its id and name before it goes; one that moved or changed since the list was made is left alone.<br>*Greyed out while IM is running. Also `ogre im destroy all`, or `ogre im destroy all -bag 3` for another bag - there is no way to destroy everything without the list. Closing the IM window drops the list.* |  |
+
+
+
+## Keep list tab
+
+Items that TSE, Unadorn, Sell all and Destroy all never touch. Same two lists as the Sell tab: left is everything in your bags, right is your saved keep list. The whole name has to match; upper and lower case do not matter. The list is shared by all your characters on this computer. An item you put on the Sell or Destroy list yourself is still sold or destroyed.
+
+| Control | What it does |
+|---|---|
+| **Double-click a left row** | Adds that item to the keep list and saves it. The row turns green. Also `ogre im keep add <item>`. |
+| **Click a right row, then right-click it** | Removes that item from the keep list and saves it. Also `ogre im keep remove <item>`; `ogre im keep list` prints the list in the console. |
+| **Refresh** | Re-reads your bags and rebuilds the left list. |
+
+
+
+## Unadorn tab
+
+Takes the adornments off the gear in the bags you tick, so it can be transmuted or sold. The adornments land in your bags. Everything here is saved, and a plain `ogre im unadorn` (or Run unadorn) uses it. To strip and then transmute in one go: `ogre im -unadorn -tse -end`.
+
+| Control | What it does | Default |
+|---|---|---|
+| **Leave alone: Attuned items** | Leaves gear that somebody has worn alone. An item that dropped as no-trade and was never worn does not count as attuned. Marks such as NO-TRANSMUTE and NO-SALVAGE do not matter here: they can belong to the adornment and go away with it.<br>*Gear saved for your other classes and items on your keep list are always left alone, whatever is ticked.* | on |
+| **Items with more than ... adornments** | Leaves an item alone when it has more adornments than this. Gear that came with an adornment in it usually has just one. 0 = no limit. | 1 |
+| **Bags** | Which bags Unadorn looks in. Its own set, separate from the Destroy and TSE tabs'. Saved. | none |
+| **Preview** | Prints in the console what a run would strip, and how many items it would leave alone and why. Nothing is changed.<br>*Greyed out while IM is running, or with no bag ticked. The same as `ogre im unadorn preview`.* |  |
 
 
 
 ## TSE tab
 
-Everything here is saved, and a plain `ogre im tse` (or Run tse) uses it. Options typed on the command line still win for that one run.
+Everything here is saved, and a plain `ogre im tse` (or Run tse) uses it. Options typed on the command line still win for that one run. Items on your keep list and gear saved for your other classes are always left alone.
 
 | Control | What it does | Default |
 |---|---|---|
@@ -9718,7 +9774,7 @@ Names must match the whole name exactly (capital letters do not matter). "Wander
 | Control | What it does | Default |
 |---|---|---|
 | **idle / armed (pill next to Track Shiny)** | Turns Track Shiny on or off. While on, it looks through the whole zone every half second for a shiny of the chosen colour, nearest first. When it finds a new one it adds a line to Hits, puts a waypoint on it and tells your other sessions, and every session dings. The same shiny is only reported once. It starts off every time a session loads, even if it was on before. | idle |
-| **Colour (White / Green / Purple / Red / BlueShimmer / Blue buttons)** | Which shiny colour to look for. Click a colour; the lit one is in use.<br>*Changing the colour clears Last seen. It does not turn tracking on.* | Purple |
+| **Colour (White / Green / Purple / Red / BlueShimmer / Blue / Orange / Air / Disease / Earth / Water buttons)** | Which shiny colour to look for. Click a colour; the lit one is in use.<br>*Changing the colour clears Last seen. It does not turn tracking on.* | Purple |
 
 
 
@@ -15263,6 +15319,20 @@ OgreBotAPI:Special[${Me.Name}]
 
 *Was (OldBot):* `OgreBotAPI:Special`, `call Obj_OgreIH.Specialwait`, `call Obj_OgreUtilities.HandleClickActor_Special`
 
+### `SpecialQueued`
+
+`OgreBotAPI:SpecialQueued[fw]`
+
+Double-clicks the nearest interactable actor whose type contains "special", through the action queue: it waits its turn and for a free cast bar, then waits out the cast the click starts. Use it instead of Special when the click must not land mid-cast.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI:SpecialQueued[${Me.Name}]
+```
+
 ### `Target`
 
 `OgreBotAPI:Target[fw, target]`
@@ -15704,7 +15774,7 @@ OgreBotAPI.Abilities:CancelGroupWaterBreathing[igw:${Me.Name}]
 
 `OgreBotAPI.Abilities:CancelInvis[fw]`
 
-Breaks invisibility: if you are invisible and Transmute is ready, it casts Transmute and presses Esc half a second later to close its window. Does nothing when you are not invisible or Transmute is not ready.
+Breaks invisibility by cancelling the stealth or invisibility ability you are maintaining (Shroud, Sneak, Smuggle and the like), with no cast. Does nothing when you are not invisible, or when the invisibility is not yours to cancel, such as a potion or another player's spell.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -21895,6 +21965,21 @@ Prints the `ogre im` usage to the console: the depot flags, every other mode, ch
 OgreBotAPI.IM:Help[all]
 ```
 
+### `Keep`
+
+`OgreBotAPI.IM:Keep[fw, words...]`
+
+Works on the Inventory Manager's keep list: the items TSE, Unadorn, Sell all and Destroy all never touch. All your characters on this computer share the one list.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `words...` | string |  | `add` or `remove` and the item's whole name, `list` (`list,all` for more than 40 names), or `reload` to read the list again. Left out, it prints the list. |
+
+```text
+OgreBotAPI.IM:Keep[${Me.Name},add,"Tin Dirk"]
+```
+
 ### `Open`
 
 `OgreBotAPI.IM:Open[fw]`
@@ -22083,6 +22168,21 @@ The transmute, salvage and extract mode: `stop` stops it, and anything else brin
 
 ```text
 OgreBotAPI.IM:Tse[all,-stopafter,5]
+```
+
+### `Unadorn`
+
+`OgreBotAPI.IM:Unadorn[fw, words...]`
+
+Takes the adornments off the gear in the bags ticked on the Unadorn tab, so it can be transmuted or sold; they land in your bags. `stop` stops it, `status` says how far it is, `preview` only prints what would be stripped, and flags change that run: -bag 2, -attuned, -maxadorns 0, -stopafter 5, -verbose.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `words...` | string |  | `stop`, `status`, `preview`, or flags for this run, one word an argument. Left out, it runs with the options saved on the Unadorn tab. |
+
+```text
+OgreBotAPI.IM:Unadorn[${Me.Name},preview]
 ```
 
 
@@ -37612,7 +37712,7 @@ ISXOgreEQ2.Watcher:Find[${Target.Name}]
 
 `ISXOgreEQ2.Watcher:TrackShiny[word...]`
 
-Watches for shiny harvest nodes of one colour within 100 units, every 500 ms by default (`ogre trackshiny`): when it finds one it did not just announce, it prints '&lt;colour> shiny!', broadcasts it to your bot sessions and sets an in-game waypoint on it. No word arms it on Purple, a colour name (White, Green, Purple, Red, BlueShimmer, Blue) arms that colour and an unknown one is refused with the list, the options are -off, -status, -colours (or -colors), -interval &lt;ms> (held to 250..30000) and -panel, and the settings are saved and restored on the next load.
+Watches for shiny harvest nodes of one colour within 100 units, every 500 ms by default (`ogre trackshiny`): when it finds one it did not just announce, it prints '&lt;colour> shiny!', broadcasts it to your bot sessions and sets an in-game waypoint on it. No word arms it on Purple, a colour name (White, Green, Purple, Red, BlueShimmer, Blue, Orange, Air, Disease, Earth, Water) arms that colour and an unknown one is refused with the list, the options are -off, -status, -colours (or -colors), -interval &lt;ms> (held to 250..30000) and -panel, and the settings are saved and restored on the next load.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -39374,7 +39474,7 @@ A console command is sent as `oc !c <command> <who> ...` - typed in the console,
 - [Console commands: C](console-c.md) - 73 commands
 - [Console commands: D-N](console-d-n.md) - 91 commands
 - [Console commands: O-R](console-o-r.md) - 66 commands
-- [Console commands: S-Z](console-s-z.md) - 84 commands
+- [Console commands: S-Z](console-s-z.md) - 85 commands
 
 
 ---
@@ -40964,7 +41064,7 @@ Watch for a coloured shiny and waypoint it
 
 | Word | Type | Default | Meaning |
 |---|---|---|---|
-| `<colour>` | name | Purple | Watch the whole zone for shinies of this colour and waypoint them: White, Green, Purple, Red, BlueShimmer or Blue. |
+| `<colour>` | name | Purple | Watch the whole zone for shinies of this colour and waypoint them: White, Green, Purple, Red, BlueShimmer, Blue, Orange, Air, Disease, Earth or Water. |
 | `-off` | flag |  | Stop watching (also `ogre end trackshiny`). |
 | `-colours` | flag |  | List the colours. |
 | `-interval` | flag |  | How often to look, in ms (250-30000): `-interval <ms>`. |
@@ -46667,6 +46767,22 @@ Runs: `OgreBotAPI:Special`
 
 ```text
 oc !c -Special igw:${Me.Name}
+```
+
+## `-SpecialQueued`
+
+`-SpecialQueued <who>`
+
+Clicks the nearest special, waiting for the cast bar: it waits its turn in the action queue and for a free cast bar, so it never goes in mid-cast, and nothing else is cast until the click's own cast ends.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+
+Runs: `OgreBotAPI:SpecialQueued`
+
+```text
+oc !c -SpecialQueued igw:${Me.Name}
 ```
 
 ## `-SpecialZoneSpecific`

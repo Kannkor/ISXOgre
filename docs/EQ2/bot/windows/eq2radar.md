@@ -109,7 +109,7 @@ A shiny (a `?` or `!` you can harvest) is drawn in its own colour with a white h
 
 | Control | What it does | Default |
 |---|---|---|
-| **show: white / green / purple / red / blue shimmer / blue / unknown** | One switch per shiny colour. Lit means that colour is drawn; click one to hide it. The **shiny** button in Radar Types shows or hides them all.<br>***unknown** is a shiny whose colour the radar has no name for yet. Its name shows the game's number for it (for example **? tint 12345**), so it can be reported and added. The switches are kept when you press Save.* | all lit |
+| **show: white / green / purple / red / blue shimmer / blue / orange / air / disease / earth / water / unknown** | One switch per shiny colour. Lit means that colour is drawn; click one to hide it. The **shiny** button in Radar Types shows or hides them all.<br>***unknown** is a shiny whose colour the radar has no name for yet. Its name shows the game's number for it (for example **? tint 12345**), so it can be reported and added. The switches are kept when you press Save.* | all lit |
 
 
 

@@ -24,10 +24,12 @@
 > - **Every option is also a command**: `ogre ic -skipshinies` turns one on, `ogre ic -skipshinies=off` turns it off, and one command can carry several. `ogre ic options` lists them all.
 > - **Zone file**: IC File Option 1-3 and IC File Args are for the zone you run. The zone file names the options and reads them.
 > - **Startup Options** are commands sent at the start of every zone, then undone when the run ends.
+> - **Advanced** has the zone reset names. A few zones have a different name in the game's zone reset window, and a reset only works by that name. If a zone never resets, go into it once, press **Read the window**, click the zone on the left and its name on the right, then **Save**.
 >
 > **Good to know**
 >
 > - Zone files are read once: after you add, delete or change one (your custom folder too), press **Reload** at the top, or type `ogre ic reload`. Reopening OgreBot does not read them again. A zone already running keeps the steps it started with.
+> - **Minimize** (the title-bar button) shrinks the window to a small box: **Pause** and **Expand**, and under them what it is doing and which zone. The run goes on.
 > - Closing this window stops a running list, the same as End.
 > - If a zone fails, the group stays in that zone and the list stops, so it can be looked at.
 > - **Go on after a failed zone** (End of each zone, off by default) is for a list nobody is watching, such as overnight. When a zone fails and everyone is alive and in it, the group evacuates and tries the zone once more. Otherwise, or if that fails too, everyone is revived, the **After a lost zone** choice runs, and the list moves on. If 3 zones in a row are given up, the list stops.
@@ -50,7 +52,7 @@ The Instance Controller (IC) runs a list of instanced zones for you, one after a
 
 | Control | What it does | Default |
 |---|---|---|
-| **▼ / ▲ (minimize)** | Minimizes the window to its title bar and a one-line strip showing the run status, Pause and Expand. Clicking again restores it. Double-clicking the title bar does the same. Display only - changes what you see, not what the bot does.<br>*The window keeps its width; it always opens at its normal size.* | normal size |
+| **▼ / ▲ (minimize)** | Shrinks the window to a small box: the title bar, **Pause** and **Expand** on the left, and under them two short lines - what it is doing (with the list row and the step) and the zone. The buttons never move, whatever the lines say. Clicking again restores it. Double-clicking the title bar does the same. Display only - changes what you see, not what the bot does.<br>*Hold the mouse over the two lines for the full zone name. The window opens at its normal size, unless you used Save Position while it was minimized. Restoring it gives back the size it had.* | normal size |
 | **Close (X)** | Closing the window STOPS everything the Instance Controller is doing, exactly like End (the reason shown is 'ended'), and turns IC's pause off: a running list, a list waiting for its next zone, and the end-of-list actions. `ogre end ic` does exactly the same.<br>*Closing is not just hiding the window: it stops the whole Instance Controller at once. That includes end-of-list actions already running (a call to the guild hall, a camp), which are cancelled the same way End cancels them.* |  |
 | **Run / Startup Options / Settings** | Switches the page you see. Display only. | Run |
 

@@ -571,6 +571,22 @@ Runs: `OgreBotAPI:Special`
 oc !c -Special igw:${Me.Name}
 ```
 
+## `-SpecialQueued`
+
+`-SpecialQueued <who>`
+
+Clicks the nearest special, waiting for the cast bar: it waits its turn in the action queue and for a free cast bar, so it never goes in mid-cast, and nothing else is cast until the click's own cast ends.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `who` | forwho | `auto` | Who to target - leave blank to use the For Who window. |
+
+Runs: `OgreBotAPI:SpecialQueued`
+
+```text
+oc !c -SpecialQueued igw:${Me.Name}
+```
+
 ## `-SpecialZoneSpecific`
 
 `-SpecialZoneSpecific <who>`

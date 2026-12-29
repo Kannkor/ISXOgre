@@ -372,7 +372,7 @@ OgreBotAPI.Abilities:CancelGroupWaterBreathing[igw:${Me.Name}]
 
 `OgreBotAPI.Abilities:CancelInvis[fw]`
 
-Breaks invisibility: if you are invisible and Transmute is ready, it casts Transmute and presses Esc half a second later to close its window. Does nothing when you are not invisible or Transmute is not ready.
+Breaks invisibility by cancelling the stealth or invisibility ability you are maintaining (Shroud, Sneak, Smuggle and the like), with no cast. Does nothing when you are not invisible, or when the invisibility is not yours to cancel, such as a potion or another player's spell.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|

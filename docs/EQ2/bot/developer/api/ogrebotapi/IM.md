@@ -1,8 +1,8 @@
-# OgreBotAPI.IM
-
 <div class="ogre-beta" markdown>
 **OgreBot is in beta testing.** Looking for OgreBot Classic? [Click here](../../../../index.md).
 </div>
+
+# OgreBotAPI.IM
 
 ## Members
 
@@ -200,6 +200,21 @@ Prints the `ogre im` usage to the console: the depot flags, every other mode, ch
 OgreBotAPI.IM:Help[all]
 ```
 
+### `Keep`
+
+`OgreBotAPI.IM:Keep[fw, words...]`
+
+Works on the Inventory Manager's keep list: the items TSE, Unadorn, Sell all and Destroy all never touch. All your characters on this computer share the one list.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `words...` | string |  | `add` or `remove` and the item's whole name, `list` (`list,all` for more than 40 names), or `reload` to read the list again. Left out, it prints the list. |
+
+```text
+OgreBotAPI.IM:Keep[${Me.Name},add,"Tin Dirk"]
+```
+
 ### `Open`
 
 `OgreBotAPI.IM:Open[fw]`
@@ -388,4 +403,19 @@ The transmute, salvage and extract mode: `stop` stops it, and anything else brin
 
 ```text
 OgreBotAPI.IM:Tse[all,-stopafter,5]
+```
+
+### `Unadorn`
+
+`OgreBotAPI.IM:Unadorn[fw, words...]`
+
+Takes the adornments off the gear in the bags ticked on the Unadorn tab, so it can be transmuted or sold; they land in your bags. `stop` stops it, `status` says how far it is, `preview` only prints what would be stripped, and flags change that run: -bag 2, -attuned, -maxadorns 0, -stopafter 5, -verbose.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+| `words...` | string |  | `stop`, `status`, `preview`, or flags for this run, one word an argument. Left out, it runs with the options saved on the Unadorn tab. |
+
+```text
+OgreBotAPI.IM:Unadorn[${Me.Name},preview]
 ```

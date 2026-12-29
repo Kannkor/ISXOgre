@@ -811,6 +811,20 @@ OgreBotAPI:Special[${Me.Name}]
 
 *Was (OldBot):* `OgreBotAPI:Special`, `call Obj_OgreIH.Specialwait`, `call Obj_OgreUtilities.HandleClickActor_Special`
 
+### `SpecialQueued`
+
+`OgreBotAPI:SpecialQueued[fw]`
+
+Double-clicks the nearest interactable actor whose type contains "special", through the action queue: it waits its turn and for a free cast bar, then waits out the cast the click starts. Use it instead of Special when the click must not land mid-cast.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fw` | for-who |  | [for-who](ForWho.md): this runs only when this character is one it names |
+
+```text
+OgreBotAPI:SpecialQueued[${Me.Name}]
+```
+
 ### `Target`
 
 `OgreBotAPI:Target[fw, target]`

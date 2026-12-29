@@ -857,15 +857,19 @@ Source: https://raw.githubusercontent.com/Kannkor/ISXOgre/main/docs/EQ2/bot/wind
 > **What you can do here**
 >
 > - **Run tab** - Look shows in the console what a mode would do; Run starts it. While something runs, Run becomes Queue.
-> - **Sell list / Destroy list** - double-click a left row to add it; click a right row, then right-click it to remove it.
-> - **Sell all...** (Sell list tab) lists everything the open merchant will buy, except items on a restock profile. **Destroy all in bag 1...** (Destroy list tab) lists every stack in bag 1. Untick what to keep; nothing is sold or destroyed until you press the red button. Also `ogre im sell all` and `ogre im destroy all` (`-bag <n>` for another bag).
+> - **Sell list / Destroy list / Keep list** - double-click a left row to add it; click a right row, then right-click it to remove it.
+> - **Keep list** - items that TSE, Unadorn, Sell all and Destroy all never touch. Your own Sell and Destroy lists still work on them. Also `ogre im keep add <item>`, `ogre im keep remove <item>` and `ogre im keep list`.
+> - **Sell all...** (Sell list tab) lists everything the open merchant will buy, except items on a restock profile or your Keep list. **Destroy all in bag 1...** (Destroy list tab) lists every stack in bag 1, except items on your Keep list. Untick what to keep; nothing is sold or destroyed until you press the red button. Also `ogre im sell all` and `ogre im destroy all` (`-bag <n>` for another bag).
+> - **Unadorn** - takes the adornments off gear so you can transmute or sell it. **Preview** shows what it would strip. It leaves attuned gear, gear saved for your other classes, and items with more than one adornment alone, unless you change that.
 > - **TSE, Depot, Restock** - saved options for those modes. Depot saves only when you press Save.
 > - **Trade** - queue items for nearby players, then Run the queue.
 > - **Stop** stops the work; **Close** only closes the window. The X (or `ogre end im`) does both.
 >
 > **Good to know**
 >
-> - The bag boxes on the Destroy list and TSE tabs decide which bags those runs touch.
+> - To strip and then transmute: `ogre im -unadorn -tse -end`. The steps run in the order you type them.
+> - TSE and Unadorn also leave alone the gear saved for your other classes.
+> - The bag boxes on the Destroy list, Unadorn and TSE tabs decide which bags those runs touch.
 > - Gear from Descent to Val'Zyroth on has new tiers (Novel, Artisan, Neat, ...). They have their own boxes on the TSE tab, all off until you tick them.
 > - Restock on the Run tab always uses the profile named Default.
 > - Quiver refills with the ammo already in your quiver first, then the name on the Quiver tab.
@@ -882,7 +886,7 @@ The tabs only change what you see. The dot and word on the right say whether IM 
 
 | Control | What it does | Default |
 |---|---|---|
-| **Run / Sell list / Destroy list / TSE / Depot / Restock / Trade / Quiver** | Switches the page. Opening Sell list or Destroy list also rebuilds that tab's left-hand list (the merchant's items, or your bags). Otherwise display only.<br>*Switching to Sell list does not walk to or open a merchant - it only reads a merchant window that is already open.* | Run |
+| **Run / Sell list / Destroy list / Keep list / Unadorn / TSE / Depot / Restock / Trade / Quiver** | Switches the page. Opening Sell list, Destroy list or Keep list also rebuilds that tab's left-hand list (the merchant's items, or your bags). Otherwise display only.<br>*Switching to Sell list does not walk to or open a merchant - it only reads a merchant window that is already open.* | Run |
 | **Log** | Shows or hides the row of activity-log settings under the header. Display only. | hidden |
 | **Always** | The activity log strip is always on screen. Saved. | on (this is the starting choice) |
 | **Only while running** | The log strip appears only while a mode is working, and hides again when it is idle. Saved.<br>*Showing and hiding the strip makes the whole window taller and shorter by the strip's height.* | off |
@@ -902,6 +906,8 @@ One row per mode. Look prints what the mode would do in the console and changes 
 | **Run (sell)** | Sells every item on your sell list to a merchant, then closes the merchant window. If no merchant window is open, it opens one that is within reach first.<br>*Stand next to a merchant. Bags marked NO SALE in the game are never offered.* |
 | **Look (destroy)** | Lists in the console what the destroy run would destroy. Destroys nothing. |
 | **Run (destroy)** | Destroys every item on your destroy list found in the bags ticked on the Destroy list tab. Destroyed items do not come back.<br>*Use Look first. It only touches the bags ticked on the Destroy list tab (bags 1 and 2 to start with).* |
+| **Look (unadorn)** | Lists in the console what a run would strip, and how many items it would leave alone and why. Nothing is changed. |
+| **Run (unadorn)** | Takes the adornments off gear in the bags ticked on the Unadorn tab, using the options saved there. The adornments land in your bags. |
 | **Run (tse)** | Transmutes, salvages and/or extracts items using the options saved on the TSE tab.<br>*There is no Look for TSE.* |
 | **Look (restock)** | Lists in the console what the Default restock profile still needs and which depots are in reach. Pulls nothing.<br>*Always the profile named Default. To look at another profile use Preview on the Restock tab.* |
 | **Run (restock)** | Pulls items from your depots until you hold the target amount of each row in the Default profile. It never buys anything; a shortfall is reported.<br>*Always the Default profile. Use 'Run this profile' on the Restock tab for another one.* |
@@ -927,7 +933,7 @@ Left: what the open merchant would buy from you (green = already on your sell li
 | **type to filter… (right)** | Hides right-hand rows whose name does not contain the text. Display only. | empty |
 | **Click a right row, then right-click it** | Removes that item from the list and saves it.<br>*Right-clicking a row that is not selected only selects it, so a stray right-click never removes anything.* |  |
 | **Re-open merchant** | Reads the merchant again and refills the left list. If no merchant window is open it opens one within reach first (your last one, your target, or the nearest). Either way it then closes the merchant window.<br>*It closes the merchant window even if you opened it yourself. If no merchant is within reach it says so in the console and the list is left as it was.* |  |
-| **Sell all...** | Lists every item the open merchant will buy, one row per item, except items on any restock profile (the list says how many were left out). Nothing is sold yet: the list covers the window, every row ticked. Untick what to keep, then press the red Sell button to sell the ticked items, or Cancel. Only the items on the list are sold - something you loot after it opens is not.<br>*A merchant window must be open first. Greyed out while IM is running. Also `ogre im sell all`, which opens the same list - there is no way to sell everything without the list. Closing the IM window drops the list.* |  |
+| **Sell all...** | Lists every item the open merchant will buy, one row per item, except items on any restock profile or on your keep list (the list says how many were left out). Nothing is sold yet: the list covers the window, every row ticked. Untick what to keep, then press the red Sell button to sell the ticked items, or Cancel. Only the items on the list are sold - something you loot after it opens is not.<br>*A merchant window must be open first. Greyed out while IM is running. Also `ogre im sell all`, which opens the same list - there is no way to sell everything without the list. Closing the IM window drops the list.* |  |
 
 
 
@@ -942,13 +948,38 @@ Same two lists as the Sell tab: left is what is in your bags, right is your save
 | **Harvest** | Also use items in your Harvest bag, for the list and the run. Saved. | off |
 | **Shared TS** | Also use items in your Shared Tradeskill bag, for the list and the run. Saved. | off |
 | **Refresh** | Re-reads your bags and rebuilds the left list. |  |
-| **Destroy all in bag 1...** | Lists every stack in bag 1 (not the bags themselves). Nothing is destroyed yet: the list covers the window, every row ticked. Untick what to keep, then press the red Destroy button to destroy the ticked stacks, or Cancel. Each stack is checked by its id and name before it goes; one that moved or changed since the list was made is left alone.<br>*Greyed out while IM is running. Also `ogre im destroy all`, or `ogre im destroy all -bag 3` for another bag - there is no way to destroy everything without the list. Closing the IM window drops the list.* |  |
+| **Destroy all in bag 1...** | Lists every stack in bag 1 (not the bags themselves), except items on your keep list. Nothing is destroyed yet: the list covers the window, every row ticked. Untick what to keep, then press the red Destroy button to destroy the ticked stacks, or Cancel. Each stack is checked by its id and name before it goes; one that moved or changed since the list was made is left alone.<br>*Greyed out while IM is running. Also `ogre im destroy all`, or `ogre im destroy all -bag 3` for another bag - there is no way to destroy everything without the list. Closing the IM window drops the list.* |  |
+
+
+
+## Keep list tab
+
+Items that TSE, Unadorn, Sell all and Destroy all never touch. Same two lists as the Sell tab: left is everything in your bags, right is your saved keep list. The whole name has to match; upper and lower case do not matter. The list is shared by all your characters on this computer. An item you put on the Sell or Destroy list yourself is still sold or destroyed.
+
+| Control | What it does |
+|---|---|
+| **Double-click a left row** | Adds that item to the keep list and saves it. The row turns green. Also `ogre im keep add <item>`. |
+| **Click a right row, then right-click it** | Removes that item from the keep list and saves it. Also `ogre im keep remove <item>`; `ogre im keep list` prints the list in the console. |
+| **Refresh** | Re-reads your bags and rebuilds the left list. |
+
+
+
+## Unadorn tab
+
+Takes the adornments off the gear in the bags you tick, so it can be transmuted or sold. The adornments land in your bags. Everything here is saved, and a plain `ogre im unadorn` (or Run unadorn) uses it. To strip and then transmute in one go: `ogre im -unadorn -tse -end`.
+
+| Control | What it does | Default |
+|---|---|---|
+| **Leave alone: Attuned items** | Leaves gear that somebody has worn alone. An item that dropped as no-trade and was never worn does not count as attuned. Marks such as NO-TRANSMUTE and NO-SALVAGE do not matter here: they can belong to the adornment and go away with it.<br>*Gear saved for your other classes and items on your keep list are always left alone, whatever is ticked.* | on |
+| **Items with more than ... adornments** | Leaves an item alone when it has more adornments than this. Gear that came with an adornment in it usually has just one. 0 = no limit. | 1 |
+| **Bags** | Which bags Unadorn looks in. Its own set, separate from the Destroy and TSE tabs'. Saved. | none |
+| **Preview** | Prints in the console what a run would strip, and how many items it would leave alone and why. Nothing is changed.<br>*Greyed out while IM is running, or with no bag ticked. The same as `ogre im unadorn preview`.* |  |
 
 
 
 ## TSE tab
 
-Everything here is saved, and a plain `ogre im tse` (or Run tse) uses it. Options typed on the command line still win for that one run.
+Everything here is saved, and a plain `ogre im tse` (or Run tse) uses it. Options typed on the command line still win for that one run. Items on your keep list and gear saved for your other classes are always left alone.
 
 | Control | What it does | Default |
 |---|---|---|

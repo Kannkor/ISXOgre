@@ -399,6 +399,12 @@ OgreBotAPI:Special[fw]
   example: OgreBotAPI:Special[${Me.Name}]
   oldbot: OgreBotAPI:Special, call Obj_OgreIH.Specialwait, call Obj_OgreUtilities.HandleClickActor_Special
 
+OgreBotAPI:SpecialQueued[fw]
+  kind: method of OgreBotAPI
+  what: Double-clicks the nearest interactable actor whose type contains "special", through the action queue: it waits its turn and for a free cast bar, then waits out the cast the click starts. Use it instead of Special when the click must not land mid-cast.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  example: OgreBotAPI:SpecialQueued[${Me.Name}]
+
 OgreBotAPI:Target[fw, target]
   kind: method of OgreBotAPI
   what: Targets an actor once, at top priority, on the bot's next pulse (even while paused); it does not hold the target, so auto-target or assist may change it later. me or your own name targets yourself; a blank target or one that resolves to nothing does nothing.
@@ -607,7 +613,7 @@ OgreBotAPI.Abilities:CancelGroupWaterBreathing[fw]
 
 OgreBotAPI.Abilities:CancelInvis[fw]
   kind: method of OgreBotAPI.Abilities
-  what: Breaks invisibility: if you are invisible and Transmute is ready, it casts Transmute and presses Esc half a second later to close its window. Does nothing when you are not invisible or Transmute is not ready.
+  what: Breaks invisibility by cancelling the stealth or invisibility ability you are maintaining (Shroud, Sneak, Smuggle and the like), with no cast. Does nothing when you are not invisible, or when the invisibility is not yours to cancel, such as a potion or another player's spell.
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.Abilities:CancelInvis[igw:${Me.Name}]
   oldbot: call OgreBotAPI.CancelInvis
@@ -3533,6 +3539,13 @@ OgreBotAPI.IM:Help[fw]
   arg fw (for-who): for-who: this runs only when this character is one it names
   example: OgreBotAPI.IM:Help[all]
 
+OgreBotAPI.IM:Keep[fw, words...]
+  kind: method of OgreBotAPI.IM
+  what: Works on the Inventory Manager's keep list: the items TSE, Unadorn, Sell all and Destroy all never touch. All your characters on this computer share the one list.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg words... (string): `add` or `remove` and the item's whole name, `list` (`list,all` for more than 40 names), or `reload` to read the list again. Left out, it prints the list.
+  example: OgreBotAPI.IM:Keep[${Me.Name},add,"Tin Dirk"]
+
 OgreBotAPI.IM:Open[fw]
   kind: method of OgreBotAPI.IM
   what: Opens the Inventory Manager window on the characters named; calling it while the window is up just refreshes it. If the UI host is not available it prints a warning and IsOpen stays FALSE.
@@ -3618,6 +3631,13 @@ OgreBotAPI.IM:Tse[fw, words...]
   arg fw (for-who): for-who: this runs only when this character is one it names
   arg words... (string): stop, or the run's flags, one argument each. Optional.
   example: OgreBotAPI.IM:Tse[all,-stopafter,5]
+
+OgreBotAPI.IM:Unadorn[fw, words...]
+  kind: method of OgreBotAPI.IM
+  what: Takes the adornments off the gear in the bags ticked on the Unadorn tab, so it can be transmuted or sold; they land in your bags. `stop` stops it, `status` says how far it is, `preview` only prints what would be stripped, and flags change that run: -bag 2, -attuned, -maxadorns 0, -stopafter 5, -verbose.
+  arg fw (for-who): for-who: this runs only when this character is one it names
+  arg words... (string): `stop`, `status`, `preview`, or flags for this run, one word an argument. Left out, it runs with the options saved on the Unadorn tab.
+  example: OgreBotAPI.IM:Unadorn[${Me.Name},preview]
 
 
 == OgreBotAPI.Inventory ==
@@ -11656,7 +11676,7 @@ ISXOgreEQ2.Watcher:Find[word...]
 
 ISXOgreEQ2.Watcher:TrackShiny[word...]
   kind: method of ISXOgreEQ2.Watcher
-  what: Watches for shiny harvest nodes of one colour within 100 units, every 500 ms by default (`ogre trackshiny`): when it finds one it did not just announce, it prints '<colour> shiny!', broadcasts it to your bot sessions and sets an in-game waypoint on it. No word arms it on Purple, a colour name (White, Green, Purple, Red, BlueShimmer, Blue) arms that colour and an unknown one is refused with the list, the options are -off, -status, -colours (or -colors), -interval <ms> (held to 250..30000) and -panel, and the settings are saved and restored on the next load.
+  what: Watches for shiny harvest nodes of one colour within 100 units, every 500 ms by default (`ogre trackshiny`): when it finds one it did not just announce, it prints '<colour> shiny!', broadcasts it to your bot sessions and sets an in-game waypoint on it. No word arms it on Purple, a colour name (White, Green, Purple, Red, BlueShimmer, Blue, Orange, Air, Disease, Earth, Water) arms that colour and an unknown one is refused with the list, the options are -off, -status, -colours (or -colors), -interval <ms> (held to 250..30000) and -panel, and the settings are saved and restored on the next load.
   arg word... (string, default: Purple): a colour to watch for, or one option first followed by its value
   example: ISXOgreEQ2.Watcher:TrackShiny[Red]
 
@@ -12653,7 +12673,7 @@ ogre tour
 ogre trackshiny [colour]
   kind: ogre command (typed in the game's chat box or a script)
   what: Watch for a coloured shiny and waypoint it
-  arg <colour> (name, default: Purple): Watch the whole zone for shinies of this colour and waypoint them: White, Green, Purple, Red, BlueShimmer or Blue.
+  arg <colour> (name, default: Purple): Watch the whole zone for shinies of this colour and waypoint them: White, Green, Purple, Red, BlueShimmer, Blue, Orange, Air, Disease, Earth or Water.
   arg -off (flag): Stop watching (also `ogre end trackshiny`).
   arg -colours (flag): List the colours.
   arg -interval (flag): How often to look, in ms (250-30000): `-interval <ms>`.
@@ -15359,6 +15379,13 @@ oc !c -Special <who>
   arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
   runs: OgreBotAPI:Special
   example: oc !c -Special igw:${Me.Name}
+
+oc !c -SpecialQueued <who>
+  kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
+  what: Clicks the nearest special, waiting for the cast bar: it waits its turn in the action queue and for a free cast bar, so it never goes in mid-cast, and nothing else is cast until the click's own cast ends.
+  arg who (forwho, default: auto): Who to target - leave blank to use the For Who window.
+  runs: OgreBotAPI:SpecialQueued
+  example: oc !c -SpecialQueued igw:${Me.Name}
 
 oc !c -SpecialZoneSpecific <who>
   kind: console command (oc !c / oc !ci - a line, an MCP button or a script)
